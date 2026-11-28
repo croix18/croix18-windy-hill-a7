@@ -1,5 +1,27 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 27–28 November — Unit 10's practice page (the test's pool) built and reviewed three times; held for Croix's word (session_01W9n2X1V97j7Nf5Y7z1DaCq)
+
+Croix, 27 Nov, 4:11 pm: *"Build the practice test"*; asked how a student answers "graph the line": *"Plot on a grid
+(Recommended)"*; and *"Unit 7 too, after 10"*. The page is `a7/practice/u10/`: 16 questions, 20 points, the practice paper's
+five sections and weights; Q8 and Q9(b) are graphed on a grid by the kit's new `lgraph` part (two points placed, the line
+drawn); Q1 one part with two boxes (y at 0; Proportional? with Yes/No keys); Q13–Q16 typed equations in any equal form;
+ruling 43 kept by `shown10.py` (moments told in words included); every part at least 100 versions; a term opens its card.
+Teacher copy `teacher/` (Tests A and B, make-ups, the all-multiple-choice paper with four graphs), the online test
+(`A7 Unit 10 Test.html`, `test_bundle/`).
+
+- **The kit:** Windmill `d951d4a` (branch `claude/practice-kit-27nov`): `lgraph`; the term card (Croix, 27 Nov, 4:52 pm:
+  *"I would like a card to pop up that's the definition and everything else in depth about the word"*, already on main and
+  published with Units 11 and 6 on 28 Nov, A7 `cfb3b77`); the review's kit rulings; a finger drags a circle graph's line.
+- **The review** (`a7/reference/A7 Unit 10 Practice Page - Review Rulings.md`, 52 rulings, every one fixed and proved):
+  two blind solvers over three passes (200 of 200, 198 of 200, 200 of 200 parts agreeing three ways), an oracle of its own
+  (2,000 sets, 40,000 keys, 0 disagree), the mathematics (380,000 keys reworked, 0 disagree), the engineer, the product.
+  Blockers found and fixed: a thousands comma, a leading "+" and a mixed number misread in typed answers; two true options
+  in Q12 when m = b; a rising story graph judged against an end the question never gave.
+- **Proved:** `run.py` on the page and the teacher copy ("ALL CHECKS PASSED"), `pack.js`, `build_exam.py` ("TEST BUILT AND
+  CHECKED"), `help_page.js` on the teacher copy — 28 Nov, 15:48–16:25.
+- **Held:** NOT published — the page goes to the website on Croix's word. **Next:** Unit 7's practice page (`U7.md`).
+
 ## 27 November, afternoon — Unit 11 built an eighth time, on the kit of 27 Nov, and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Croix, 27 Nov, 2:12 pm, of Unit 11: *"Rebuild, check, then publish"*. The unit is built on Windmill `5fbd8c1`, which

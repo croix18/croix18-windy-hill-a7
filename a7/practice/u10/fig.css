@@ -1,0 +1,52 @@
+/* A7 Unit 10: the coordinate plane (one line drawn from its equation, marked points, a slope triangle), the two-row tables, and
+   four small graphs; then the help's pictures. The pen is the ink (--ink), so the strokes are dark on paper and white in the dark. */
+svg.fig{display:block;width:100%;height:auto;margin:6px 0;overflow:visible}
+svg.fig .gridln{fill:none;stroke:var(--mut);stroke-opacity:.34;stroke-width:.8}
+svg.fig .axis{stroke:var(--ink);stroke-width:1.4}
+/* the review's ruling 36 (28 Nov 2026): at 390 px an axis number is 12 px or more and a label a student reads 14 px or more, measured
+   on the page (a plane is drawn about 0.9 of its size there) */
+svg.fig .tick{font:500 15px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
+svg.fig .tick.yt{text-anchor:end}
+svg.fig .axn{font:600 17px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+/* a story's y-axis name starts at the plane's left edge, over its numbers (the CSS anchor wins over the attribute: name it here) */
+svg.fig .axn.axs{text-anchor:start}
+svg .ln1{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+svg .ln2{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-dasharray:7 5;stroke-linecap:butt}
+/* a figure's dot is .fdot, never .pt: .pt is the kit's "1 pt" label, which the kit's print checks count */
+svg.fig .fdot{fill:var(--ink);stroke:none}
+svg.fig .plab{font:600 17px var(--ui,system-ui,sans-serif);fill:var(--ink);dominant-baseline:central}
+svg.fig .lbg{fill:var(--paper);fill-opacity:.9;stroke:none}
+svg.fig .tri{fill:none;stroke:var(--x2);stroke-width:2.2}
+svg.fig .trira{fill:none;stroke:var(--x2);stroke-width:1.3}
+svg.fig .trin{font:700 17px var(--ui,system-ui,sans-serif);fill:var(--x2);text-anchor:middle;dominant-baseline:central}
+.qfig.tabs{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0}
+table.vt{border-collapse:collapse;font:16px/1.3 var(--ui)}
+table.vt th,table.vt td{border:1px solid var(--edge);padding:6px 10px;text-align:center;min-width:34px}
+table.vt th{background:var(--field);font-weight:600}
+table.vt .tbox{display:inline-block;width:16px;height:16px;border:2px solid var(--ink);border-radius:2px;vertical-align:middle}
+/* four small graphs: two by two on a phone, four across on a wide screen; each its own axes, the same scales */
+.qfig.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:8px 0}
+@media (min-width:700px){ .qfig.four{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.qfig.four figure.g4{margin:0}
+.qfig.four figcaption{font:700 14px/1.3 var(--ui);text-align:center;margin:2px 0}
+.qfig.four svg.small{display:block;width:100%;height:auto;margin:0;overflow:visible}
+svg.small .tick{font-size:13.5px} svg.small .axn{font-size:16px}   /* four small graphs: drawn larger than their own size at 390 px */
+svg.small .fdot{fill:var(--ink);stroke:none}   /* no outline in the paper's color: every stroke is 3:1 or more on the dark paper (kit page.js part I) */
+.qfig .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.line .qfig{margin-top:6px}
+@media print{ svg .ln1{stroke:#000} svg.fig .gridln{stroke:#888;stroke-opacity:1} svg.fig .tri,svg.fig .trira{stroke:#000} svg.fig .trin{fill:#000} table.vt th,table.vt td{border-color:#555}
+  .qfig.four{grid-template-columns:repeat(4,minmax(0,1fr))} }
+/* the help's pictures (fig.js helpPlane, tabPic, threePic, triPair, stepPic): the kit's explain.css look, the three signal colors with
+   their own line styles (x1 solid, x2 dashed, x3 dotted), light and dark */
+svg.xsvg .xgrid{fill:none;stroke:var(--mut);stroke-opacity:.32;stroke-width:.8}
+svg.xsvg .xtk{font:500 13px var(--ui,system-ui,sans-serif);fill:var(--mut);dominant-baseline:central}
+svg.xsvg .xmark{fill:var(--x3);stroke:var(--paper);stroke-width:2}
+svg.xsvg .xpt{fill:var(--ink);stroke:var(--paper);stroke-width:1.5}
+svg.xsvg .xlabbg{fill:var(--paper);fill-opacity:.92;stroke:none}
+svg.xsvg .xsq{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-width:1.3}
+svg.xsvg .xhi{fill:var(--x3t);stroke:var(--x3);stroke-width:2;stroke-dasharray:2 3}
+svg.xsvg .xcell{fill:none;stroke:var(--mut);stroke-opacity:.6;stroke-width:1}
+svg.xsvg .xcell.xhead{fill:var(--field)}
+svg.xsvg .ln1,svg.xsvg .ln2{stroke-width:2.6}
+svg.xsvg .ln1.xs1{stroke:var(--x1)} svg.xsvg .ln1.xs2{stroke:var(--x2)} svg.xsvg .ln1.xs3{stroke:var(--x3);stroke-dasharray:2 4}
+svg.xsvg.u10h .xt{font-size:19px} svg.xsvg.u10h .xsm{font-size:17.5px} svg.xsvg.u10h .xtk{font-size:15px} svg.xsvg.u10h .xs15{font-size:15px}

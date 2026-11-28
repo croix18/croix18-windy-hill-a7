@@ -148,7 +148,8 @@ miss); **Hint 2 · The first step** is the worked solution's first line (with "S
   rung open at the first check. A set saved before the ladder reads its Show me how as rung 3 and its Hint as rung 1.
 - **Scoring is unchanged:** the point is earned only by a first check with no rung open, on the question or a fresh one; a
   rung opened before the first check is the bulb; rung 3 before any check makes the first try "not first" (as Show me how
-  did). The first-try store is never rewritten. A rung opened after a right answer changes nothing.
+  did). The first-try store is never rewritten. A rung opened after a right answer changes nothing for that part. Help on one part
+  is help on every other part of its question not yet right, as if opened there (28 Nov 2026, ruling 32, below).
 - **Effort, beside correctness:** the end panel says *"Solved without help: 7 · With a hint: 2 · Saw the solution: 1"* — each
   question counted once, by the most help opened before it was right (its fresh ones too); in *Check as I go* only.
 
@@ -660,7 +661,7 @@ Croix, 14 Nov: "I want this helper to be absolutely phenomenal." The standard ev
 line meets is **`HELP_STANDARD.md`**. The kit carries what it needs as a module of its own, so `ui.js` and `kit.css` are untouched:
 - **`explain.js`** (`Kit.X`, loaded after `bilingual.js`, before the unit's scripts; pure, so Node checks use it): a unit's glossary
   (`gloss`), `[[id]]` terms in a help string (`teach`: every one tappable, its definition shown only on a tap — Croix, 14 Nov 2026, after seeing it
-  live: "Don't spell it out first"), three signal colors with their own line styles (`c`), and the pictures — a balance
+  live: "Don't spell it out first"; since 27 Nov 2026 a tap opens the term's card, below), three signal colors with their own line styles (`c`), and the pictures — a balance
   (`balance`, chips two to a row), a tape diagram (`tape`), opposites on a number line (`mirror`), a right triangle (`rightTri`), two
   similar triangles with corresponding sides matched (`simPair`), and `big` for a unit's own figure. Each is drawn on a 280-unit
   canvas at the full width of its line, so a label reads at 13 px or more on a 390 px phone (the 14 Nov review: "the pictures are
@@ -790,8 +791,9 @@ teacher's view and print reserving nothing.
 | `core.js` | `slot(unit, seed, slotName)`, `draw(unit, seed, slot, build, ok)`, `fnv1a`, `hint.mul/div/add/sub/sq` (one smaller step of arithmetic, never the final answer), and `Ans` (the answer normaliser: `parse`, `canon`, `form`, `equiv`) |
 | `nline.js` | the number-line graph a student builds (kind `nline`): the line, the widget, judging, paper; pure, so a unit's Node checks use it |
 | `cgraph.js` | the circle graph a student builds (kind `cgraph`, 15 Nov 2026, below): the marked circle, the widget, the edits, judging, the key, paper, the four graphs; pure, so a unit's Node checks use it |
+| `lgraph.js` | a line the student graphs on a coordinate grid (kind `lgraph`, 27 Nov 2026, below): the grid, the widget, the edits, judging, the key, paper, the four lines; exact arithmetic (BigInt rationals); pure, so a unit's Node checks use it |
 | `ui.js` | the whole page: sets, scopes, the coach card, Hint, Show me how, Try another, scoring, the clock, saved state, focus, keypad |
-| `judge.js` | the judge, one source for the page and the site (15 Nov 2026, below): a part's boxes, blank, can't read, the unit's judge, equivalent forms, what Finish makes of a part on Like the real test; `Kit.Judge({U, V, K, NL, CG})`, pure, the context passed in |
+| `judge.js` | the judge, one source for the page and the site (15 Nov 2026, below): a part's boxes, blank, can't read, the unit's judge, equivalent forms, what Finish makes of a part on Like the real test; `Kit.Judge({U, V, K, NL, CG, LG})`, pure, the context passed in (no `LG` under Node: the kit's own `lgraph.js`) |
 | `pack.js` | a part as text and back, BigInt kept exact; refuses what is not data (a function, a class's object), saying where (15 Nov 2026, below) |
 | `exam/server.js` | the site's side of a test: `read`, `grade` (n parts a call), `summary`; Node and the site's Worker, no DOM (15 Nov 2026, below) |
 | `exam/seal.js` | the lock on a test's record, both ends in one file: the site's `seal`, Tally's `open`, the code, the keys, the four-word check; Web Crypto only (16 Nov 2026, below) |
@@ -820,8 +822,8 @@ teacher's view and print reserving nothing.
 | `check/approve_page.js`, `check/tests_page.js` | page.js parts L (approvals) and M (Tests A and B), against a mocked site |
 | `check/set_page.js` | page.js part Q (set numbers valid and accurate, 14 Nov 2026, above), on every page |
 | `check/mc_page.js` | page.js part P (an all-multiple-choice test, 14 Nov 2026, above), on a teacher copy of a unit with `Unit.choices` |
-| `explain.js`, `explain.css`, `HELP_STANDARD.md` | the help's terms and pictures, and the standard the help meets (14 Nov 2026, above) |
-| `check/help.js`, `check/help_page.js` | the help standard, in Node over 300 sets and in a browser at 390 px, light and dark (a unit with `help.js`) |
+| `explain.js`, `explain.css`, `HELP_STANDARD.md` | the help's terms and pictures, and the standard the help meets (14 Nov 2026, above); the card a term opens (27 Nov 2026, below) |
+| `check/help.js`, `check/help_page.js` | the help standard, in Node over 300 sets and in a browser at 390 px, light and dark (a unit with `help.js`); the cards, in Node and in a browser at 360, 390 and 1280 (27 Nov 2026, below) |
 | `pager.js`, `pager.css` | one question at a time, as on the FAST: the number, Flag for review, Back and Next, the map, the summary after Finish (14 Nov 2026, above) |
 | `check/pager_page.js` | page.js part R (one question at a time, 14 Nov 2026, above), on every page, without the checks' switch that parts A–Q use |
 | `scratch.js`, `scratch.css` | scratch paper: Notes and graph paper to plot on, per question, in a panel from the top bar (15 Nov 2026, above); the same two files on the site's FAST pages |
@@ -833,6 +835,7 @@ teacher's view and print reserving nothing.
 | `check/walk.js`, `check/times.js` | a walkthrough's options shuffled by the question; no × for multiplication, the kit's words and the unit's (15 Nov 2026, below). `run.py` runs both on every student page |
 | `check/boxes.js`, `check/boxes_page.js`, `check/order_page.js` | typing into a part's boxes for every page check; page.js part T (several boxes in one part) and part U (a walkthrough's order in the browser, no × on the sheet or any paper), 15 Nov 2026 |
 | `check/cgraph.js`, `check/cgraph_page.js` | answering a circle graph through the page for every page check (the keyboard, as a student without a mouse does); page.js part V (a circle graph the student builds), 15 Nov 2026 |
+| `check/lgraph.js`, `check/lgraph_page.js` | answering a line on a grid through the page for every page check (the keyboard: Home, the arrows, Space); page.js part Y (a line the student graphs), 27 Nov 2026 |
 | `check/pack.js` | every part judges the same after `unpack(pack())`, over 60 sets; not one of `run.py`'s steps (it will gate the test page) |
 | `check/exam_server.js` | the site's verdicts and score are the page's on Like the real test, 30 sets, through the page in Chromium; `read` against the page's "can't read" and preview; the CPU time of a grade call and a read |
 | `check/exam_site.js` | a stand-in for the site's test routes, in memory, on `exam/server.js`: the reference the site is built from (its routes written at its top); not for production |
@@ -855,12 +858,18 @@ teacher's view and print reserving nothing.
 ```
 id, contentVersion, legacy: [old storage prefixes, migrated once],
 title, eyebrow, h1, notes: [html],
-keypad: [{label, say, ins(kind) → text}],
+keypad: [{label, say, ins(kind) → text, kinds?, set?}],   // kinds: the box kinds a key shows for; set: true writes its text over the box's
+                                                // whole value (a Yes or No key: "yes", whatever was there; 27 Nov 2026)
 generate(seed) → {sections: [{title, items}]}
    item: {type: 'parts' | 'solo' | 'mc' | 'multi', stem, fig?, parts | part | opts+correct}
-   part: {label, kind ('mc' for a lettered multiple choice; 'nline' a number line to graph; 'cgraph' a circle graph to draw), fam, prm, …}
+   part: {label, kind ('mc' for a lettered multiple choice; 'nline' a number line to graph; 'cgraph' a circle graph to draw; 'lgraph' a
+          line to graph on a grid), fam, prm, …}
    a cgraph part: {kind: 'cgraph', circle: {step: 10}, graph: [{name, deg}, …], title?}   // 2–6 categories, each deg a positive
                                                                        // multiple of step, 360 in all (Kit.CG.check(part) says what is wrong)
+   an lgraph part: {kind: 'lgraph', grid: {x: [lo, hi], y: [lo, hi], xs, ys, xn, yn, xname, yname}, line: {m, b}, domain?: [x0, x1], title?}
+                                                                       // m and b exact strings ('-3/4', '1.5', '2'); two or more of the
+                                                                       // key's points on grid intersections inside the window (and the
+                                                                       // domain); a story's window from the origin (Kit.LG.check(part))
 key(partOrItem) → string                      // what makes two questions the same
 view: {stem(item), figure(item), line(part), pre(part), unit(part), placeholder(part), opt(x, k), why?(x, k), key(part), form?(part),
        boxes?(part), start(x, type), ex(x, ast, type), got(step), picture(x, type), pretty(text, kind)}
@@ -874,20 +883,27 @@ judge: {text(part, typed, ctx), mc(item, k), multi(item, ks, tries)} → {v: rig
 judge.nline?(part, which, graph, ctx) → html     // which: 'boundary' | 'dot' | 'arrow' — the one thing off, in the unit's words (else the kit's)
 judge.cgraph?(part, which, answer, ctx) → html   // which: 'size' | 'names' — the one thing off; answer: [{name, deg}] clockwise from 0°
                                                  // (else the kit's two lines); '' falls back to the kit's line
+judge.lgraph?(part, which, answer, ctx) → html   // which: 'points' | 'start' | 'slope' | 'domain' — the one thing off, in that order;
+                                                 // answer: [[x, y], …] the points placed, exact strings, in order (2 or 3); '' falls
+                                                 // back to the kit's line for which
 rungs?(x, type, ctx) → {notice, first, steps}   // the help ladder's three rungs, any of them (else derived)
 view.mcLine?(part) → html                      // a graph's instruction on an all-multiple-choice paper (default "Which graph shows the solution?";
-                                                // a circle graph's "Which graph shows the data?")
+                                                // a circle graph's "Which graph shows the data?"; a line on a grid's "Which graph shows the line?")
 choices?(part) → [html]                        // a typed part's wrong answers as its key would show them, the likeliest first, three
                                                 // or more: an all-multiple-choice paper (14 Nov 2026); never the answer. A cgraph part:
                                                 // wrong GRAPHS in the part's own shape ([{name, deg}] lists, each a named mistake),
-                                                // the likeliest first; the kit adds its own after them (15 Nov 2026)
+                                                // the likeliest first; the kit adds its own after them (15 Nov 2026). An lgraph part:
+                                                // wrong LINES [{m, b, domain?}] (exact strings; a choice keeps the part's domain unless
+                                                // it gives one), each a named mistake, the likeliest first; the kit adds its own (27 Nov 2026)
 solution(x, type, ctx) → [{say, ex}]          // every ex equals the answer (checked); ctx as judge's — a part (b) can keep part (a)'s
                                                 // number out of its lines until part (a) is right
 walk(x, type, ctx) → steps: {type: 'choice', ask, opts: [{label, ok, why}], then?, pic} | {type: 'num', ask, ans, hint, then?}
 readNum(text) → rational | null, numOk(step, value) → bool
 keyText(part) → what a student would type (for the checks); a part with boxes: one string per box; a cgraph part:
-                                                // Kit.CG.keyText(part.graph), e.g. cgraph:Fruit=160|Chips=90|Yogurt=70|Nuts=40
-rungs / solution / walk get type 'cgraph' for a circle graph (and 'nline' for a number line); a unit with none gets the kit's
+                                                // Kit.CG.keyText(part.graph), e.g. cgraph:Fruit=160|Chips=90|Yogurt=70|Nuts=40; an lgraph
+                                                // part: Kit.LG.keyText(part), e.g. lgraph:0,2|4,-1
+rungs / solution / walk get type 'cgraph' for a circle graph, 'lgraph' for a line on a grid (and 'nline' for a number line); a unit with
+none gets the kit's
 ```
 
 ## Making the next unit (the skill "practice-test-from-unit-test" walks through it)
@@ -1050,10 +1066,41 @@ whose paper says "Give its x and its y"). Now a unit may give a part labeled box
   shown and hidden from the reader. **On a phone** (≤ 480 px) the boxes share one line while they fit (the input
   at least 4.5rem), Check and Hint on the row under them; wider, one row with Check beside it. A box's label, box and unit never wrap
   apart ("after ▢ weeks" is one piece), at any width; on a phone a box with a unit after it (`unit`; ui.js gives its `.bx` the class
-  `bxu`) takes a row of its own — "after ▢ weeks" over "$ ▢ each" — while boxes without one ("x = ▢  y = ▢") still share a line (15 Nov
+  `bxu`) took a row of its own — "after ▢ weeks" over "$ ▢ each" — while boxes without one ("x = ▢  y = ▢") still shared a line (15 Nov
   2026, evening: A7 Unit 11's 14(a) at 390 px put "weeks" under its box, and its lettered parts' x and y boxes took two lines at
   360 px; the old "at least 8rem a box" is gone, as a phone's input is 4.5rem wide before it grows). Box k's input is `#a<id>` for the
   first and `#a<id>_<k>` after, with `data-part` and `data-box`.
+- **27 Nov 2026 — the lead's rulings, after A7 Unit 10's boxes** (Q1: `y = ▢` and `Proportional? ▢`, the second a box of its own
+  keypad kind `yn`; Q9(a): four labeled boxes, a table's values):
+  **The line.** A part's boxes keep one line while they fit; when they do not, they wrap as even columns — every label-and-box pair
+  the same width, as many to a row as fit, each label on its box's row, nothing past the screen's edge, Check on the screen. A pair
+  at its narrowest is its label, its unit and its box at its least width (4.5rem), with the gaps; `ui.js` (`bxFit`) measures each
+  row when it is drawn, when its width changes (a turn of the phone, the pager showing it) and when a label's does (its math typeset,
+  the fonts arriving), and gives a row that does not fit `.bxcols` and `--bxc`, its columns (`kit.css`: a grid of equal columns); a row
+  that fits is left exactly as drawn (the row is `nowrap` now: before, a flex wrap broke the line at the boxes' wide 7.5rem and left
+  uneven rows). The "a row each for a box with a unit" rule is gone: the columns are the rule at every width. Part T holds every
+  boxed place to it at 360, 390 and 1280 px.
+  **A key that sets.** A keypad key may say `set: true`: it writes its text over the box's whole value (a Yes key types "yes" whatever
+  the box held), where any other key goes in at the caret; part T's keypad test expects exactly the key's text for such a key.
+  Such a key is spoken by its label, "Yes" — every other key is "Insert" and its `say` (28 Nov 2026, ruling 27).
+  **The keypad over its box's row** (28 Nov 2026, ruling 27: at 360 px the Yes and No keys sat over the y box when Q1's two boxes
+  wrapped to two rows): a box in a later row of wrapped boxes gets the keypad inside the boxes' grid, a row of its own just before
+  its row's first box; any other box, as before, just before its answer row. When a row is fitted again with the keypad at one of
+  its boxes (a turned phone), the keypad goes where that box's row now is.
+  **The checks' wrong answer.** No kit check assumes what a part's boxes read: "987654" in a yes-or-no box reads as nothing, so it
+  is not a try, and part B and the pager's check (part R) fell over on Unit 10's Q1. Where a check needs a wrong answer that counts
+  as a try, it types the part's key with only its first box that reads as a number changed to the key's value plus 1, written as
+  the key writes numbers (`check/boxes.js` `wrongOf`: `["-4", "no"]` → `["-3", "no"]`; no box that reads as a number, 987654 in
+  each); a part without boxes keeps 987654. No new unit interface. In `check/page.js` (parts B and D, the flows, test mode),
+  `check/pager_page.js` (part R), `check/approve_page.js`, `check/boxes_page.js` (part T, when the key reversed is not wrong),
+  `check/exam_page.js`, `check/exam_server.js`, `check/pack.js` and `check/times.js`. A unit whose part has a yes-or-no box gives it
+  its own `rungs`: the kit's Hint 1 is found by probing the judge with 987654 in every box, which such a box reads as nothing. Two
+  more checks that had assumed one box: part T's wrong pair takes the kit's "Look at:" line where the unit's own is its generic "Not
+  one of the usual slips." (the kit shows Hint 1 in its place), and page.js's two tabs allow the other tab one re-render for each box
+  typed, as each box is its own change.
+  Proved on the kit's `lgraph` fixture, whose first question is Unit 10's Q1 (Yes and No keys with `set: true`; its two boxes one
+  line at 390 and 1280 px, one column at 360) and whose table of four boxes is one line at 1280 px, two even columns at 390 and one
+  at 360.
 - **A unit that gives no boxes is exactly as before**: the same HTML, the same answers, the same locks (A7 Units 6 and 11, M7 Units
   10 and 13, student pages and teacher copies, every check passing on this kit untouched). The boxes are a view of the part, so
   giving a part boxes does not change a set's questions or its lock.
@@ -1127,7 +1174,8 @@ for that graph, built, not chosen.
   **Lines:** a tap or a click on a mark draws a line from the center to it, the same again erases it (never the 0° line); while the
   pointer is down a ghost line (turquoise with the ink's edge, the one live thing) follows to the nearest mark and a readout pill says
   it ("160°"); releasing commits; a line can be dragged to another mark (its sector's name goes with it). A touch on the ring of
-  marks draws and does not scroll the page; a touch anywhere else scrolls as usual. **Keyboard:** the circle is one Tab stop (a
+  marks draws and does not scroll the page; a touch anywhere else scrolls as usual (the ring an HTML touch zone since 28 Nov 2026,
+  below: as SVG shapes it let a finger's drag scroll the page). **Keyboard:** the circle is one Tab stop (a
   `role=slider` over the marks): ← → ↑ ↓ move a cursor 10° at a time, Home to 0°, End to 350°, Space or Enter draws or erases a line
   at the cursor. **Names:** the sectors are the regions between neighboring lines. A tap inside one, or the second Tab stop (a slider
   "Sector 2 of 4: 160° to 250°, Chips"; ← → Home End; ‹ › beside it for a touch screen, where a thin sector is hard to hit) selects it,
@@ -1172,7 +1220,8 @@ for that graph, built, not chosen.
   tries; Hint 3 ends on the graph drawn with its words; Try a similar one; the worksheet's blank circle (60 mm ± 6, black ink, no
   controls, the line) and the key's graph; on a teacher copy the key's graph under the item, Tests' blank circles and their keys'
   graphs, the all-multiple-choice paper's four different graphs and its line; a touch screen at 390 and 360 (a tap draws, a tap
-  names, no keypad, nothing past the edge); the pager's map; every stroke and word ≥ 3:1 in the dark. `KIT_CG_SHOTS=<folder>` saves
+  names, no keypad, nothing past the edge; and since 28 Nov 2026 a finger dragging a line, the touch zone, and swipes that
+  scroll — below); the pager's map; every stroke and word ≥ 3:1 in the dark. `KIT_CG_SHOTS=<folder>` saves
   screenshots of each state at 390 and 1280, light and dark, and of the paper. Every other page check that answers questions with
   their keys answers a `cgraph` part through `check/cgraph.js` (the keyboard: Home, → and Space for each line; the sectors' stop and
   the names' buttons); `check/mc_page.js` reads the four graphs; `check/set_page.js` the check code; `check/variety.js` counts a
@@ -1481,3 +1530,278 @@ its size, *"8, like a practice set"*. The design and the contract: `practice/exa
   sealed unit test.
 - **A student page never changes:** `exam_lesson.js` is in `TEACHER_ONLY`; nothing a practice page is built from changed (M7
   4, 7, 8, 9, 10 and A7 3, 4, 5, 6 built with a plain `build.py` on their old stamps: the same bytes, the same as published).
+
+## 27 Nov 2026 — a line the student graphs (`lgraph.js`)
+Croix, 27 Nov 2026, 4:11 pm: *"Build the practice test"* — A7 Unit 10's, Linear Relationships. Asked how a student answers "Graph
+the line", he chose *"Plot on a grid"*: the student places points on a coordinate grid and the line is drawn through them. A part of
+kind **`lgraph`** (`lgraph.js`, on the model of `cgraph` on every surface) asks for that graph, built, not chosen. The contract is the
+unit's plan's ("The contract: part kind `lgraph`"); what it left open is said below.
+- **The authoring shape:** `{kind: 'lgraph', grid: {x: [-6, 6], y: [-6, 6], xs: 1, ys: 1, xn: 2, yn: 1, xname: 'x', yname: 'y'},
+  line: {m: '-3/4', b: '2'}, domain: [0, 8]?, title?: '…'}` — the window in the story's numbers, a grid line every `xs` (`ys`), a
+  number on every `xn`-th (`yn`-th) line **counted from the origin** (so 0 is always numbered, as the paper's figures number them),
+  the axis names; the key y = m·x + b in exact strings (an integer, a decimal or p/q); a story's `domain`, the part of the line from
+  x0 to x1. `Kit.LG.check(part)` says what is wrong ('' when nothing): the window holds the origin on grid lines, and a story's
+  window has it as its corner; m and b exact (a number that is not an integer is refused: write `'0.75'`); at least two of the
+  key's points on grid intersections inside the window (and the domain); a domain's ends in order and inside the window; 2 to 30
+  squares each way. The student's answer is the points placed, `[['0', '2'], ['4', '-1']]`, exact strings on intersections, in
+  the order placed, at most three, `[]` when nothing is placed; `keyText` is `lgraph:0,2|4,-1` — the y-intercept (or a domain's
+  first end) and the next of the key's grid points, or a domain's two ends when both are intersections. **Right** when the points
+  are distinct, all on the key's line and, for a domain, all inside it.
+- **On the screen** (`ui.js`, `kit.css`): the grid is the practice paper's (its Q8 and Q9 figures): light grid lines, the axes in
+  the pen, the numbers along the left and the bottom edges (as the figures set them, so a point on an axis never sits on a number),
+  a short axis name ("x", "y") at its axis's end and a long one ("time in hours") under the x numbers or over the y-axis. It is drawn
+  about 300 units wide and fills the column, so at 360 px a unit is about a pixel: every number at 12.5 px or more, a −6…6 grid's
+  square about 21 px, a 0…8 by 0…12 story grid's about 32 px; the squares are square; on a wide screen it is at most 28rem, and
+  no taller than about two thirds of the window. **Points:** a tap or a click snaps to the nearest intersection and places a
+  point there **on release**; while the pointer is down a ghost point (turquoise with the ink's edge, the one live thing) and its
+  row and column follow the nearest intersection, and a readout pill says it, "(2, −1)", in the top corner away from the ghost — a
+  thumb covers the point it is placing, not the row, the column or the pill. A tap on a point takes it away; a point can be dragged
+  to another intersection. The grid and a margin around it are the touch zone (`touch-action: none`: a touch there plots and
+  does not scroll), so the edge intersections are easy to reach; a touch on the numbers or the names scrolls as usual. The margin
+  is 0.6 of a square but never more than 8 units, so it ends before the axis numbers, which start 10 units from the grid (28 Nov
+  2026, ruling 19: on a story's grid, squares of 31–45 px, 0.6 of a square covered the numbers, and a thumb swiping up on the "4"
+  placed a point instead of scrolling). The zone is
+  an HTML box laid over the drawing (`.lgtz`, gone once the grid is locked): Chrome honors `touch-action` on HTML and not on an SVG
+  shape, and with a shape in the drawing a finger's drag scrolled the page and lost the drag. Two points
+  draw the line across the window, clipped to it — a `domain` part's too (28 Nov 2026, ruling 20, amending the contract's "only
+  between the domain's ends": a wrong line cut where the key's domain ends told the student where the graph ends; a story's window
+  starts at (0, 0), so a falling line ends at the x-axis). A domain is for judging and for drawing the KEY only. A third is the check (with three not on
+  one line, the line is drawn through the first two and the live line says which point is off it); **never a fourth**: the line
+  under the grid then says "Three points at most. Tap a point to take it away." Points are filled dots in the pen, 12 units
+  across; the line is the pen at 2.5 px whatever the size (non-scaling strokes). **Keyboard:** the grid is one Tab stop
+  (`role=application`, "coordinate grid", "Coordinate grid, question 8. Arrow keys move one grid line. Space places or takes away
+  a point."): ← → ↑ ↓ move a cursor one grid line, Home to the origin (a `domain` part: its first end's column, on the x-axis),
+  Space or Enter places or takes away a point at the cursor; Start over clears it. The cursor is a turquoise ring with the ink's
+  edge and dashed guides, shown only while the keyboard is in use on the grid (a Tab to it, an arrow, Space) — never after a tap,
+  where Chrome counts the focus a tap gives as the keyboard's and a ring would sit on the point just placed (the class `lgkb` on
+  `<html>`, so a question's own markup is the same however it was answered: the test page's reload check compares it). Two polite live lines: the state ("2 points: (0, 2) and (4, −1). The line through them is drawn.", a story's too) and the cursor as it
+  moves ("(2, −1)", "(0, 2), a point"). One muted line under the grid says what to do ("Tap two points on the line. The line is
+  drawn through them."; not printed). No typing, so no keypad. **The look in the dark:** the grid lines `#60676F` on the dark
+  paper (3.2:1) and `#8A94A0` on white (3.1:1) — light beside the axes, and still ≥ 3:1 as every figure line is; nothing moves, so
+  reduced motion changes nothing.
+- **Judging** (`Kit.LG.judge(part, answer, ctx, Unit.judge.lgraph)`): not counted yet, never a try — nothing placed ("Tap a point on
+  the grid to start."), one point ("Place a second point. Two points make a line."), two the same ("Your two points are the same
+  point. …"). When wrong, the card names ONE thing, `which`, in the contract's order: `'points'` (three points not on one line),
+  `'start'` (the line misses the y-intercept, or a domain's first end when it is not at x = 0), `'slope'` (through the start, another
+  slope; a vertical line too), `'domain'` (the right line, a point outside the domain). A unit gives its own words with
+  `judge.lgraph(part, which, answer, ctx)`, else the kit's line for `which`. The kit's rungs follow the same order — the start
+  point, one move with the slope, the line — and Hint 3 ends with a check ("Check: when x is 4, y = −3/4 · 4 + 2 = −1. …"), then
+  the key's line drawn with its words. First-try scoring, the streaks, Try a similar one (a fresh grid in focus), the ladder, Show
+  me how, *Like the real test*, saving and restoring (the points), the pager's map (answered with two points): as `cgraph`.
+- **Paper:** the worksheet and every printed test form print the part's line (`view.line`; when a unit gives none, "Graph the line on
+  the grid.") over the blank grid — squares of 6 mm, more when the drawing's numbers would print under about 9 pt (`paperMM`), the
+  grid lines light grey, the axes, numbers and names black — and nothing else. The keys (the worksheet's, the make-ups', Tests A
+  and B) draw the key's line, or its domain's segment, in ink with its two points and its words ("The line through (0, 2) and
+  (4, −1)."; "The segment from (0, 12) to (8, 0)."). The teacher copy shows the key's graph under the item on screen; on a pinned
+  form the graph stays (New version changes its numbers). My results draws the student's own points and line (across the window) with the live line's
+  words; the test as drawn (`exam_show.js`) draws them too, the line across the window, from the answer read back as points on the grid's intersections
+  (`Kit.LG.parseAnswer`: `lgraph:0,2|4,-1`, "(0, 2), (4, −1)" or JSON pairs — nothing of the text but its numbers reaches the
+  drawing); its card above is the question as drawn, still — the line under the grid and Start over hidden as a circle graph's are
+  (`exam_show.css`), the grid out of the Tab order and disabled.
+- **The all-multiple-choice paper** prints four graphs two by two under "Which graph shows the line?" (`view.mcLine` may say more):
+  the key and three wrong lines, each a line alone on the part's own window — no dots, which would mark the key — the unit's
+  (`Unit.choices(part)` → `[{m, b, domain?}]`, each a named mistake, the likeliest first) and then the kit's: the slope's sign
+  flipped; rise and run swapped (m → 1/m); b negated; then m + 1, b + 1, b − 1. All four are drawn alike, each line across the
+  window, the key's too — no choice a shorter segment (28 Nov 2026, ruling 20; a `domain` a unit gives a choice is not drawn), so two
+  choices are the same when their lines are; each differs from the key and the others and shows at least a square of line on the
+  window (b negated on a story's grid shows nothing, and is passed over). Each graph is printed at its own width in mm
+  (`Kit.LG.choiceMM`), its numbers 3.2 mm, 9 pt, as the blank grid's floor (28 Nov 2026, ruling 26: they printed at 7.9 pt, the
+  drawing shrunk to its column); the four take the page's whole width, two by two (no indent: a graph is at most 71.1 mm). The key's row draws the key with its words; its place among the four comes from the
+  question, as for every part.
+- **The test** (`exam_pool.js`, `exam_unit.js`, `exam/server.js`, `exam/build_exam.py`): the skeleton carries a part's `grid` and a
+  story's `domain` (the window the student plots on, and where Home goes) and never its line; the stub drops a `line` if one ever came. `exam/server.js` requires `lgraph.js`, so the site's bundle carries it; the
+  test page inlines it after `cgraph.js`; the pool proves each test with the key's points and a wrong answer (`LG.keyAns`,
+  `LG.wrongAns`).
+- **Nothing changes for a unit with no `lgraph` part** (but, by the rulings of the same evening in the boxes section above, a row of
+  boxes too wide for its line wraps as even columns, and a keypad key may say `set: true`) but the page carrying one more inlined script (`lgraph.js`, after `cgraph.js`;
+  `build.py`, `check/run.py`'s hash, `tools/practice_kit.py`'s manifest), one more custom property on `:root` (`--lgGrid`), and on a
+  teacher copy the map for `exam/server.js` naming `../lgraph.js` and two more classes hidden in the test as drawn. Proved on the
+  courses as they stood (A7 `2fac9dd`, M7 `827a71d`; this kit vendored into detached worktrees of each): `check/run.py` passes with
+  the locks unchanged on A7 Units 6 and 11 (and Unit 11's teacher copy) and M7 Units 7 (and its teacher copy), 10 and 13;
+  `check/pack.js` and `check/exam_server.js` pass on A7 Unit 11 and M7 Unit 7; and A7 Unit 11, M7 Unit 7 and M7 Unit 10, 20 sets
+  each, were built on the old kit and on this one and opened side by side in Chromium, every question on one screen — the sheet's
+  DOM (`main.sheet`), the end panel, the bar's score and the set's saved record after load, after each part was answered with its
+  key and checked, and after Finish: identical (the clock's readings and the record's times aside).
+- **Checked:** `check/page.js` part Y (`check/lgraph_page.js`, a unit with an `lgraph` part on sets 11, 4821, 12–15 or 1–300; else
+  skipped): the untouched grid (its numbers and names as `lgraph.js` lays them out, no point, Start over disabled, the line under it,
+  the live line, no text box, 44 px, nothing past 390); a tap (the ghost and the readout on the far side while down, the point on
+  release, the focus, no cursor, the saved point, the live line), a second tap and the line, a tap that takes a point away, a drag;
+  the keys (Home, → ↑ ← ↓, the cursor's words, Space places, Enter takes away, the cursor on a point); a third point on the line and
+  never a fourth; nothing placed and one point not a try; the key placed by the keys, kept by a reload, ✓ on the first try with its
+  point and locked; three points off a line, the start and the slope (and a story's domain), each judged on its own `which`, its
+  own line, one try each; Hint 3 ends on the key's line with its words; Try a similar one; a story's segment between its domain's
+  ends and Home at its first end's column (a story whose line goes on inside the window past its domain, when a set has one: only
+  there can a point be placed past the domain, and the segment's ends be told from the window's edges); the worksheet's blank grids (squares ≥ 5 mm, black ink, no controls, under each part's
+  line) and the key's lines; on a teacher copy the key's graph under the item, Tests' blank grids and their keys' lines, the
+  all-multiple-choice paper's four different lines, no dots, under its line; a touch screen at 390 and 360 (two taps and the line,
+  a touch just past the corner snapping to it, a finger dragging a point as a phone sends it — CDP touch events, so `touch-action`
+  decides — with the ghost following and the page still, a finger on the numbers scrolling the page and changing nothing, squares
+  ≥ 18 px, numbers ≥ 12.5 px, no keypad, nothing past the edge); the pager's
+  map; every stroke and word ≥ 3:1 in the dark; nothing moving. `KIT_LG_SHOTS=<folder>` saves screenshots of each state at 390 and
+  1280, light and dark, and of the paper. Every other page check that answers questions with their keys answers an `lgraph` part
+  through `check/lgraph.js` (the keyboard: Start over, Home, the arrows, Space); `check/mc_page.js` reads the four lines;
+  `check/set_page.js` the check code; `check/variety.js` counts the line's m and b, the window, the steps and a domain among a
+  version's numbers; `check/times.js` reads the kit's lines and the unit's, `check/walk.js` and `check/help.js` its steps;
+  `check/pack.js` the points round-trip exactly; `check/exam_server.js` and `check/exam_page.js` answer it (the key, a wrong
+  answer, one point, other points of the line in another order); `check/exam_show_page.js` draws the student's points from each form
+  an answer comes back in and holds the grid's card still. page.js's Move on flow accepts a graph as the next open part's field.
+- **Built against a fixture**, a unit outside the courses (A7 "Unit 90", `a7u90`, nine questions: Unit 10's Q1 — y when x is 0 and
+  also proportional?, a number box and a yes-or-no box; an `lgraph` on −6…6 with a fractional slope; a story's `lgraph` with a
+  domain, named axes and the y-axis counting by 2; a table → (a) its slope typed, (b) its line; the slope through two points; which
+  equation; and three typed questions page.js's flows need, one of them a table of four boxes) with its own check, a teacher copy
+  and a test page; it is not kept in Windmill.
+- **For a unit author** (A7 Unit 10 first): give the part its shape and `view.line` its line; `view.key` → `Kit.LG.keyHtml(part)`,
+  `keyText` → `Kit.LG.keyText(part)`, `view.pre`/`view.unit` '' for it; `judge.lgraph` your one line for each `which` you can name
+  (the slope's sign lost, rise and run swapped, the slope and the y-intercept traded, b on the x-axis, a point with x and y swapped,
+  a story's scale misread), '' for the rest; `rungs`, `solution` and `walk` for type `'lgraph'` (or none, for the kit's);
+  `choices(part)` your named wrong lines `[{m, b, domain?}]` (or `[]`, for the kit's); in your own checks, `Kit.LG.check(part)` on
+  every part, the key and the key reversed right, unfinished graphs never a try, each named mistake judged on its own `which`.
+  Under Node a unit requires `../kit/lgraph.js`; in a page it is `Kit.LG`.
+
+## 27 Nov 2026 — a term opens its card (`explain.js`, `explain.css`)
+Croix, from his tablet on A7 Unit 11's live page: *"When I click on a vocab word, instead of opening in parentheses on the
+line, I would like a card to pop up that's the definition and everything else in depth about the word."* A term in the help
+(bold, a dotted underline) no longer shows its definition in parentheses on the line: a tap, a click, Enter or Space opens its
+card, on every appearance (hints, worked solutions, walkthrough steps, coach lines; the student page and the teacher copy).
+- **The card** (`Kit.X.card(id[, from])`, pure, so Node checks read it): the word; *Say it:* when the entry has a respelling;
+  the definition, the lead line; then What it means, In symbols, Example (on the help's picture background, pictures
+  allowed), Watch out (one item, or two as two separate points with a quiet bar beside each), Related words (a 44 px chip
+  each). The glossary entry's fields, and the lead's Watch out rule, are `HELP_STANDARD.md` §3.
+- **The dialog** (the end of `explain.js`, the only part that touches the page): one `<dialog>`, made on first use, reused,
+  opened modal and appended to `body`. The term carries `aria-haspopup="dialog"`; the dialog is named by its title and
+  described by the definition. On a phone (560 px or less) it is a bottom sheet: the screen's width, rounded top corners, up
+  to 85% of the screen tall, its own scroll (`overscroll-behavior: contain`). Wider, it is centered, at most 520 px wide and
+  80% tall. Lexend, the page's paper and ink, light and dark; its labels in the help's eyebrow style. A 160 ms fade and rise,
+  none under `prefers-reduced-motion`; never printed. The focus moves to the title when it opens and back to the term when it
+  closes. ×, Esc and a tap on the backdrop (a press and a release both outside the card) close it. A related chip swaps the
+  card, "← Back to *word*" walks the trail back, and closing forgets the trail. The page does not scroll under it
+  (`html.xlock`, its scrollbar's room kept). Every key pressed inside it stops at the window in the capture phase, so the
+  page's own handlers (`ui.js`'s keydown handlers on the document, `teacher.js`'s Escape on the window) never hear it; the
+  card's own buttons still work, as their default actions are untouched.
+- **The ×** sits at the text's inset from the card's right edge: 16 px on a phone, 20 px wider (the lead, 27 Nov 2026, of the
+  first 390 px sheet, where it sat about 8 px in). `check/help_page.js` holds it at 360, 390 and 1280.
+- **Android's back gesture:** a modal `<dialog>` is the target of a close request in Chrome 120 and later, so the gesture
+  closes the card and leaves the page's `#set-…` alone (no history entry is made). Not tried on a device here.
+- **Unchanged:** a term inside an option button stays plain bold (a button cannot hold a button). `X.def` is `X.term` now
+  (it spelled the definition out inline). `ui.js`, `pager.js` and `kit.css` are untouched.
+- **Checks:** `check/help.js` part K (every term a student can meet has a card; every entry's fields to §3; the Watch out
+  rule, as far as a machine can hold it) and `check/help_page.js` part K (the card in Chromium, by touch at 390 and by mouse at
+  1280, light and dark, and every card of the glossary at 360, 390 and 1280; its header lists each check). Each unit proves its
+  cards' arithmetic in its own `cards_check.js`. `KIT_X_SHOTS=<folder> node check/help_page.js <unit>` saves the card as a
+  student sees it. Part L (the lead, 27 Nov 2026): a label on a box (`rect.xlabbg` and its text, a point's coordinates) sits
+  centered in a box that hugs it, with even padding, in every card and Hint at 360, 390 and 1280, light and dark.
+- First met by A7 Units 11 and 6 and M7 Unit 10: 63 glossary entries, 60 cards (three singulars open their plural's card).
+
+## 28 Nov 2026 — the A7 Unit 10 review's kit rulings (`lgraph.js`, `ui.js`, `kit.css`)
+The review of A7 Unit 10's practice page found five things in the kit; the lead ruled (the numbers are the review's,
+`A7 Unit 10 Practice Page - Review Rulings.md`):
+- **19 — a swipe on a story grid's numbers scrolls.** On a phone a scroll swipe on a story grid's axis numbers placed a point (set
+  4821 Q9(b) at 390 px: a thumb on the y-number "4" swiped up 200 px, the page did not move, a third point landed at (0, 10)). The
+  touch zone was the grid and 0.6 of a square around it, and a story grid's squares are 31–45 units. Now the margin is 0.6 of a
+  square, 8 units at most (`lgraph.js` `ZM`): the numbers start 10 units from the grid, so the zone ends before them at any size.
+  `hit()` uses the same margin.
+- **20 — the student's line crosses the window.** A wrong line was cut off where the key's domain ends (set 1 Q9(b): (0, 50) and
+  (1, 45) stopped in mid-air at (4, 30), telling the student where the graph ends; on the test as drawn too). Now the student's own
+  line — the widget's, My results', the test as drawn's — is drawn across the window, clipped to it (a story's window starts at
+  (0, 0), so a falling line ends at the x-axis); a `domain` is for judging and for drawing the key only (the key's graph, the
+  keys' rows, Hint 3). The live line says "The line through them is drawn." for a story too. On the all-multiple-choice paper all
+  four graphs are drawn alike, across the window, the key's too: `Kit.LG.choices` gives every choice `domain: null`, and two
+  choices are the same when their lines are. This amends the contract's "only between the domain's ends".
+- **26 — the four graphs' numbers at 9 pt.** They printed at 7.9 pt (the teacher copy's Form A): the drawing shrank to its column
+  (`.plgc` was 2.9 in at most). Now each is printed at its own width in mm, `Kit.LG.choiceMM(part)` — its numbers (13.5 of the
+  drawing's units) 3.2 mm, 9.07 pt, the blank grid's floor — and the four take the page's whole width (`.pchoices.pmc.plg4` has
+  no max-width and no indent: a drawing is at most 300 units, so a graph at most 71.1 mm, and two with their boxes and letters need
+  177 mm of the 179 mm a Letter page leaves them), two by two.
+- **27 — the keypad over its box's row, and a set key spoken by its label.** At 360 the Yes and No keys sat over the y box when
+  Q1's boxes wrapped to two rows, and were spoken "Insert yes". Now a box in a later row of wrapped boxes (`.bxcols`) gets the
+  keypad inside the boxes' grid, a row of its own just before that row's first box (`ui.js` `placeKeys`, `kit.css`
+  `.bxcols > .keys`); any other box as before; a row fitted again (a turned phone) takes the keypad with it (`keysRefit`). A key
+  with `set: true` is spoken by its label ("Yes").
+- **32 — help on one part is help on its question.** A7 Unit 10's Q9(b) Hint 3 draws the line, which gives Q9(a)'s table away, and
+  (a) then still earned "Correct on the first try". Now help opened on a part — any rung, the worked solution (after a right answer
+  too), the walkthrough — counts as help on every other part of the same question that is not yet right, exactly as if it had been
+  opened on that part (`ui.js` `helpAcross`, from `openRung` and `walkStart`): `R.hinted`, and with the worked solution `R.shown`
+  and a first try that is not first, so the scoring (the point, the bulb, the run, the streak and My misses), the saved record
+  (`R.via` keeps the parts whose help counted) and My results (its verdicts, the end panel's effort line) are those of help on that
+  part. Those parts' own ladders stay shut, and they offer "Try a similar one" as the way to their point, as after their own hint.
+  A part already right keeps its record; a fresh one ("Try a similar one") has numbers of its own, so help on it counts on it
+  alone. *Like the real test* has no help before Finish, so a test's score is unchanged.
+- **What changes for a unit.** Rulings 19, 20 and 26 change only a unit with an `lgraph` part (A7 Unit 10). Ruling 27's spoken
+  label changes only a unit with a `set: true` key (A7 Unit 10); its keypad row, only a box in a later row of boxes that wrap,
+  on a touch screen (most of A7 Unit 10's 43 boxed places at 360 and 390 px; 4 of A7 Unit 11's; M7 Unit 7's boxes keep one line
+  there). Ruling 32 changes the scoring of every unit with lettered questions — but only when a student opens help on one part
+  before another part of the question is right; a student who never does scores as before. Where it matters most, a later
+  part's help shows an earlier part's answer (a scan of the help's text for the other part's numbers, 300 sets): A7 Unit 6
+  Q10 and M7 Unit 4 Q3, Q7, Q12, Q15 and Q16 in every set, A7 Unit 11 Q13, A7 Unit 10 Q9 and M7 Unit 7 Q1 and Q4 in about half;
+  the other way, M7 Unit 8 Q20 and M7 Unit 13 Q3 (part (a)'s worked solution shows (b)'s answer) in every set.
+- **Proved:** on the fixture, `check/run.py` (the student page and the teacher copy), `check/pack.js`, `check/exam_server.js`,
+  `exam/build_exam.py` and `check/exam_show_page.js` pass; the same checks with `163d58a`'s `ui.js`, `lgraph.js` and `kit.css`
+  fail on each ruling (part Y: 651 lines short of the window, a story's line cut and called "graph", 7.9 pt, four swipes that
+  placed points; part T: "Insert yes" and "Insert no", 31 keypads over the row before the box's own; part B: 15 of 9c's lines,
+  9b's effort line; the test as drawn: a story's line cut where the key ends). On scratch copies of the courses (A7 as builder
+  U's worktree has it, Unit 10 with it; M7 `827a71d`): A7 Unit 10's part Y, student page and teacher copy, fails on `163d58a`
+  (7.9 pt, the y-number 1200 and the x-number 5 placing points at 360 and 390, 743 lines short) and passes on this kit;
+  `check/page.js` passes on A7 Units 10 and 11 with this kit (Unit 10's part Q aside: its lock is not its sets on either kit —
+  the unit is being changed); and A7 Unit 11, M7 Unit 7 and M7 Unit 10, 20 sets each, built on `163d58a` and on this kit and
+  answered side by side with their keys (no help opened, 1280 px): the sheet, the end panel, the score and the saved record
+  identical.
+- **Checked:** part Y swipes a story grid's y and x numbers at 360 and 390 (CDP touch events) and the page scrolls with nothing
+  placed; draws a story's line through the key's points, and through a point past the domain, across the window; over sets 1–300
+  under Node (`sweepN`), every `lgraph` part's line through two key points and each of its four choices reach the window's edges,
+  no two choices the same line; on the teacher copy the four graphs print their numbers at 9 pt or more at a printed page's width
+  (718 px), two by two, nothing past the edge. `check/exam_show_page.js` draws a story's wrong line that leaves the key's domain
+  inside the window, and every line, to the window's edges. Part T, on a touch screen at 360 and 390, focuses each box of every
+  boxed place that wraps there: the keypad below the rows before the box's own, above that row, over no box, on the screen; and
+  every key of the unit's keypad spoken as it should be. Part B (9c), on the first lettered question of sets 1–300: Hint 1 on its
+  last part, then (a) right on its first check — helped, no point, the card ("One on your own earns the point"), the bar, after a
+  reload, and My results ("✓ First check" with the bulb); the worked solution on (a), then the last part right — "Correct after
+  seeing the steps", My results "✓ After seeing the steps", the end panel's "Saw the solution" for every part of the question;
+  the worked solution after a right answer counting on (a); a part right before keeping its point; Hint 1 on a fresh one counting
+  on nothing else. Part B's five typed parts (9b) are now five questions', and its effort line counts their questions' other parts.
+  Each of these fails on the kit before (`163d58a`) and passes on this one ("Proved", above).
+
+## 28 Nov 2026 — the circle graph's touch zone (`cgraph.js`, `kit.css`, `exam_show.css`)
+The lead, after M7 Unit 7 on a phone: a finger dragging a circle graph's line scrolled the page 179 px and the line stayed (taps
+worked). The ring of marks and the handles were SVG shapes with `touch-action: none`, which Chrome ignores on an SVG shape — the
+grid's lesson of 27 Nov. Ruled: an HTML touch zone over the drawing, as the grid's, ending before any label a swipe should scroll.
+- **The zone** (`cgraph.js` `zoneHtml`, live drawing only): `.cgtz`, a box over the whole drawing (`.cgc` is `position: relative`
+  now), `touch-action: none`, its shape a `clip-path` polygon — Chrome's touch-action honors the clip, so a touch outside the
+  shape scrolls. The shape is the ring from `RING0` (0.7 of the radius) out to `ZOUT` (14 units past the circle), every 3°, each
+  corner the tightest of the degrees its edges span, ending 2 units (`ZGAP`) short of every label: the numbers round the circle
+  (near a number's corner, at 60° for one, the zone ends at the rim, so a line is dragged by its outer part) and the names, inside
+  the circle (the ring's inner edge moves out past them) or beside it. A name moved by naming moves the shape with it: the zone is
+  drawn with the picture. A finger inside the circle, on a number or on a name scrolls; a tap works anywhere, as before. The ring's
+  SVG path and the handles stay, for the pointer and the checks.
+- **Only where a finger may touch:** `@media (any-pointer: coarse)` shows the zone; with a mouse only it is `display: none`, so
+  under a mouse the marks keep their hover and nothing is different. A locked graph and the test as drawn hide it.
+- **What changes:** only a unit with a circle graph (M7 Unit 7), and there only on a touch screen.
+- **Checked:** part V (`check/cgraph_page.js`) at 390 and 360 px with real touch events (CDP): a finger drags a drawn line one mark
+  along the ring — the line moves, the ghost and the readout follow, the page holds still; `elementFromPoint` (which honors the
+  clip) finds the zone on the ring at 0.9 of the radius at every mark clear of a label, and on no number's or name's box (its middle
+  and corners); a finger swiping on the number 90°, on a name and inside the circle scrolls the page and changes nothing.
+- **Proved** on a scratch copy of M7 Unit 7 (`827a71d`; its full `check/run.py` not run): part V passes on its student page and
+  teacher copy with this kit; with `929fcf7`'s code it fails — "a finger dragging the line at 120° to 150° left
+  [Smoothie 120°, …] (the ghost 0, ""), the page moved −87 px" at 390 (−75 at 360), and the ring is the zone at none of its
+  marks.
+  Built on `929fcf7` and on this kit and answered side by side with their keys, 20 sets at 1280 px, no drag: the sheet, the end
+  panel, the score and the saved record identical once the new `.cgtz` is set aside (520 snapshots, one circle each).
+
+## 28 Nov 2026 — the grid's numbers: a comma from 1,000, and never touching (`lgraph.js`; A7 Unit 10's third pass, rulings 49 and 51)
+- **51 — the thousands comma.** Axis numbers of 1,000 or more had none (set 12000 Q9(b): "1000, 1200"; the live line "(8,
+  1400)"), though the rest of the page writes "1,000". Every number the graph shows or speaks now has it from 1,000 up — the axis
+  numbers, the readout, the cursor's words, the live line, the key's words, the four graphs' words, the ladder, the kit's judge
+  lines, the drawings' labels — through `fmt` and `fq` (`grp`: the integer digits only, never a decimal's tail; "1,234.5",
+  "−12,345", "−1,500/7"). `kstr` is unchanged, so `keyText` ("lgraph:8,1400"), the saved points, `parseAnswer` and the points'
+  data stay plain. The axis numbers' widths are measured with their commas, so the margins make room for them.
+- **49 — the axis numbers never touch.** On a −8…8 grid numbered on every line the negative x numbers ran together ("−8−7−6…",
+  −0.4 px apart at 1280; a −7…7 one 2.0 px at 360). The unit's half: a grid wider than −6…6 numbers every second line. The kit's
+  half, part Y: every grid kind of the unit (each `lgraph` part's window, steps, numbering and names over set 4821 and sets
+  1–300, and a part of the check's own whose axis counts to 2,000) is drawn as the page draws it — the widget, in the part's own
+  column — at 360, 390 and 1280 px, and every two neighboring axis numbers must be at least a space apart: 0.3 of their drawn
+  size, side by side on the x-axis, and beyond a digit's height on the y-axis (a −6…6 grid numbered on every line is 4.8 px apart
+  at 360, its space 3.8). The drawn numbers are held to the comma too.
+- **Proved:** part Y passes on the fixture (33 grid kinds) and on A7 Unit 10 as builder U's worktree has it now (254 grid kinds;
+  24,309 numbers shown or spoken). With the wide grids numbered on every line, as set 15151 Q8 was, it fails: "set 23 8 (−7…7) at
+  360 px, −5 and −4 2.0 px apart (a space is 3.9) | set 29 8 (−8…8) at 1280 px, −5 and −4 −0.4 px apart (a space is 6.0)". With
+  `a5ee6a7`'s `lgraph.js` it fails on the comma, on the fixture (its own part's "1000 … 2000") and on A7 Unit 10 (570 numbers;
+  set 2 Q9(b)'s axis "1000 1500 2000 2500").
