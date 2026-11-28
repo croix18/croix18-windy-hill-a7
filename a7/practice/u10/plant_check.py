@@ -35,7 +35,7 @@ PLANTS = [
     # judging
     ("a rounded slope accepted (an equation)", "coach.js", "    if (tv === Math.round(kv) || tv === Math.trunc(kv)) return { v: 'wrong', what: ['That is what you get if you rounded the slope.", "    if (tv === Math.round(kv) || tv === Math.trunc(kv)) return { v: 'right', what: ['That is what you get if you rounded the slope."),
     ("a rounded slope accepted (a number)", "coach.js", "  if (places(ans) < 0 && roundedTo(ans, typed)) return { v: 'wrong',", "  if (places(ans) < 0 && roundedTo(ans, typed)) return { v: 'right',"),
-    ("a named mistake marked right", "coach.js", "  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule, step: hit[0].step == null ? null : hit[0].step };", "  if (hit.length) return { v: 'right', what: [] };"),
+    ("a named mistake marked right", "coach.js", "  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule: rule(), step: hit[0].step == null ? null : hit[0].step };", "  if (hit.length) return { v: 'right', what: [] };"),
     ("Q1's empty Proportional? box is a try", "coach.js", "  if (!String(t[1] || '').trim()) return { v: 'unread', what: ['Fill in every box: the Proportional? box is still empty.'] };", "  if (!String(t[1] || '').trim()) return { v: 'wrong', what: ['Fill in every box.'] };"),
     ("Q9(a): a wrong last box accepted", "coach.js", "  if (vals.every((v, k) => qeq(v, p.ans[k]))) return { v: 'right', what: [] };", "  if (vals.slice(0, 3).every((v, k) => qeq(v, p.ans[k]))) return { v: 'right', what: [] };"),
     ("an equation not in slope-intercept form marked right", "coach.js", "    if (!r.si) return { v: 'form',", "    if (false) return { v: 'form',"),
@@ -76,7 +76,7 @@ PLANTS = [
     ("a Watch out of three items", "help.js", "const two = (a, b) => '<ul><li>' + a + '</li><li>' + b + '</li></ul>';", "const two = (a, b) => '<ul><li>' + a + '</li><li>' + b + '</li><li>Check your work, not just the answer: 2 + 2 = 4.</li></ul>';"),
     ("a Watch out with no right result joined by not", "help.js", "the rate of change is ' + mm('6 ÷ 2 = 3') + ', not 6.',", "the rate of change is ' + mm('6 ÷ 2 = 3') + '.',"),
     ("a Watch out over 25 words", "help.js", "'Start a graph at the origin only when b is 0. '", "'Start a graph at the origin only when b, the y-intercept of the line you are graphing on the grid, is 0. '"),
-    ("a Watch out that does not say what to do", "help.js", "watch: 'Put the run on the bottom. A rise", "watch: 'The run belongs on the bottom. A rise"),
+    ("a Watch out that does not say what to do", "help.js", "watch: () => 'Put the run on the bottom. A rise", "watch: () => 'The run belongs on the bottom. A rise"),
     ("a Watch out with a vague it", "help.js", "'Keep the sign of b. In '", "'Keep it with b. In '"),
     ("a Watch out with a colon (X: Y)", "help.js", "'Subtract both changes in the same order. '", "'Subtract both changes in the same order: '"),
     ("a Watch out with a lone that", "help.js", "'Put the run on the bottom. A rise", "'Put the run on the bottom of that. A rise"),
@@ -122,6 +122,9 @@ PLANTS = [
     ("ruling 50: Q1's rate a third in about half the sets", "engine.js", "const Q1KIND = [[1, 0.5], [2, 0.15], [3, 0.2], [4, 0.15]];", "const Q1KIND = [[1, 0.2], [2, 0.15], [3, 0.5], [4, 0.15]];"),
     ("ruling 52: the kiddie pool \"holds\" its water again", "engine.js", "'A kiddie pool has ' + S + ' gallons of water in it.", "'A kiddie pool holds ' + S + ' gallons of water."),
     ("ruling 4: a fraction typed with a slash spoken \"slash\" (a step's 3(4/3))", "engine.js", "  t = t.replace(/(\\d)\\s*\\/\\s*(?=[−-]?\\d)/g, '$1 over ');\n", ""),
+    # ruling 53: the same tables, built as the unit loads again (only the load's time shows it)
+    ("ruling 53: every table built as the unit loads", "engine.js", "if (node) module.exports = api; else root.Practice = api;",
+     "JSON.stringify([api.Q1OK, api.Q3W, api.FALLC, api.RISEC, api.Q7C, api.Q9C], (k, v) => typeof v === 'bigint' ? String(v) : v);\nif (node) module.exports = api; else root.Practice = api;"),
 ]
 
 def copy():

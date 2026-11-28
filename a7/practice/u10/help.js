@@ -42,83 +42,90 @@ const gPlane = (o, cap) => X.fig(FG.helpPlane(o), cap);
 const riseRunPic = which => gPlane({ w: { x0: 0, x1: 6, y0: 0, y1: 9, ys: 1 }, lines: [GLn('riseRun')], tri: { p: [Q(2), Q(5)], q: [Q(4), Q(2)], rise: 'rise −3', run: 'run 2' },
     marks: [{ x: Q(2), y: Q(5) }, { x: Q(4), y: Q(2) }], label: 'The line through (2, 5) and (4, 2), with a slope triangle between them: a rise of −3, which goes down 3, and a run of 2.' },
   which === 'rise' ? 'From (2, 5) to (4, 2), the ' + c1('rise') + ' goes down 3: −3.' : 'From (2, 5) to (4, 2), the ' + c2('run') + ' goes right 2.');
-X.gloss({
+/* the review's ruling 53 (28 Nov 2026): a card's What it means, In symbols, Example and Watch out (its pictures above all) are made
+   the first time the card is read, then kept — not as the page loads. Each is written below as () => its text; lazyCard makes it a
+   field that reads as that text, the same words and pictures as before */
+const lazyCard = o => { Object.keys(o).forEach(id => { const e = o[id]; Object.keys(e).forEach(f => { if (typeof e[f] !== 'function') return;
+  const make = e[f]; let v, done = false;
+  Object.defineProperty(e, f, { enumerable: true, configurable: true, get() { if (!done) { v = make(); done = true; } return v; }, set(x) { v = x; done = true; } }); }); });
+  return o; };
+X.gloss(lazyCard({
   rateChange: { word: 'rate of change', def: 'the amount y changes for every 1 unit that x increases',
-    more: 'In a linear relationship, the rate of change is the same between every two pairs. To find the rate of change, divide the change in y by the change in x. On a graph, the rate of change is the slope.',
-    sym: 'rate of change = (change in ' + vi('y') + ') ÷ (change in ' + vi('x') + ')',
-    ex: 'The pairs (1, 9) and (3, 15): ' + mm('(15 − 9) ÷ (3 − 1) = 6 ÷ 2 = 3') + '. y goes up 3 for every 1 unit of x.' +
+    more: () => 'In a linear relationship, the rate of change is the same between every two pairs. To find the rate of change, divide the change in y by the change in x. On a graph, the rate of change is the slope.',
+    sym: () => 'rate of change = (change in ' + vi('y') + ') ÷ (change in ' + vi('x') + ')',
+    ex: () => 'The pairs (1, 9) and (3, 15): ' + mm('(15 − 9) ÷ (3 − 1) = 6 ÷ 2 = 3') + '. y goes up 3 for every 1 unit of x.' +
       X.fig(FG.tabPic({ xs: [Q(1), Q(3)], ys: [Q(9), Q(15)], names: ['x', 'y'], over: true, arcs: [{ i: 0, j: 1, row: 'x', t: '+2' }, { i: 0, j: 1, row: 'y', t: '+6' }], label: 'A table with the pairs (1, 9) and (3, 15): x goes up 2 and y goes up 6.' }),
         c2('x goes up 2') + ' and ' + c1('y goes up 6') + ': ' + mm('6 ÷ 2 = 3') + ' for every 1 unit.'),
-    watch: 'Divide the change in y by the change in x. From (1, 9) to (3, 15), the rate of change is ' + mm('6 ÷ 2 = 3') + ', not 6.',
+    watch: () => 'Divide the change in y by the change in x. From (1, 9) to (3, 15), the rate of change is ' + mm('6 ÷ 2 = 3') + ', not 6.',
     see: ['slope', 'linear'] },
   linear: { word: 'linear relationship', def: 'a relationship with a constant rate of change; its graph is a straight line',
-    more: 'Every time x goes up by the same amount, y changes by the same amount. The graph is a straight line. The equation can be written ' + mm(vi('y') + ' = ' + vi('m') + vi('x') + ' + ' + vi('b')) + '.',
-    ex: 'The pairs (0, 2), (1, 8) and (2, 14): y goes up 6 every time x goes up 1. The rate of change is the same, so the relationship is linear: ' + lp('linear') + '.' +
+    more: () => 'Every time x goes up by the same amount, y changes by the same amount. The graph is a straight line. The equation can be written ' + mm(vi('y') + ' = ' + vi('m') + vi('x') + ' + ' + vi('b')) + '.',
+    ex: () => 'The pairs (0, 2), (1, 8) and (2, 14): y goes up 6 every time x goes up 1. The rate of change is the same, so the relationship is linear: ' + lp('linear') + '.' +
       X.fig(FG.tabPic({ xs: [ZERO, ONE, Q(2)], ys: [Q(2), Q(8), Q(14)], names: ['x', 'y'], over: true, arcs: [{ i: 0, j: 1, row: 'x', t: '+1' }, { i: 0, j: 1, row: 'y', t: '+6' }, { i: 1, j: 2, row: 'x', t: '+1' }, { i: 1, j: 2, row: 'y', t: '+6' }],
         label: 'A table with the pairs (0, 2), (1, 8) and (2, 14): each time x goes up 1, y goes up 6.' }), 'Each time ' + c2('x goes up 1') + ', ' + c1('y goes up 6') + '.'),
-    watch: 'Check y when x is 0 before you call a linear relationship proportional. In ' + lp('linear') + ', y is 2, not 0.',
+    watch: () => 'Check y when x is 0 before you call a linear relationship proportional. In ' + lp('linear') + ', y is 2, not 0.',
     see: ['rateChange', 'proportional'] },
   proportional: { word: 'proportional relationship', def: 'a linear relationship in which y is 0 when x is 0',
-    more: 'A proportional relationship is linear, and y is 0 when x is 0. The graph is a straight line through the origin, (0, 0). The equation is ' + mm(vi('y') + ' = ' + vi('p') + vi('x')) + ', with no number added.',
-    sym: mm(vi('y') + ' = ' + vi('p') + vi('x')),
-    ex: lp('propYes') + ' is proportional: when x is 0, y is ' + mm(E.fr('2', '3') + '(0) = 0') + '. ' + lp('propNo') + ' is not: when x is 0, y is 2.' +
+    more: () => 'A proportional relationship is linear, and y is 0 when x is 0. The graph is a straight line through the origin, (0, 0). The equation is ' + mm(vi('y') + ' = ' + vi('p') + vi('x')) + ', with no number added.',
+    sym: () => mm(vi('y') + ' = ' + vi('p') + vi('x')),
+    ex: () => lp('propYes') + ' is proportional: when x is 0, y is ' + mm(E.fr('2', '3') + '(0) = 0') + '. ' + lp('propNo') + ' is not: when x is 0, y is 2.' +
       gPlane({ w: { x0: -1, x1: 6, y0: -1, y1: 7, ys: 1 }, lines: [Object.assign(GLn('propYes'), { cls: 'ln1 xs1' }), Object.assign(GLn('propNo'), { cls: 'ln1 xs2 xdash' })], marks: [{ x: ZERO, y: ZERO, t: '(0, 0)', below: true }],
         label: 'Two lines with slope 2/3: y = (2/3)x passes through the origin, and y = (2/3)x + 2 crosses the y-axis at 2.' }, 'The ' + c1('solid line') + ' passes through the ' + c3('origin') + '. The ' + c2('dashed line') + ' crosses the y-axis at 2.'),
-    watch: two('Check that y is 0 when x is 0. In ' + lp('propNo') + ', y is 2, not 0, so the relationship is not proportional.',
+    watch: () => two('Check that y is 0 when x is 0. In ' + lp('propNo') + ', y is 2, not 0, so the relationship is not proportional.',
       'Check for a straight line, not only a graph through (0, 0). A curve through (0, 0) is not proportional.'),
     see: ['linear', 'origin'] },
   slope: { word: 'slope', def: 'a line’s rate of change: the change in y divided by the change in x',
-    more: 'The slope, m, tells how steep a line is and which way the line goes. A line that rises from left to right has a positive slope, and a line that falls has a negative slope. Any two points on the line give the same slope.',
-    sym: vi('m') + ' = (change in ' + vi('y') + ') ÷ (change in ' + vi('x') + ')',
-    ex: 'Through (2, 4) and (4, 7): ' + mm('(7 − 4) ÷ (4 − 2) = 3 ÷ 2 = ' + E.fr('3', '2')) + '. The line goes up 3 for every 2 units to the right.' +
+    more: () => 'The slope, m, tells how steep a line is and which way the line goes. A line that rises from left to right has a positive slope, and a line that falls has a negative slope. Any two points on the line give the same slope.',
+    sym: () => vi('m') + ' = (change in ' + vi('y') + ') ÷ (change in ' + vi('x') + ')',
+    ex: () => 'Through (2, 4) and (4, 7): ' + mm('(7 − 4) ÷ (4 − 2) = 3 ÷ 2 = ' + E.fr('3', '2')) + '. The line goes up 3 for every 2 units to the right.' +
       gPlane({ w: { x0: 0, x1: 5, y0: 0, y1: 9, ys: 1 }, lines: [GLn('slope')], tri: { p: [Q(2), Q(4)], q: [Q(4), Q(7)], rise: 'rise 3', run: 'run 2' }, marks: [{ x: Q(2), y: Q(4) }, { x: Q(4), y: Q(7) }],
         label: 'The line through (2, 4) and (4, 7), with a slope triangle between them: a rise of 3 and a run of 2.' }, 'The ' + c1('rise, 3') + ', over the ' + c2('run, 2') + ', is ' + fq(3, 2) + '.'),
-    watch: two('Put the change in y on top. From (2, 4) to (4, 7), the slope is ' + fq(3, 2) + ', not ' + fq(2, 3) + '.',
+    watch: () => two('Put the change in y on top. From (2, 4) to (4, 7), the slope is ' + fq(3, 2) + ', not ' + fq(2, 3) + '.',
       'Subtract both changes in the same order. ' + mm('(7 − 4) ÷ (4 − 2) = ' + E.fr('3', '2')) + ', not ' + mm('(7 − 4) ÷ (2 − 4) = −' + E.fr('3', '2')) + '.'),
     see: ['rise', 'run', 'rateChange', 'slopeTri'] },
   rise: { word: 'rise', def: 'the vertical change between two points on a line',
-    more: 'The rise is how far up or down you go from one point to the other. Going up is a positive rise, and going down is a negative rise.',
-    ex: 'From (2, 5) to (4, 2), the rise is ' + mm('2 − 5 = −3') + ': down 3.' + riseRunPic('rise'),
-    watch: two('Write a minus sign when the rise goes down. From (2, 5) to (4, 2), the rise is −3, not 3.',
+    more: () => 'The rise is how far up or down you go from one point to the other. Going up is a positive rise, and going down is a negative rise.',
+    ex: () => 'From (2, 5) to (4, 2), the rise is ' + mm('2 − 5 = −3') + ': down 3.' + riseRunPic('rise'),
+    watch: () => two('Write a minus sign when the rise goes down. From (2, 5) to (4, 2), the rise is −3, not 3.',
       'Read the scales first. On a y-axis that counts by 10, a rise of 2 squares is 20, not 2.'),
     see: ['run', 'slope'] },
   run: { word: 'run', def: 'the horizontal change between two points on a line',
-    more: 'The run is how far across you go from one point to the other. Going to the right is a positive run. The slope is the rise over the run.',
-    ex: 'From (2, 5) to (4, 2), the run is ' + mm('4 − 2 = 2') + ': right 2. With the rise of −3, the slope is ' + mm('−3 ÷ 2 = −' + E.fr('3', '2')) + '.' + riseRunPic('run'),
-    watch: 'Put the run on the bottom. A rise of −3 and a run of 2 give a slope of ' + fq(-3, 2) + ', not ' + fq(-2, 3) + '.',
+    more: () => 'The run is how far across you go from one point to the other. Going to the right is a positive run. The slope is the rise over the run.',
+    ex: () => 'From (2, 5) to (4, 2), the run is ' + mm('4 − 2 = 2') + ': right 2. With the rise of −3, the slope is ' + mm('−3 ÷ 2 = −' + E.fr('3', '2')) + '.' + riseRunPic('run'),
+    watch: () => 'Put the run on the bottom. A rise of −3 and a run of 2 give a slope of ' + fq(-3, 2) + ', not ' + fq(-2, 3) + '.',
     see: ['rise', 'slope'] },
   yint: { word: 'y-intercept', say: 'WY IN-ter-sept', def: 'the value of y where a line crosses the y-axis, when x is 0',
-    more: 'The line passes through (0, b), where b is the y-intercept. In a story, the y-intercept is the start: the amount when x is 0.',
-    ex: lp('yint') + ' crosses the y-axis at (0, −4), so its y-intercept is −4.' +
+    more: () => 'The line passes through (0, b), where b is the y-intercept. In a story, the y-intercept is the start: the amount when x is 0.',
+    ex: () => lp('yint') + ' crosses the y-axis at (0, −4), so its y-intercept is −4.' +
       gPlane({ w: { x0: -2, x1: 4, y0: -6, y1: 4, ys: 1 }, lines: [GLn('yint')], marks: [{ x: ZERO, y: Q(-4), t: '(0, −4)' }], label: 'The line y = 2x − 4 crosses the y-axis at (0, −4).' },
         'The line crosses the y-axis at ' + c3('(0, −4)') + '.'),
     /* the review's ruling 41: a line whose slope is not the x-axis's number, so the mistake is plainly the x-axis read for b */
-    watch: two('Read b on the y-axis, not the x-axis. ' + lp('yintW') + ' crosses the x-axis at (2, 0), but b is −6, not 2.',
+    watch: () => two('Read b on the y-axis, not the x-axis. ' + lp('yintW') + ' crosses the x-axis at (2, 0), but b is −6, not 2.',
       'Keep the sign of b. In ' + lp('yintW') + ', b is −6, not 6.'),
     see: ['slopeInt', 'slope'] },
   slopeInt: { word: 'slope-intercept form', def: 'the form y = mx + b, where m is the slope and b is the y-intercept',
-    more: 'An equation in slope-intercept form shows the slope and the y-intercept. The y-intercept may come first: ' + mm(vi('y') + ' = ' + vi('b') + ' + ' + vi('m') + vi('x')) + ' is the same form. A story uses its own letters, like ' + lp('story', { y: 'c', x: 'n' }) + '.',
-    sym: mm(vi('y') + ' = ' + vi('m') + vi('x') + ' + ' + vi('b')),
-    ex: 'In ' + lp('slopeInt') + ', the slope is −4 and the y-intercept is 6. ' + lp('slopeInt', { first: true }) + ' is the same equation.',
-    watch: 'Take the slope from the coefficient of x, even when b comes first. In ' + lp('slopeInt', { first: true }) + ', the slope is −4, not 6.',
+    more: () => 'An equation in slope-intercept form shows the slope and the y-intercept. The y-intercept may come first: ' + mm(vi('y') + ' = ' + vi('b') + ' + ' + vi('m') + vi('x')) + ' is the same form. A story uses its own letters, like ' + lp('story', { y: 'c', x: 'n' }) + '.',
+    sym: () => mm(vi('y') + ' = ' + vi('m') + vi('x') + ' + ' + vi('b')),
+    ex: () => 'In ' + lp('slopeInt') + ', the slope is −4 and the y-intercept is 6. ' + lp('slopeInt', { first: true }) + ' is the same equation.',
+    watch: () => 'Take the slope from the coefficient of x, even when b comes first. In ' + lp('slopeInt', { first: true }) + ', the slope is −4, not 6.',
     see: ['slope', 'yint', 'coefX'] },
   coefX: { word: 'coefficient of x', say: 'koh-uh-FISH-uhnt', def: 'the number x is multiplied by: in y = mx + b, the slope m',
-    more: 'In ' + mm('7' + vi('x')) + ', x is multiplied by 7, so the coefficient of x is 7. In slope-intercept form, the coefficient of x is the slope, m. A minus sign in front of the number is part of the coefficient.',
-    ex: 'In ' + lp('coefX', { first: true }) + ', the coefficient of x is ' + fq(-1, 2) + ', so the slope is ' + fq(-1, 2) + '.',
-    watch: 'Keep the minus sign with the coefficient. In ' + lp('coefX', { first: true }) + ', the coefficient of x is ' + fq(-1, 2) + ', not ' + fq(1, 2) + '.',
+    more: () => 'In ' + mm('7' + vi('x')) + ', x is multiplied by 7, so the coefficient of x is 7. In slope-intercept form, the coefficient of x is the slope, m. A minus sign in front of the number is part of the coefficient.',
+    ex: () => 'In ' + lp('coefX', { first: true }) + ', the coefficient of x is ' + fq(-1, 2) + ', so the slope is ' + fq(-1, 2) + '.',
+    watch: () => 'Keep the minus sign with the coefficient. In ' + lp('coefX', { first: true }) + ', the coefficient of x is ' + fq(-1, 2) + ', not ' + fq(1, 2) + '.',
     see: ['slope', 'slopeInt'] },
   slopeTri: { word: 'slope triangle', def: 'a right triangle on a line; its sides are the rise and the run',
-    more: 'A slope triangle’s vertical side is the rise, and its horizontal side is the run. On one line, every slope triangle has the same rise over run. A larger one is the small one scaled: multiply both sides by the same number.',
-    ex: 'On a line with slope ' + fq(3, 5) + ', a triangle with a run of 5 has a rise of 3, and one with a run of 10 has a rise of 6: ' + mm('3 ÷ 5 = 6 ÷ 10') + '.' +
+    more: () => 'A slope triangle’s vertical side is the rise, and its horizontal side is the run. On one line, every slope triangle has the same rise over run. A larger one is the small one scaled: multiply both sides by the same number.',
+    ex: () => 'On a line with slope ' + fq(3, 5) + ', a triangle with a run of 5 has a rise of 3, and one with a run of 10 has a rise of 6: ' + mm('3 ÷ 5 = 6 ÷ 10') + '.' +
       X.fig(FG.triPair({ a: 3, b: 5, rise: 3, run: 5, bigRise: '6', bigRun: '10', label: 'Two slope triangles with slope 3/5: a rise of 3 and a run of 5, and a rise of 6 and a run of 10.' }), 'Both ' + c1('rises') + ' over their ' + c2('runs') + ' are ' + fq(3, 5) + '.'),
-    watch: 'Multiply both sides by the same number. When the run 5 becomes 10, the rise 3 becomes 6, not 8, because ' + mm('5 · 2 = 10') + ' and ' + mm('3 · 2 = 6') + '.',
+    watch: () => 'Multiply both sides by the same number. When the run 5 becomes 10, the rise 3 becomes 6, not 8, because ' + mm('5 · 2 = 10') + ' and ' + mm('3 · 2 = 6') + '.',
     see: ['rise', 'run', 'slope'] },
   origin: { word: 'origin', def: 'the point (0, 0), where the x-axis and the y-axis cross',
-    more: 'At the origin, x is 0 and y is 0. The line of a proportional relationship passes through the origin.',
-    ex: lp('origin') + ' passes through (0, 0), because ' + mm('6(0) = 0') + '.',
-    watch: 'Start a graph at the origin only when b is 0. ' + lp('linear') + ' crosses the y-axis at (0, 2), not at (0, 0).',
+    more: () => 'At the origin, x is 0 and y is 0. The line of a proportional relationship passes through the origin.',
+    ex: () => lp('origin') + ' passes through (0, 0), because ' + mm('6(0) = 0') + '.',
+    watch: () => 'Start a graph at the origin only when b is 0. ' + lp('linear') + ' crosses the y-axis at (0, 2), not at (0, 0).',
     see: ['proportional', 'yint'] }
-});
+}));
 
 /* ------------------------------------------------------------------ rendering */
 const GW = X.gloss({});

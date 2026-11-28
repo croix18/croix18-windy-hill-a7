@@ -210,6 +210,15 @@ the solvers looked, and the teacher copy gives the page's keys for 405 sets. Fou
     `keyText` keeps its plain form.
 52. **"A kiddie pool holds 25 gallons of water"** reads as its capacity. **Fix:** "A kiddie pool has 25 gallons of water in it."
 
+## At publishing (28 Nov, 4:40 pm, after Croix's "Publish it")
+
+53. **[Blocker for the online test] Unit 10's engine builds its tables when it loads — 434 ms of CPU** (every other unit's
+    whole test bundle loads in 9–22 ms). The site's build refused it: all published bundles together must load and judge in
+    600 ms (Cloudflare's start-up limit is 1 s), and with Unit 10 they took 772. The same work ran on every student's phone
+    as the page opened. **Fix:** no table is built at load; each is built the first time a generator needs it, unchanged in
+    contents and order (every set's questions the same, the lock unchanged), and built cheaper. **The kit's half:**
+    `build_exam.py` refuses a bundle whose load and sample judging pass 60 ms CPU.
+
 ## The list is complete
 
 Kit (K): 19, 20, 26, 27, 32's kit half. Unit (U): every other ruling. When both are in, the kit is vendored again and every

@@ -35,6 +35,7 @@ const qnum = a => Number(a.n) / Number(a.d);
 const qsign = a => a.n > 0n ? 1 : a.n < 0n ? -1 : 0;
 const isInt = q => q.d === 1n;
 const ZERO = Q(0), ONE = Q(1);
+const QI = x => ({ n: BigInt(x), d: 1n });            /* a whole number's exact value, as Q(x) makes it, without the gcd (ruling 53) */
 function places(q) { let d = q.d, t = 0, f = 0; while (d % 2n === 0n) { d /= 2n; t++; } while (d % 5n === 0n) { d /= 5n; f++; } return d === 1n ? Math.max(t, f) : -1; }
 function decPlain(q, min) {                          /* a terminating decimal, ASCII "-"; min: at least that many places (money) */
   const neg = q.n < 0n, a = qabs(q); let k = places(a); if (k < 0) throw new Error('not terminating');
@@ -54,7 +55,7 @@ function qdec(s) {                                   /* "-1.5", "−2", ".5", "3
   return neg ? qneg(q) : q;
 }
 const qv = v => typeof v === 'object' ? v : typeof v === 'string' ? qdec(v) : Number.isInteger(v) ? Q(v) : qdec(String(v));
-const kstr = q => places(q) >= 0 ? decPlain(q) : q.n + '/' + q.d;          /* a number in a key or a prm: ASCII, exact */
+const kstr = q => q.d === 1n ? q.n.toString() : places(q) >= 0 ? decPlain(q) : q.n + '/' + q.d;   /* a number in a key or a prm: ASCII, exact */
 const fstr = q => isInt(q) ? String(q.n) : q.n + '/' + q.d;                  /* a slope as a fraction: -3/4, 5/3, 2 */
 /* a number as read: −1.5, 7, 11/2 (a fraction only when it never ends; in html it is drawn as one) */
 function numStr(q) { q = qv(q); const a = qabs(q); return (q.n < 0n ? '−' : '') + (places(a) < 0 ? cw(a.n) + '/' + cw(a.d) : withCommas(decPlain(a))); }
@@ -346,12 +347,22 @@ const pm = (T, lo, hi) => T.ri(lo, hi) * (T.r() < 0.5 ? -1 : 1);
 const gcdN = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
 const qs = q => kstr(q);                                                 /* a number in a prm: exact text */
 
+/* the review's ruling 53 (28 Nov 2026): no table is built when the unit loads (it cost 434 ms on the site's server and on every
+   phone) — each the first time a question needs it, then kept, with the same contents in the same order. lazy(f): f's value, made
+   once; lazyAt(f): f(k) for each k, made once each. kq(v): kstr(qv(v)), kept for each number, numeral or exact value met */
+const lazy = f => { let v, done = false; return () => { if (!done) { v = f(); done = true; } return v; }; };
+const lazyAt = f => { const c = new Map(); return k => { if (!c.has(k)) c.set(k, f(k)); return c.get(k); }; };
+const KQ = new Map(), KW = new WeakMap();
+const kq = v => { if (typeof v === 'number' && Number.isSafeInteger(v)) return String(v);   /* a whole number's key is its numeral */
+  if (v !== null && typeof v === 'object') { if (v.d === 1n) return v.n.toString(); let s = KW.get(v); if (s === undefined) { s = kstr(qv(v)); KW.set(v, s); } return s; }
+  let s = KQ.get(v); if (s === undefined) { s = kstr(qv(v)); KQ.set(v, s); } return s; };
+const QN = new Map(), qOf = v => { let q = QN.get(v); if (q === undefined) { q = qv(String(v)); QN.set(v, q); } return q; };   /* a number's exact value, kept */
 /* ruling 43: what the lessons, the review and the practice paper show (shown.js, read from the specs by shown10.py) */
 const SHOWN = (node ? require('./shown.js') : root.U10Shown) || { lines: [], pts: [], tables: [], stories: [], curves: [], tris: [] };
 const SH = { lines: new Set(SHOWN.lines), pts: new Set(SHOWN.pts), tables: new Set(SHOWN.tables), curves: new Set(SHOWN.curves), drawn: new Set(SHOWN.drawn || []), marked: new Set(SHOWN.marked || []), tris: new Set(SHOWN.tris || []) };
-const lineKey = (m, b) => kstr(qv(m)) + ',' + kstr(qv(b));
-const ptsKey = (p, q) => [kstr(qv(p[0])) + ',' + kstr(qv(p[1])), kstr(qv(q[0])) + ',' + kstr(qv(q[1]))].sort().join(';');
-const tabKey = pairs => pairs.map(([x, y]) => kstr(qv(x)) + ':' + kstr(qv(y))).sort().join('|');
+const lineKey = (m, b) => kq(m) + ',' + kq(b);
+const ptsKey = (p, q) => [kq(p[0]) + ',' + kq(p[1]), kq(q[0]) + ',' + kq(q[1])].sort().join(';');
+const tabKey = pairs => pairs.map(([x, y]) => kq(x) + ':' + kq(y)).sort().join('|');
 /* the glossary's worked examples and the help's own example lines (help.js): numbers of their own — no lesson's, the review's or
    the paper's (every line below is off shown.js, the lines through its point pairs and its tables too) — which no question of
    this page uses (the lead, 27 Nov 2026: a card's example is "never a paper's, a lesson's or a page question's numbers").
@@ -366,16 +377,26 @@ const GL = { lines: new Set(Object.keys(GLOSS_EX).filter(k => k !== 'pts' && k !
 const shownLine = (m, b) => SH.lines.has(lineKey(m, b)) || GL.lines.has(lineKey(m, b));
 const shownPts = (p, q) => SH.pts.has(ptsKey(p, q)) || GL.pts.has(ptsKey(p, q));
 const shownTable = pairs => SH.tables.has(tabKey(pairs));
-const shownCurve = a => SH.curves.has(kstr(qv(a)));
+const shownCurve = a => SH.curves.has(kq(a));
 /* a four-graph question re-asks graphs: a drawn line the specs' planes draw, or two dots their planes mark together */
 const shownDrawn = (m, b) => SH.drawn.has(lineKey(m, b));
 const shownDots = pts => pts.some((p, i) => pts.some((q, j) => j > i && SH.marked.has(ptsKey(p, q))));
+/* the same for dots at whole numbers given as plain numbers, xs[i], ys[i] (ruling 53: Q3's lists, read without building a value
+   for each dot first): a whole number's key is its numeral, and two dots' key is the two in order, as ptsKey writes it */
+const shownDotsN = (xs, ys) => { for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+  const a = xs[i] + ',' + ys[i], b = xs[j] + ',' + ys[j]; if (SH.marked.has(a < b ? a + ';' + b : b + ';' + a)) return true; } return false; };
 /* the line through a plane's marked points (ruling 31: the paper's Q3 graph D, dots on y = 2x + 2): Q3's graphs re-ask graphs, so
    its wrong lines and dots keep off these and the drawn lines */
-const ML = new Set([...SH.marked].map(k => { const [p, q] = k.split(';').map(z => z.split(',').map(v => qv(v)));
-  if (qeq(p[0], q[0])) return null; const l = lineThrough(p, q); return lineKey(l.m, l.b); }).filter(Boolean));
-const shownMarkedLine = (m, b) => ML.has(lineKey(m, b));
-const storyShown = nums => (SHOWN.stories || []).some(set => { const pool = set.slice(); return nums.map(v => kstr(qv(v))).every(n => { const i = pool.indexOf(n); if (i < 0) return false; pool.splice(i, 1); return true; }); });
+const MLt = lazy(() => new Set([...SH.marked].map(k => { const c = k.split(/[;,]/);
+  /* two points at whole numbers (most): the slope (y2 − y1)/(x2 − x1) and b = (y1·x2 − y2·x1)/(x2 − x1), made at once (ruling 53) */
+  if (c.length === 4 && c.every(v => /^-?\d+$/.test(v))) { const [x1, y1, x2, y2] = c.map(Number); return x1 === x2 ? null : lineKey(Q(y2 - y1, x2 - x1), Q(y1 * x2 - y2 * x1, x2 - x1)); }
+  const [p, q] = k.split(';').map(z => z.split(',').map(v => qv(v)));
+  if (qeq(p[0], q[0])) return null; const l = lineThrough(p, q); return lineKey(l.m, l.b); }).filter(Boolean)));
+const shownMarkedLine = (m, b) => MLt().has(lineKey(m, b));
+/* a story the specs tell, holding all of these numbers (each as often as it is given): only the stories that hold the first are read */
+const STORYIX = lazy(() => { const ix = new Map(); (SHOWN.stories || []).forEach((set, i) => set.forEach(n => { const a = ix.get(n) || []; if (a[a.length - 1] !== i) a.push(i); ix.set(n, a); })); return ix; });
+const storyShown = nums => { const SS = SHOWN.stories || [], ks = nums.map(kq); if (!ks.length) return SS.length > 0;
+  return (STORYIX().get(ks[0]) || []).some(i => { const pool = SS[i].slice(); return ks.every(n => { const j = pool.indexOf(n); if (j < 0) return false; pool.splice(j, 1); return true; }); }); };
 
 function numPart(o) { return Object.assign({ kind: 'num', label: '', stem: '' }, o); }
 const table = (rows, o) => Object.assign({ kind: 'table', rows }, o || {});
@@ -388,8 +409,8 @@ const table = (rows, o) => Object.assign({ kind: 'table', rows }, o || {});
 /* Q1's rates (the review's ruling 13, 28 Nov 2026): one pool for the proportional tables and the others, drawn the same way, so
    a table's rate never gives the yes or no away — every whole rate to 12, half, third and quarter to 4 whose y = mx no lesson
    shows (ruling 43 leaves out 1–5, 7, 8, 9, 1/2, 3/2 and more). By kind and sign: Q1RATES[kind][sign] */
-const Q1RATES = (() => { const out = {}; [[1, 12], [2, 8], [3, 12], [4, 16]].forEach(([d, kmax]) => { out[d] = { 1: [], '-1': [] };
-  for (let k = 1; k <= kmax; k++) { if (gcdN(k, d) !== 1) continue; [1, -1].forEach(sg => { const m = Q(sg * k, d); if (!shownLine(m, ZERO)) out[d][sg].push(m); }); } }); return out; })();
+const Q1RATESt = lazy(() => { const out = {}; [[1, 12], [2, 8], [3, 12], [4, 16]].forEach(([d, kmax]) => { out[d] = { 1: [], '-1': [] };
+  for (let k = 1; k <= kmax; k++) { if (gcdN(k, d) !== 1) continue; [1, -1].forEach(sg => { const m = Q(sg * k, d); if (!shownLine(m, ZERO)) out[d][sg].push(m); }); } }); return out; });
 /* the kinds' weights (ruling 50), and the rates a table of four x's can hold: four steps of the denominator at least, a change of
    44 at most (64 for a rate of 8 or more) */
 const Q1KIND = [[1, 0.5], [2, 0.15], [3, 0.2], [4, 0.15]];
@@ -399,7 +420,7 @@ const Q1ROWS = (units, frac) => { const eq = [], uneq = [];
   for (let x0 = 1; x0 <= (frac ? 3 : 5); x0++) { (frac ? [1, 2] : [1, 2, 3, 4, 5]).forEach(st => { if (x0 + 3 * st <= units) eq.push([x0, x0 + st, x0 + 2 * st, x0 + 3 * st]); });
     for (let a = 1; a <= 3; a++) for (let b = 1; b <= 3; b++) for (let c = 1; c <= 3; c++) if (!(a === b && b === c) && x0 + a + b + c <= units) uneq.push([x0, x0 + a, x0 + a + b, x0 + a + b + c]); }
   return { eq, uneq }; };
-const Q1OK = {}; Object.keys(Q1RATES).forEach(d => { Q1OK[d] = {}; [1, -1].forEach(sg => { Q1OK[d][sg] = Q1RATES[d][sg].filter(m => 4 * Number(m.d) * Math.abs(qnum(m)) <= (Math.abs(qnum(m)) >= 8 ? 64 : 44)); }); });
+const Q1OKt = lazy(() => { const R = Q1RATESt(), O = {}; Object.keys(R).forEach(d => { O[d] = {}; [1, -1].forEach(sg => { O[d][sg] = R[d][sg].filter(m => 4 * Number(m.d) * Math.abs(qnum(m)) <= (Math.abs(qnum(m)) >= 8 ? 64 : 44)); }); }); return O; });
 function q1(seed) {
   /* rising or falling, half and half (the review's ruling 43, 28 Nov 2026): the sign is the set's own, drawn once in a slot of its
      own and kept through every retry. Drawn with the rest, it came out falling in about two sets in three: a rising table more
@@ -409,7 +430,7 @@ function q1(seed) {
      sign is (the review's ruling 50: drawn with the rest, the retries dropped the whole rates and a third came in 46% of sets). A
      kind with no rate for the set's sign (no rising half: y = x/2, 3x/2, 5x/2, 7x/2 are the lessons' lines) gives its share to the
      rest by the same weights */
-  const d = KIT.draw(UNIT_ID, seed, 'q1den', T => { const W = Q1KIND.filter(([k]) => Q1OK[k][sg].length), tot = W.reduce((a, z) => a + z[1], 0);
+  const Q1OK = Q1OKt(), d = KIT.draw(UNIT_ID, seed, 'q1den', T => { const W = Q1KIND.filter(([k]) => Q1OK[k][sg].length), tot = W.reduce((a, z) => a + z[1], 0);
     let r = T.r() * tot; for (const [k, wk] of W) { r -= wk; if (r < 0) return k; } return W[W.length - 1][0]; }, () => true);
   return D('q1', seed, T => {
     const prop = T.r() < 0.2, m = T.pick(Q1OK[d][sg]);
@@ -501,36 +522,59 @@ function q2(seed, used) {
 const Q3WIN = [{ x1: 6, y1: 10 }, { x1: 8, y1: 12 }, { x1: 6, y1: 12 }, { x1: 8, y1: 10 }, { x1: 8, y1: 8 }];
 const Q3P = [Q(1, 2), Q(3, 2), ONE, Q(2), Q(5, 2), Q(1, 3), Q(2, 3), Q(4, 3), Q(3), Q(3, 4), Q(5, 4), Q(4), Q(5, 3)];
 const Q3A = [Q(1, 4), Q(1, 3), Q(1, 2), ONE, Q(2, 3), Q(3, 4), Q(1, 5), Q(2, 5), Q(1, 6), Q(3, 2), Q(2), Q(3, 5), Q(4, 5), Q(5, 4), Q(1, 8), Q(3, 8)];
-const Q3W = Q3WIN.map(W => {
-  const inW = (x, y) => qnum(x) >= 0 && qnum(x) <= W.x1 && qnum(y) >= 0 && qnum(y) <= W.y1;
-  const three = (x0, st) => [x0, x0 + st, x0 + 2 * st].map(v => Q(v));
-  const o = { W, keyDots: [], keyLine: [], lineNO: [], cdots: [], curve: [], curveDots: [] };
-  Q3P.forEach(P => { for (let st = 1; st <= 4; st++) for (let x0 = st; x0 <= 2 * st; x0 += st) { const xs = three(x0, st), pts = xs.map(x => [x, qmul(P, x)]);
-      if (pts.every(([x, y]) => isInt(y) && inW(x, y)) && !shownDots(pts) && !GL.lines.has(lineKey(P, ZERO))) o.keyDots.push({ P, pts }); }
-    if (Math.max(qnum(P) * W.x1, 0) >= Math.min(W.y1 * 0.45, 4) && !shownDrawn(P, 0) && !GL.lines.has(lineKey(P, ZERO))) o.keyLine.push({ P }); });
-  [Q(1, 2), ONE, Q(3, 2), Q(2), Q(-1), Q(-1, 2), Q(1, 3), Q(2, 3), Q(3), Q(-2), Q(3, 4)].forEach(m => { for (let b0 = 1; b0 <= Math.floor(W.y1 / 2); b0++) {
-    const l = { m, b: Q(b0) }, xe = qsign(m) < 0 ? Math.min(W.x1, b0 / -qnum(m)) : Math.min(W.x1, (W.y1 - b0) / qnum(m));
-    if (xe >= 3 && !shownDrawn(m, b0) && !shownMarkedLine(m, Q(b0)) && !GL.lines.has(lineKey(m, Q(b0)))) o.lineNO.push({ m, b: Q(b0) }); } });
+const Q3Wt = lazy(() => Q3WIN.map(W => {
+  /* ruling 53: a window's lists are each made the first time a set reads them, then kept (a set reads every window's keyDots, and
+     the other lists of its own window only); each is read in plain whole numbers first (every dot below is at whole numbers, x from
+     0 up), the values built only for what is kept, and what a line alone decides is asked once for the line — the same lists, in
+     the same order, as when they were all made at load. hasCurveDots: whether curveDots holds any, found at the first */
+  const o = { W };
+  const list = (k, make) => Object.defineProperty(o, k, { enumerable: true, get: lazy(make) });
+  const inWN = (x, y) => x >= 0 && x <= W.x1 && y >= 0 && y <= W.y1;
+  const dots = (xs, ys) => xs.map((x, i) => [QI(x), QI(ys[i])]);
+  list('keyDots', () => { const out = [];
+    Q3P.forEach(P => { const pn = Number(P.n), pd = Number(P.d), offGL = !GL.lines.has(lineKey(P, ZERO));
+      for (let st = 1; st <= 4; st++) for (let x0 = st; x0 <= 2 * st; x0 += st) { const xs = [x0, x0 + st, x0 + 2 * st];
+        if (!offGL || !xs.every(x => (pn * x) % pd === 0)) continue;
+        const ys = xs.map(x => pn * x / pd);
+        if (xs.every((x, i) => inWN(x, ys[i])) && !shownDotsN(xs, ys)) out.push({ P, pts: dots(xs, ys) }); } });
+    return out; });
+  list('keyLine', () => Q3P.filter(P => Math.max(qnum(P) * W.x1, 0) >= Math.min(W.y1 * 0.45, 4) && !shownDrawn(P, 0) && !GL.lines.has(lineKey(P, ZERO))).map(P => ({ P })));
+  list('lineNO', () => { const out = [];
+    [Q(1, 2), ONE, Q(3, 2), Q(2), Q(-1), Q(-1, 2), Q(1, 3), Q(2, 3), Q(3), Q(-2), Q(3, 4)].forEach(m => { for (let b0 = 1; b0 <= Math.floor(W.y1 / 2); b0++) {
+      const xe = qsign(m) < 0 ? Math.min(W.x1, b0 / -qnum(m)) : Math.min(W.x1, (W.y1 - b0) / qnum(m));
+      if (xe >= 3 && !shownDrawn(m, b0) && !shownMarkedLine(m, Q(b0)) && !GL.lines.has(lineKey(m, Q(b0)))) out.push({ m, b: Q(b0) }); } });
+    return out; });
   /* dots with a constant rate that miss the origin: other steps and starts, so no one set of dots comes back in more than one set
      in ten (the review's ruling 11, 28 Nov 2026) */
-  [ONE, Q(2), Q(3), Q(1, 2), Q(3, 2), Q(5, 2), Q(-1), Q(-2), Q(-1, 2), Q(-3, 2)].forEach(m => { const st0 = Number(m.d); for (let b0 = 1; b0 <= W.y1; b0++) for (let st = st0; st <= 2 * st0; st += st0) for (let x0 = st0; x0 <= 3 * st0; x0 += st0) {
-    const pts = three(x0, st).map(x => [x, yAt({ m, b: Q(b0) }, x)]); if (pts.every(([x, y]) => isInt(y) && y.n > 0n && inW(x, y)) && (qsign(m) > 0 ? b0 <= W.y1 / 2 : true) && !shownDots(pts) && !shownDrawn(m, b0) && !shownMarkedLine(m, Q(b0)) && !GL.lines.has(lineKey(m, Q(b0)))) o.cdots.push({ m, b: Q(b0), pts }); } });
-  Q3A.forEach(A => { if (!shownCurve(A) && qnum(A) * W.x1 * W.x1 >= W.y1 * 0.6) o.curve.push({ A }); });
+  list('cdots', () => { const out = [];
+    [ONE, Q(2), Q(3), Q(1, 2), Q(3, 2), Q(5, 2), Q(-1), Q(-2), Q(-1, 2), Q(-3, 2)].forEach(m => { const st0 = Number(m.d), mn = Number(m.n);
+      for (let b0 = 1; b0 <= W.y1; b0++) {
+        if (!(qsign(m) > 0 ? b0 <= W.y1 / 2 : true) || shownDrawn(m, b0) || shownMarkedLine(m, Q(b0)) || GL.lines.has(lineKey(m, Q(b0)))) continue;
+        for (let st = st0; st <= 2 * st0; st += st0) for (let x0 = st0; x0 <= 3 * st0; x0 += st0) { const xs = [x0, x0 + st, x0 + 2 * st];
+          if (!xs.every(x => (mn * x) % st0 === 0)) continue;
+          const ys = xs.map(x => mn * x / st0 + b0);
+          if (ys.every((y, i) => y > 0 && inWN(xs[i], y)) && !shownDotsN(xs, ys)) out.push({ m, b: Q(b0), pts: dots(xs, ys) }); } } });
+    return out; });
+  list('curve', () => Q3A.filter(A => !shownCurve(A) && qnum(A) * W.x1 * W.x1 >= W.y1 * 0.6).map(A => ({ A })));
   /* points not on one straight line, shown as dots (when the key is the drawn line): three points equally spaced across, rising by
      two unequal steps (1 to 4 each), whole numbers in the window, never the lessons' dots — many, so no set of dots comes back in
-     more than one set in ten (ruling 11; before, (1, 1), (2, 3), (3, 6) was in 38% of sets) */
-  for (let st = 1; st <= 3; st++) for (let x0 = 1; x0 <= 3; x0++) for (let y0 = 1; y0 <= W.y1 - 2; y0++) for (let d1 = 1; d1 <= 4; d1++) for (let d2 = 1; d2 <= 4; d2++) {
-    if (d1 === d2) continue;
-    const pts = three(x0, st).map((x, i) => [x, Q(y0 + (i > 0 ? d1 : 0) + (i > 1 ? d2 : 0))]);
-    if (pts.every(([x, y]) => inW(x, y)) && !shownDots(pts)) o.curveDots.push({ A: ONE, f: 'd' + y0 + '_' + d1 + '_' + d2, pts }); }
+     more than one set in ten (ruling 11; before, (1, 1), (2, 3), (3, 6) was in 38% of sets). each(f): f for each, in order, until
+     f says false. Every x and y here is 1 or more, so the dots are in the window when the last x and the last y are */
+  const eachCurveDots = f => { for (let st = 1; st <= 3; st++) for (let x0 = 1; x0 <= 3; x0++) { if (x0 + 2 * st > W.x1) continue;
+    for (let y0 = 1; y0 <= W.y1 - 2; y0++) for (let d1 = 1; d1 <= 4; d1++) for (let d2 = 1; d2 <= 4; d2++) {
+      if (d1 === d2 || y0 + d1 + d2 > W.y1) continue;
+      const xs = [x0, x0 + st, x0 + 2 * st], ys = [y0, y0 + d1, y0 + d1 + d2];
+      if (!shownDotsN(xs, ys) && f(xs, ys, 'd' + y0 + '_' + d1 + '_' + d2) === false) return; } } };
+  list('curveDots', () => { const out = []; eachCurveDots((xs, ys, f) => { out.push({ A: ONE, f, pts: dots(xs, ys) }); }); return out; });
+  Object.defineProperty(o, 'hasCurveDots', { get: lazy(() => { let any = false; eachCurveDots(() => (any = true, false)); return any; }) });
   return o;
-});
+}));
 function q3(seed) {
   return D('q3', seed, T => {
     /* the key's slope evenly from the slopes that fit (the review's ruling 47: drawn by dots, y = x had the most ways to fit and
        came in 65% of the dot keys): dots — the slope first, from every window's, then a window it fits; a drawn line — the window,
        then the slope; then the key itself */
-    const keyDots = T.r() < 0.5, OK = Q3W.filter(c => c.curveDots.length && c.keyDots.length), KS = z => lineKey(z.P, ZERO);
+    const keyDots = T.r() < 0.5, OK = Q3Wt().filter(c => c.hasCurveDots && c.keyDots.length), KS = z => lineKey(z.P, ZERO);
     let C, P0;
     if (keyDots) { P0 = T.pick([...new Set(OK.flatMap(c => c.keyDots.map(KS)))]); C = T.pick(OK.filter(c => c.keyDots.some(z => KS(z) === P0))); }
     else { C = T.pick(OK); P0 = T.pick([...new Set(C.keyLine.map(KS))]); }
@@ -649,24 +693,28 @@ const RISE = [
    are two of them). Falling: the line meets the x-axis at X (5–10) and S = rX. Rising: the line runs to the grid's right edge X
    (5–10) and ends on a counted line, 5 to 11 lines up. Never 12 lines: a story's plane 225 units tall then has squares under 19
    units, which fig.js numbers on every second line, and the words "the y-axis counts by 2" would not be what is drawn (ruling 29) */
-const FALLC = FALL.map(st => { const out = [];
-  st.ys.forEach(ys => { for (let X = 5; X <= 10; X++) for (let r = Math.max(2, st.r[0]); r <= st.r[1]; r++) { const S = r * X;
+const fallC = st => { const out = [];
+  /* ruling 53: only the rates whose start r·X is from 5 to 11 lines of the scale and in the story's range — the others fail the
+     test below — in the same order */
+  st.ys.forEach(ys => { for (let X = 5; X <= 10; X++) { const rA = Math.max(2, st.r[0]), lo = Math.max(st.S[0], 5 * ys) / X, hi = Math.min(st.r[1], Math.min(st.S[1], 11 * ys) / X);
+    for (let r = rA + Math.max(0, Math.ceil(lo - rA)); r <= hi; r++) { const S = r * X;
     if (S % ys || S / ys < 5 || S / ys > 11 || S < st.S[0] || S > st.S[1]) continue;
     const cand = []; for (let x = 1; x < X; x++) { const y = S - r * x; if (y > 0 && y % ys === 0) cand.push(x); }
-    if (cand.length >= 2 && cand[cand.length - 1] - cand[0] >= 2 && !shownLine(-r, S) && !storyShown([S, r])) out.push({ ys, X, r, S, cand }); } });
-  return out; });
-const RISEC = RISE.map(st => { const out = [];
+    if (cand.length >= 2 && cand[cand.length - 1] - cand[0] >= 2 && !shownLine(-r, S) && !storyShown([S, r])) out.push({ ys, X, r, S, cand }); } } });
+  return out; };
+const riseC = st => { const out = [];
   st.ys.forEach(ys => { for (let X = 5; X <= 10; X++) for (let r = Math.max(2, st.r[0]); r <= st.r[1]; r++) for (let S = ys; S <= st.S[1]; S += ys) {
     const top = S + r * X; if (S < st.S[0] || S === r || top % ys || top / ys < 5 || top / ys > 11 || (st.hi && top > st.hi)) continue;   /* a charge never past 100 percent (ruling 46) */
     const cand = []; for (let x = 1; x <= X; x++) { const y = S + r * x; if (y % ys === 0) cand.push(x); }
     if (cand.length >= 2 && cand[cand.length - 1] - cand[0] >= 2 && !shownLine(r, S) && !storyShown([S, r])) out.push({ ys, X, r, S, cand }); } });
-  return out; });
+  return out; };
+const FALLCof = lazyAt(k => fallC(FALL[k])), RISECof = lazyAt(k => riseC(RISE[k]));
 function q6(seed, used) {
   used = used || new Set();
   return D('q6', seed, T => {
-    const rise = T.r() < 0.35, LIST = rise ? RISE : FALL, LC = rise ? RISEC : FALLC, dir = rise ? 1 : -1;
-    const k = T.ri(0, LIST.length - 1), st = LIST[k]; if (!LC[k].length || clash('q6', st.id, used)) return { bad: true };
-    const c = T.pick(LC[k]), nm = T.pick(NAMES), { ys, X, r, S, cand } = c;
+    const rise = T.r() < 0.35, LIST = rise ? RISE : FALL, LCof = rise ? RISECof : FALLCof, dir = rise ? 1 : -1;
+    const k = T.ri(0, LIST.length - 1), st = LIST[k]; if (!LCof(k).length || clash('q6', st.id, used)) return { bad: true };
+    const c = T.pick(LCof(k)), nm = T.pick(NAMES), { ys, X, r, S, cand } = c;
     const a = T.pick(cand), b2 = T.pick(cand.filter(x => Math.abs(x - a) >= 2)); if (b2 == null) return { bad: true };
     const yv = x => S + dir * r * x;
     const [xa, xb] = [Math.min(a, b2), Math.max(a, b2)], P1 = [Q(xa), Q(yv(xa))], P2 = [Q(xb), Q(yv(xb))];
@@ -692,8 +740,7 @@ function q6(seed, used) {
 /* the review's ruling 8 (28 Nov 2026): every shape (rise, run) from 1 to 6 that the grid allows, not only those in lowest terms (a
    rise of 4 and a run of 6 is a slope triangle too), less the lessons', the paper's and the card's shapes (shown.js) — each shape
    drawn as often as any other, then placed; the side given, horizontal or vertical, half and half. Q7S[W h|v][shape] = places */
-const Q7C = {}, Q7S = {};
-[10, 12, 14].forEach(W => [true, false].forEach(giveH => { const key = W + (giveH ? 'h' : 'v'), out = Q7C[key] = [], by = Q7S[key] = {};
+const Q7of = lazyAt(key => { const W = +key.slice(0, -1), giveH = key.slice(-1) === 'h', out = [], by = {};
   for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) { if (a === b || (giveH ? a : b) === 1 || SH.tris.has(a + ',' + b) || GL.tris.has(a + ',' + b)) continue;
     const g = gcdN(a, b), a0 = a / g, b0 = b / g;
     for (let c = 0; c <= 6; c++) { if (shownLine(Q(a, b), Q(c))) continue;
@@ -703,10 +750,11 @@ const Q7C = {}, Q7S = {};
            numbers, "0 1 4 3 4 5"); so the triangle must be tall there — 1.5 squares, two squares in from the right angle */
         if (py === 0 && a * (b - 2) < 1.5 * b) continue;
         for (let k = 3; k <= 16; k++) { const H = b * k, V = a * k, ans = giveH ? V : H; if ((giveH ? H : V) <= W || H <= W && V <= W || ans === a || ans === b) continue;
-          const z = { a, b, c, k0, k }; out.push(z); (by[a + ',' + b] = by[a + ',' + b] || []).push(z); } } } } }));
+          const z = { a, b, c, k0, k }; out.push(z); (by[a + ',' + b] = by[a + ',' + b] || []).push(z); } } } }
+  return { out, by }; });
 function q7(seed) {
   return D('q7', seed, T => {
-    const W = T.pick([10, 12, 12, 14]), giveH = T.r() < 0.5, S7 = Q7S[W + (giveH ? 'h' : 'v')], shapes = Object.keys(S7);
+    const W = T.pick([10, 12, 12, 14]), giveH = T.r() < 0.5, S7 = Q7of(W + (giveH ? 'h' : 'v')).by, shapes = Object.keys(S7);
     if (!shapes.length) return { bad: true };
     const { a, b, c, k0, k } = T.pick(S7[T.pick(shapes)]), g = gcdN(a, b);
     const m = Q(a, b), px = (b / g) * k0, py = c + (a / g) * k0, H = b * k, V = a * k;
@@ -768,23 +816,31 @@ const STORY9 = [
    was cut to fit the key, so the key ended at a corner and told the student where the graph ends). A growing amount's graph runs
    to the window's right edge, xe (ruling 44): its end is the grid's, never one the question does not give */
 const span = (lo, hi, st) => { const o = []; for (let v = lo; v <= hi + 1e-9; v += st) o.push(Math.round(v * 100) / 100); return o; };
-const Q9C = STORY9.map(st => { const out = [];
+const q9C = st => { const out = [];
   const rs = st.r[1] > 20 ? span(st.r[0], st.r[1], 50) : span(st.r[0], st.r[1], 0.5), Ss = st.S[1] > 100 ? span(st.S[0], st.S[1], 100) : span(st.S[0], st.S[1], 1);
-  st.ys.forEach(ys => rs.forEach(rv => Ss.forEach(Sv => { const r = qv(String(rv)), S = Q(Sv), m = st.dir < 0 ? qneg(r) : r, l = { m, b: S };
-    if (Sv % ys || shownLine(m, S) || storyShown([Sv, rv])) return;
-    const ends = [];
-    if (st.dir < 0) { const z = qdiv(S, r); if (isInt(z) && qnum(z) >= 4 && qnum(z) <= 10) ends.push(qnum(z)); }
-    else for (let X = 6; X <= 10; X++) ends.push(X);
-    ends.forEach(xe => { const top = qnum(yAt(l, Q(st.dir < 0 ? 0 : xe)));
-      if (top % ys || top / ys > 13 || top / ys < 4 || (st.hi && top + ys > st.hi)) return;   /* a spare line over the top, and never a charge past 100 percent (ruling 46) */
-      const gp = gridPts(l, { x0: 0, x1: xe, y0: 0, y1: top, xs: 1, ys }, [0, xe]);
-      if (gp.length >= 3 && qeq(gp[0][0], ZERO) && qeq(gp[gp.length - 1][0], Q(xe))) out.push({ ys, r: rv, S: Sv, xe, top }); }); })));
-  return out; });
+  /* ruling 53: read in whole numbers, exactly — the rate r = rn/rd (rn with the story's sign), the line's y at x times rd being
+     rn·x + S·rd — the same tests, on the same values, as the exact ones */
+  st.ys.forEach(ys => { const Sy = Ss.filter(Sv => Sv % ys === 0);   /* the starts on a grid line of the scale, in order */
+    rs.forEach(rv => { const r = qOf(rv), rn = Number(r.n) * (st.dir < 0 ? -1 : 1), rd = Number(r.d), mv = st.dir < 0 ? -rv : rv, yN = (x, Sv) => rn * x + Sv * rd;
+    Sy.forEach(Sv => {
+      if (shownLine(mv, Sv) || storyShown([Sv, rv])) return;
+      const ends = [];
+      if (st.dir < 0) { const a = Sv * rd, b = -rn; if (a % b === 0 && a / b >= 4 && a / b <= 10) ends.push(a / b); }   /* where it reaches 0: S ÷ r, whole */
+      else for (let X = 6; X <= 10; X++) ends.push(X);
+      ends.forEach(xe => { const tN = yN(st.dir < 0 ? 0 : xe, Sv), top = tN / rd;
+        if (top % ys || top / ys > 13 || top / ys < 4 || (st.hi && top + ys > st.hi)) return;   /* a spare line over the top, and never a charge past 100 percent (ruling 46) */
+        /* the line's grid points from 0 to xe (as gridPts finds them): whole x, y a multiple of ys from 0 to the top; three or more,
+           the first at 0 and the last at xe */
+        let n = 0, first = -1, last = -1;
+        for (let x = 0; x <= xe; x++) { const v = yN(x, Sv); if (v % (rd * ys) === 0 && v >= 0 && v <= tN) { n++; if (first < 0) first = x; last = x; } }
+        if (n >= 3 && first === 0 && last === xe) out.push({ ys, r: rv, S: Sv, xe, top }); }); }); }); });
+  return out; };
+const Q9Cof = lazyAt(k => q9C(STORY9[k]));
 function q9(seed, used) {
   used = used || new Set();
   return D('q9', seed, T => {
     const k9 = T.ri(0, STORY9.length - 1), st = STORY9[k9]; if (clash('q9', st.id, used)) return { bad: true };
-    const c = T.pick(Q9C[k9]), { ys, xe, top } = c, r = qv(String(c.r)), Sv = c.S, S = Q(Sv);
+    const c = T.pick(Q9Cof(k9)), { ys, xe, top } = c, r = qv(String(c.r)), Sv = c.S, S = Q(Sv);
     /* the window (the review's rulings 21 and 44, 28 Nov 2026): a falling story ends where its amount reaches 0, which the student
        works out, so 1 to 3 spare columns follow it; a growing one has no end the question gives, so its graph runs over the whole
        window and its domain is 0 to the right edge. Over the top, 1 to 3 spare grid lines, never past what the thing can hold */
@@ -1024,8 +1080,13 @@ function generate(seed) {
 }
 function partsOf(it) { return it.type === 'parts' ? it.parts : it.type === 'solo' ? [it.part] : [it]; }
 
-const api = { GLOSS_EX, GL, Q3W, FALLC, RISE, RISEC, Q7C, Q9C, shownDrawn, shownDots, UNIT_ID, TITLES, NAMES, LET, FALL, STORY9, MONEY, TAB11, EQ12, STORY16, Q, qadd, qsub, qmul, qdiv, qneg, qabs, qeq, qlt, qnum, qsign, isInt, places, decPlain, qdec, qv, kstr, fstr, numStr, N, fracS, money, m2, withCommas,
+const api = { GLOSS_EX, GL, RISE, shownDrawn, shownDots, UNIT_ID, TITLES, NAMES, LET, FALL, STORY9, MONEY, TAB11, EQ12, STORY16, Q, qadd, qsub, qmul, qdiv, qneg, qabs, qeq, qlt, qnum, qsign, isInt, places, decPlain, qdec, qv, kstr, fstr, numStr, N, fracS, money, m2, withCommas,
   esc, fr, nHtml, fHtml, M, vi, speakH, pairH, pairT, L_, yAt, onLine, lineThrough, coefH, coefT, rhsH, rhsT, lineH, lineT, lineType, gridPts,
   tidy, parseNum, parseExpr, readAns, readYN, readNum, readExpr, readLine, setClean, generate, partsOf, lineKey, ptsKey, tabKey, shownLine, shownPts, shownTable, shownCurve, storyShown, ZERO, ONE, gcdN };
+/* the tables, for the checks: each built when it is read (ruling 53) */
+Object.defineProperties(api, { Q3W: { get: Q3Wt, enumerable: true }, FALLC: { get: () => FALL.map((s0, k) => FALLCof(k)), enumerable: true },
+  RISEC: { get: () => RISE.map((s0, k) => RISECof(k)), enumerable: true }, Q9C: { get: () => STORY9.map((s0, k) => Q9Cof(k)), enumerable: true },
+  Q7C: { get: () => { const o = {}; [10, 12, 14].forEach(W => ['h', 'v'].forEach(h => { o[W + h] = Q7of(W + h).out; })); return o; }, enumerable: true },
+  Q1RATES: { get: Q1RATESt, enumerable: true }, Q1OK: { get: Q1OKt, enumerable: true } });
 if (node) module.exports = api; else root.Practice = api;
 })(this);

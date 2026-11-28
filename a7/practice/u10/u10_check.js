@@ -991,6 +991,18 @@ function typeEq(seed, w, p, L, Y, Xv) {
   if (T(p, '').v !== 'blank') fail(seed, w, 'an empty box is not blank');
 }
 fs.writeFileSync(path.join(__dirname, 'dump.json'), JSON.stringify({ TITLES: E.TITLES, sets: dump }));
+/* ruling 53 (28 Nov 2026): no table is built as the unit loads — each the first time a question needs it, then kept (before, the
+   load took 434 ms of CPU, and the site's build refused the online test). In a fresh Node, require('./unit.js') takes under 20 ms
+   of CPU, and that with one generate() under 100 (the target is 60): CPU time (process.cpuUsage, which a busy machine does not
+   stretch), the least of 5 fresh processes, for three sets */
+const LOAD = (() => { const { execFileSync } = require('child_process'), at = JSON.stringify(path.join(__dirname, 'unit.js'));
+  const probe = seed => 'const t = () => { const c = process.cpuUsage(); return (c.user + c.system) / 1000; }; const a = t(); const U = require(' + at + '); const b = t(); U.generate(' + seed + '); console.log(JSON.stringify([b - a, t() - a]));';
+  let req = Infinity, both = 0, worst = 0;
+  [1, 4821, 20000].forEach(seed => { const r = Array.from({ length: 5 }, () => JSON.parse(execFileSync(process.execPath, ['-e', probe(seed)], { encoding: 'utf8' })));
+    req = Math.min(req, ...r.map(z => z[0])); const b = Math.min(...r.map(z => z[1])); if (b > both) { both = b; worst = seed; } });
+  if (req >= 20) fail('all', 'load', 'require(\'./unit.js\') takes ' + req.toFixed(1) + ' ms of CPU in a fresh Node (the least of 5; ruling 53: under 20 — a table built as the unit loads?)');
+  if (both >= 100) fail('all', 'load', 'require(\'./unit.js\') and one generate() (set ' + worst + ') take ' + both.toFixed(1) + ' ms of CPU in a fresh Node (the least of 5; ruling 53: under 100)');
+  return 'require(\'./unit.js\') ' + req.toFixed(1) + ' ms of CPU, with one generate() ' + both.toFixed(1) + ' ms at most (sets 1, 4821, 20000; the least of 5 fresh Nodes each; ruling 53: under 20 and 100)'; })();
 /* across the sets: about one Q1 in four proportional; the key of Q3 in every place, as dots and as a line; Q2 with two and three
    right; Q5's steps unequal in about half; Q8 with three grid points in most; Q9 falling and growing; Q12 negative and positive;
    Q14 with and without a pair at x = 0; Q16 in several stories' letters */
@@ -1015,5 +1027,6 @@ console.log(counts.sets + ' sets: ' + (counts.axisGaps || 0) + ' gaps between ax
   (counts.steps || 0) + ' Hint steps (' + (counts.stepsums || 0) + ' sums worked), ' + (counts.claims || 0) + ' arithmetic claims in ' + (counts.texts || 0) + ' texts, ' + (counts.planes || 0) + ' planes (' + (counts.plines || 0) + ' lines, ' + (counts.points || 0) + ' points, ' + (counts.triangles || 0) + ' triangles), ' +
   (counts.graphs || 0) + ' small graphs, ' + (counts.tables || 0) + ' tables, ' + (counts.mc || 0) + ' wrong choices named, ' + (counts.lgraph || 0) + ' lines to graph (' + (counts.lgwrong || 0) + ' named wrong lines), ruling 43 held on ' + (counts.r43 || 0) +
   ' questions, ' + (counts.cards || 0) + ' glossary cards (' + (counts.cardFacts || 0) + ' claims proved, ' + (counts.watchItems || 0) + ' Watch out items, ' + ((counts.cardPlanes || 0) + (counts.cardTables || 0) + (counts.cardTris || 0)) + ' pictures read back, ' + (counts.cardLines || 0) + ' lines their own; ' + (counts.helpPics || 0) + ' help pictures inside their edges, ' + (counts.labelBoxes || 0) + ' labels centered on boxes that hug them; ' + counts.glines + ' example lines kept off the page); Q1 proportional ' + Math.round(100 * tally.prop / tally.q1) + '%, Q3 key places ' + JSON.stringify(tally.q3key) + '; ' + NDUMP + ' sets written to dump.json' + (LGN ? '' : ' (no kit lgraph.js yet: the lines to graph checked by this file\'s own geometry)'));
+console.log('load: ' + LOAD);
 if (nfail) { console.log(nfail + ' PROBLEMS'); fails.forEach(f => console.log('  ' + f)); process.exit(1); }
 console.log('u10_check: ALL CHECKS PASS');

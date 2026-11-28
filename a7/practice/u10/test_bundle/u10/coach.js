@@ -385,20 +385,20 @@ function roundedTo(val, typed) {
 const lowest = r => { const f = r && r.frac; if (!f) return []; const q = Q(f.n, f.d); if (q.d === f.d) return [];
   return ['In lowest terms, ' + (f.neg ? '−' : '') + f.n + '/' + f.d + ' is ' + fracS(f.neg ? qneg(q) : q) + '.']; };
 function numFeedback(p, typed) {
-  const r = E.readAns(typed, { point: p.fam === 'storyStart' }), rule = RULE(p), ans = p.ans;
+  const r = E.readAns(typed, { point: p.fam === 'storyStart' }), rule = () => RULE(p), ans = p.ans;
   if (!r.ok) return r.blank ? { v: 'blank', what: [] } : { v: 'unread', what: [r.msg] };
   const val = r.q;
   if (qeq(val, ans)) return r.shape === 'expr' ? { v: 'form', what: ['That works out to the right number. Now finish the arithmetic and type it as one number.'], rule: '' } : { v: 'right', what: lowest(r) };
-  if (places(ans) < 0 && roundedTo(ans, typed)) return { v: 'wrong', what: ['That is what you get if you rounded. The answer, ' + sl(ans) + ', never ends as a decimal, so write it as a fraction.'], rule };
+  if (places(ans) < 0 && roundedTo(ans, typed)) return { v: 'wrong', what: ['That is what you get if you rounded. The answer, ' + sl(ans) + ', never ends as a decimal, so write it as a fraction.'], rule: rule() };
   const mods = (F[p.fam].models(p) || []).filter(m => !qeq(m.v, ans)), hit = mods.filter(m => qeq(m.v, val) || roundedTo(m.v, typed));
-  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule, step: hit[0].step == null ? null : hit[0].step };
-  if (r.shape === 'expr') return { v: 'wrong', what: ['That works out to ' + n(val) + ', which isn’t the answer. Type just your final number.'], rule };
-  if (qeq(val, qneg(ans))) return { v: 'wrong', what: ['The size is right, but the sign isn’t. ' + (qsign(ans) < 0 ? 'An amount that goes down, or a line that falls, has a negative slope.' : 'Subtract in the same order, and check whether the line rises or falls.') + ' Open Hint, then tap Step by step with me.'], rule };
-  return { v: 'wrong', what: ['Open Hint, then tap Step by step with me.'], rule };
+  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule: rule(), step: hit[0].step == null ? null : hit[0].step };
+  if (r.shape === 'expr') return { v: 'wrong', what: ['That works out to ' + n(val) + ', which isn’t the answer. Type just your final number.'], rule: rule() };
+  if (qeq(val, qneg(ans))) return { v: 'wrong', what: ['The size is right, but the sign isn’t. ' + (qsign(ans) < 0 ? 'An amount that goes down, or a line that falls, has a negative slope.' : 'Subtract in the same order, and check whether the line rises or falls.') + ' Open Hint, then tap Step by step with me.'], rule: rule() };
+  return { v: 'wrong', what: ['Open Hint, then tap Step by step with me.'], rule: rule() };
 }
 /* Q1: the two boxes, y = ▢ and Proportional? ▢, judged together */
 function startFeedback(p, typed) {
-  const t = Array.isArray(typed) ? typed : [typed, ''], rule = RULE(p);
+  const t = Array.isArray(typed) ? typed : [typed, ''], rule = () => RULE(p);
   if (t.every(z => z == null || !String(z).trim())) return { v: 'blank', what: [] };
   if (!String(t[0] || '').trim()) return { v: 'unread', what: ['Fill in every box: the y box is still empty.'] };
   if (!String(t[1] || '').trim()) return { v: 'unread', what: ['Fill in every box: the Proportional? box is still empty.'] };
@@ -411,15 +411,15 @@ function startFeedback(p, typed) {
   if (yOk && yn.yes === want) return r.shape === 'expr' ? { v: 'form', what: ['That works out to the right number. Type y as one number.'], rule: '' } : { v: 'right', what: lowest(r) };
   if (!yOk) {
     const hit = F.start0.models(p).filter(m => qeq(m.v, r.q));
-    if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule, step: hit[0].step };
-    return { v: 'wrong', what: ['Look again at y when x is 0. Find the [[rateChange]] first, then go back to x = 0 at the rate of change. Open Hint, then tap Step by step with me.'], rule };
+    if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule: rule(), step: hit[0].step };
+    return { v: 'wrong', what: ['Look again at y when x is 0. Find the [[rateChange]] first, then go back to x = 0 at the rate of change. Open Hint, then tap Step by step with me.'], rule: rule() };
   }
   const pm = F.start0.propModels(p).filter(m => m.yes === yn.yes);
-  return { v: 'wrong', what: ['Your y is right. ' + (pm.length ? joinSays(pm) : 'Now decide: is y 0 when x is 0?')], rule, step: 4 };
+  return { v: 'wrong', what: ['Your y is right. ' + (pm.length ? joinSays(pm) : 'Now decide: is y 0 when x is 0?')], rule: rule(), step: 4 };
 }
 /* Q9(a): four boxes, the table's values, one point for all four */
 function tabFeedback(p, typed) {
-  const t = Array.isArray(typed) ? typed : [typed], rule = RULE(p), vals = [];
+  const t = Array.isArray(typed) ? typed : [typed], rule = () => RULE(p), vals = [];
   if (t.every(z => z == null || !String(z).trim())) return { v: 'blank', what: [] };
   for (let k = 0; k < p.xs.length; k++) {
     const s = t[k] == null ? '' : String(t[k]);
@@ -429,17 +429,17 @@ function tabFeedback(p, typed) {
   }
   if (vals.every((v, k) => qeq(v, p.ans[k]))) return { v: 'right', what: [] };
   const hit = F.fillTab.models(p).filter(m => m.vs.every((v, k) => qeq(v, vals[k])));
-  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule };
+  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule: rule() };
   const k = vals.findIndex((v, k2) => !qeq(v, p.ans[k2]));
-  return { v: 'wrong', what: [(k > 0 && qeq(vals[0], p.ans[0]) ? 'The start is right. ' : '') + 'Look again at ' + qty(p.xs[k], p.sto.x) + ': start at ' + n(p.l.b) + ', then ' + (p.sto.dir < 0 ? 'take away ' : 'add ') + n(p.xs[k]) + ' times ' + n(qabs(p.l.m)) + '.'], rule };
+  return { v: 'wrong', what: [(k > 0 && qeq(vals[0], p.ans[0]) ? 'The start is right. ' : '') + 'Look again at ' + qty(p.xs[k], p.sto.x) + ': start at ' + n(p.l.b) + ', then ' + (p.sto.dir < 0 ? 'take away ' : 'add ') + n(p.xs[k]) + ' times ' + n(qabs(p.l.m)) + '.'], rule: rule() };
 }
 /* Q13–Q16: an equation */
 function eqFeedback(p, typed) {
-  const r = E.readLine(typed, { y: p.y, x: p.x }), rule = RULE(p), l = p.l, Y = p.y, X = p.x;
+  const r = E.readLine(typed, { y: p.y, x: p.x }), rule = () => RULE(p), l = p.l, Y = p.y, X = p.x;
   if (!r.ok) return r.blank ? { v: 'blank', what: [] } : { v: 'unread', what: [r.msg] };
   const got = { m: r.m, b: r.b };
-  if (r.dep && r.dep !== Y && r.dep === X && (r.letter === Y || r.letter == null)) return { v: 'wrong', what: ['That is what you get if you swapped the letters. ' + cap(Y) + ' is the amount the question asks for: write ' + Y + ' = …, with ' + X + ' on the right side.'], rule };
-  if (r.letter === Y && X !== Y) return { v: 'wrong', what: ['That is what you get if you swapped the letters. The right side uses ' + X + ', and the equation gives ' + Y + '.'], rule };
+  if (r.dep && r.dep !== Y && r.dep === X && (r.letter === Y || r.letter == null)) return { v: 'wrong', what: ['That is what you get if you swapped the letters. ' + cap(Y) + ' is the amount the question asks for: write ' + Y + ' = …, with ' + X + ' on the right side.'], rule: rule() };
+  if (r.letter === Y && X !== Y) return { v: 'wrong', what: ['That is what you get if you swapped the letters. The right side uses ' + X + ', and the equation gives ' + Y + '.'], rule: rule() };
   const letterOk = r.letter == null || r.letter === X, depOk = !r.dep || r.dep === Y;
   if (sameLine(got, l) && (r.letter != null || l.m.n === 0n)) {
     if (!letterOk || !depOk) return { v: 'form', what: ['That is the right line. Write it with this question’s letters: ' + Y + ' = …, with ' + X + ' on the right side.'], rule: '' };
@@ -449,17 +449,17 @@ function eqFeedback(p, typed) {
   }
   /* a never-ending slope rounded, or cut off, to the places typed: tenths as well as hundredths (ruling 14) */
   if (r.dec && !isInt(l.m) && places(l.m) < 0 && qeq(r.b, l.b) && places(r.m) > 0) { const f = Math.pow(10, places(r.m)), tv = Math.round(qnum(r.m) * f), kv = qnum(l.m) * f;
-    if (tv === Math.round(kv) || tv === Math.trunc(kv)) return { v: 'wrong', what: ['That is what you get if you rounded the slope. The slope, ' + fracS(l.m) + ', never ends as a decimal: write it as the fraction ' + fracS(l.m) + '.'], rule }; }
+    if (tv === Math.round(kv) || tv === Math.trunc(kv)) return { v: 'wrong', what: ['That is what you get if you rounded the slope. The slope, ' + fracS(l.m) + ', never ends as a decimal: write it as the fraction ' + fracS(l.m) + '.'], rule: rule() }; }
   const hit = F[p.fam].models(p).filter(z => sameLine(z, got));
-  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule };
+  if (hit.length) return { v: 'wrong', what: [joinSays(hit)], rule: rule() };
   const lead = qeq(got.m, l.m) ? 'Your slope is right. Look again at b. ' : qeq(got.b, l.b) ? 'Your b is right. Look again at the slope. ' : '';
   /* the check point is one of the question's own points that the typed line misses, never (0, b) and never a point it passes
      through (ruling 5: "Check with (0, 9): your equation gives 9, not 9" is gone) */
   const given = p.fam === 'tableEq' ? p.xs.map((x0, k) => [x0, p.ys[k]]) : p.fam === 'graphEq' ? [p.P1] : [p.P1, p.P2];
   const P = given.find(Q0 => Q0[0].n !== 0n && !qeq(qadd(qmul(got.m, Q0[0]), got.b), Q0[1]));
-  if (P) return { v: 'wrong', what: [lead + 'Check with ' + pairT(P[0], P[1]) + ': your equation gives ' + n(qadd(qmul(got.m, P[0]), got.b)) + ', not ' + n(P[1]) + '.'], rule };
+  if (P) return { v: 'wrong', what: [lead + 'Check with ' + pairT(P[0], P[1]) + ': your equation gives ' + n(qadd(qmul(got.m, P[0]), got.b)) + ', not ' + n(P[1]) + '.'], rule: rule() };
   return { v: 'wrong', what: [lead + (Y === 'y' ? 'Your line crosses the y-axis at ' + pairT(ZERO, got.b) + ', and the line in the question crosses it at ' + pairT(ZERO, l.b) + '.'
-    : 'Your equation starts at ' + n(got.b) + ', and the story starts at ' + n(l.b) + '.')], rule };
+    : 'Your equation starts at ' + n(got.b) + ', and the story starts at ' + n(l.b) + '.')], rule: rule() };
 }
 function feedback(p, typed, ctx) {
   if (p.kind === 'start') return startFeedback(p, typed);
