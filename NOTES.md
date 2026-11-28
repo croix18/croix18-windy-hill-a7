@@ -1,6 +1,6 @@
 # State of the work — 15 November 2026 (read this first)
 
-## 27–28 November — Unit 10's practice page (the test's pool) built and reviewed three times; held for Croix's word (session_01W9n2X1V97j7Nf5Y7z1DaCq)
+## 27–28 November — Unit 10's practice page (the test's pool) built, reviewed three times and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Croix, 27 Nov, 4:11 pm: *"Build the practice test"*; asked how a student answers "graph the line": *"Plot on a grid
 (Recommended)"*; and *"Unit 7 too, after 10"*. The page is `a7/practice/u10/`: 16 questions, 20 points, the practice paper's
@@ -20,7 +20,10 @@ Teacher copy `teacher/` (Tests A and B, make-ups, the all-multiple-choice paper 
   in Q12 when m = b; a rising story graph judged against an end the question never gave.
 - **Proved:** `run.py` on the page and the teacher copy ("ALL CHECKS PASSED"), `pack.js`, `build_exam.py` ("TEST BUILT AND
   CHECKED"), `help_page.js` on the teacher copy — 28 Nov, 15:48–16:25.
-- **Held:** NOT published — the page goes to the website on Croix's word. **Next:** Unit 7's practice page (`U7.md`).
+- **Published** (Croix, 28 Nov, 4:32 pm: *"Publish it"*): site `e2082b3` (the practice page, the teacher copy, the online
+  test and its bundle, on Windmill `c87f948`, A7 `c6e4151`). At publishing the site's build refused the online test: Unit 10's
+  engine built its tables at load (434 ms of CPU; ruling 53), now built when first needed (load 13 ms, the bundle's start-up
+  32 ms), and the kit's `build_exam.py` refuses a bundle past 60 ms. **Next:** Unit 7's practice page (builder S, `U7.md`).
 
 ## 27 November, afternoon — Unit 11 built an eighth time, on the kit of 27 Nov, and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
