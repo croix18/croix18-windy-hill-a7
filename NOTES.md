@@ -1,6 +1,6 @@
 # State of the work — 15 November 2026 (read this first)
 
-## 29 November — Unit 10's practice page: three fixes found by Unit 7's review, ready on a branch, NOT yet on main or the site (session_01W9n2X1V97j7Nf5Y7z1DaCq)
+## 29 November — Unit 10's practice page: three fixes found by Unit 7's review, published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Unit 7's practice page is being built and reviewed (`a7/reference/A7 Unit 7 Practice Page - Review Rulings.md`; the page
 itself is not committed yet). Its review found three things on Unit 10's published page, and the kit's new checks a fourth:
@@ -20,9 +20,12 @@ itself is not committed yet). Its review found three things on Unit 10's publish
   29 Nov 10:31–11:13, **the locks unchanged (600 sets)**; the engineer's final look said go: questions, keys and verdicts
   unchanged over 300 sets (4,800 questions; the only differences 328 reworded walkthrough steps), the tall grid played by
   touch and by keyboard, the test page and teacher copy clean.
-- **Not published.** Croix, 29 Nov, 12:26 pm: *"Fix 10 if it hasnt been fixed"*. The fix is committed on branches
-  (`claude/u10-fixes` here and on the site; Windmill `claude/practice-kit-27nov`); moving the three mains waits for his word.
-- **Carried by the next republish of other units:** the kit's new checks on A7 Units 11 and 6 and on M7 (a survey is running).
+- **Published** (Croix, 29 Nov, 12:26 pm: *"Fix 10 if it hasnt been fixed"*; 4:49 pm: *"Publish 10"*): site `0d7b048` (the
+  practice page, the teacher copy, the online test and its bundle; the deploy succeeded), on Windmill main `afbd505` and A7
+  main `6150c60`.
+- **Carried by the next republish of other units** (the kit's new checks, surveyed 29 Nov; no wrong keys): help lines too
+  wide for a phone on A7 Units 11 and 6 and M7 Units 4, 7, 9, 10 and 13, and figure text under 12 px at 360 px on most; the
+  list is in `a7/reference/A7 Unit 7 Practice Page - Review Rulings.md`. **Next:** Unit 7's practice page, in its last fixes.
 
 ## 27–28 November — Unit 10's practice page (the test's pool) built, reviewed three times and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 

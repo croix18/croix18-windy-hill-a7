@@ -232,6 +232,19 @@ include a half where the line leaves between grid lines. What the second look fo
 The fixer applies 32–47 and U10-2; the kit's builder K7 and K8. Then a third look, narrower: B1 and B2 on new sets, R4 and
 R3 on their scripts for 32–36 and 41–45, R1 on 37, 38, 46 and 47, R2's oracle once more.
 
+### What the kit's new checks find on the other published units (the kit builder's survey, 29 Nov, afbd505)
+Each unit's next republish carries this; none of it is a wrong key. Part W counts help lines wider than their box over sets
+1–300 at 360 and 390 px; part Z counts figure text under ruling 36's floors over 40 sets at six window sizes. Parts T and Y
+fail nowhere. Logs: `/home/claude/lean/pt/scratch-k/k26/logs/survey`.
+- **A7 Unit 11 (in class now):** W 1,433 lines (Q14(a) Hint 3 in every set; Q3, Q4, Q5: "Start 6(m − 3) = −2/3(6m + 12)" loses
+  its last term at 360); Z 36 (Q14's graph 7.0 px numbers at 360 × 640).
+- **A7 Unit 6:** W 2,798 (Q4(a) in every set: "c² = 5² + 12² = 25 + 144 = 169" hides the 169); Z 42 (Q8 9.8 px).
+- **M7 Unit 7:** W 4,036 (Q2(b)'s line hides its answer, 17); Z 9 (the circle graphs' labels 10.1 px; the kit's degree numbers).
+- **M7 Unit 10:** W 1,042 (Q14–Q17's choice lines); Z 6 (number lines 11.4 px at 360 × 640; the kit's nline 11.9).
+- **M7 Unit 13:** W 10,238 (Q1(a)'s sum loses "= 451"); Z 27 (chart labels 9.9 px).
+- **M7 Unit 4:** W 369 (Q16(b)); page.js stopped earlier in part B (My misses, "Try a similar one"), not diagnosed.
+- **M7 Unit 5:** W none; Z 18. **M7 Unit 9:** W 4,506 (a hairline: 239 px in 237); page.js passes.
+
 ### Two more, from the fixer's own residuals (29 Nov, 11:30)
 48. **Q8(a)'s options tell the case** (S): with ruling 32's two-rows option only in sets that are not proportional, and the
     "Yes. Cost ÷ … is the same for every pair." option only in proportional ones, which options are shown gives the key.
@@ -244,3 +257,49 @@ R3 on their scripts for 32–36 and 41–45, R1 on 37, 38, 46 and 47, R2's oracl
     right in 81.0%; Q2 has 18 constants once the lessons' are off). **Fix:** draw Q2's constants and scales so that each slope
     in squares appears as the key and as a wrong line about equally, and widen the constants where the grid allows. **Prove:**
     the learned-look rule at 40% or less, with ruling 32's five rules still at 40% or less.
+
+## The third look (29 Nov, on `/home/claude/lean/pt/review7c/`, built 14:08 on kit afbd505)
+
+Every key is right a third time (200 of 200 parts blind on ten new sets; 320,000 keys and 120,000 choice parts against R4's
+oracle). Rulings 32, 33, 35–47 and 49 hold by the reviewers' own numbers; the engineer and both blind solvers said go. Two
+reviewers said no-go, each for one thing: rulings 50 and 52. Ruled as it stands: Q3's key is never the steepest line (the
+paper's "a every 1" line always is; the other three places are a third each), and Q2's learned look (34.5% over 20,000 sets).
+
+50. **[Major] Q8(a)'s two-rows option points at the changed cost** (R4: it always names the first two rows that agree, so when
+    it skips row 1 or row 2 — 35.9% of sets — the table is not proportional and the skipped row is (b)'s answer; set 8).
+    **Fix:** the two rows are drawn at random among the rows that agree (any two of the four in a proportional table).
+    **Prove:** each pair of rows about equally often in each kind of table; no rule from which rows are named gives (a)'s key
+    in over 60% of sets or (b)'s row in over 50%.
+51. **[Major] Q8's share (the lead; this replaces ruling 5's 28–40%).** Always answering "No. Cost ÷ … is not the same for
+    every pair." is right in 71% of sets. **Fix:** the table is proportional in 40–50% of sets. **Prove:** the share; "none" in
+    exactly those sets.
+52. **[Major] Q5(b): the wording still gives the key** (R3: the "before any …" option always opens with the key's quantity, so
+    "the option with no number and no 'before' that opens like the 'before' option" is the key in every set; set 13013).
+    **Fix:** the "before" option's quantity is drawn apart from the others', so in about half the sets it opens like the
+    turned-over option ("The cost before any gravel is bought"). **Prove:** R3's `shape2.py` with this rule added — no rule from
+    wording right in over 40%.
+53. **[Minor] Q11's Hints 2 and 3 show a division with no result** ("[9 ÷ 8]", sets 333, 9339, 17117; R3). **Fix:** Hint 3
+    writes "9 ÷ 8 = 9/8", as Q5 and Q15 do; Hint 2 may stop at the division, written as words and math, never in brackets.
+54. **[Minor] Ruling 42 misses table cells and Q8(b)'s cost** (R4: 26 of 20,000 sets — set 744's Q2 prints "s = 2.75h" and
+    Q13's table answer is 2.75; set 874's Q13 prints "r = 3.8h" and Q8(b)'s answer is $3.80). **Fix:** the cross-check covers
+    every typed answer in the set.
+55. **[Minor] Q14's Graph B often fills under half its window** (B2: in 36% of sets the line leaves by the top before half the
+    width; sets 8888 and 18000). **Fix:** the window's width is where the line meets the top plus 1 to 3 spare columns, or the
+    line leaves by the right edge; the line crosses at least half the grid each way in every set.
+56. **[Minor] Q15 repeats whole** (B1: "A faucet fills a tub … 80 gallons" with dots (3, 20) and (6, 40), key 12, in 6.3% of
+    sets; that dot pair in 10.7%). **Fix:** the asked amount drawn apart from the graph; no whole Q15 in over 1.5% of sets and
+    no dot pair in over 6%.
+57. **[Minor] `require('./unit.js')` sits at 18.5–19.1 ms against ruling 53's 20** (R1). **Fix:** if a cheap saving exists,
+    take it (a median under 16 ms); otherwise leave it and say so.
+
+### After the third look's fixes (the lead, 29 Nov, 16:20)
+- **52 stands at a half.** With the "before" option drawn apart, a rule from wording can only choose between the key and the
+  turned-over option ("the cost of each pound" or "the pounds one dollar buys"), and is right in 50.4%. Choosing between
+  those two is the question: it is decision 4, which quantity is y, read from the axes. Accepted.
+- **50 stands at its floor** for (b)'s row (51.3%: the changed row is one of the two not named; the student still divides).
+- **51 on the paper:** "none" is printed with words as long as the options beside it ("none: the cost is proportional"),
+  key or not, to keep ruling 30. Accepted.
+- **57 is withdrawn.** Node's compile cache made `require('./unit.js')` 10 ms, but ruling 53 measures Node as a stand-in
+  for the test's cold start on the site, which has no such cache: the saving was in the measure, not the page. The cache
+  comes out; the load stays near 19 ms under its 20 ms limit.
+- **Q15's stories:** the tub is a hot tub (up to 500 gallons), rain goes to 300 mm. Accepted.
