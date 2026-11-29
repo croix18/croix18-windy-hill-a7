@@ -1,6 +1,6 @@
 # State of the work — 15 November 2026 (read this first)
 
-## 28–29 November — Unit 7's practice page (the test's pool) built and reviewed four times; on a branch, NOT yet on main or the site (session_01W9n2X1V97j7Nf5Y7z1DaCq)
+## 28–29 November — Unit 7's practice page (the test's pool) built, reviewed four times and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Croix, 27 Nov: *"Unit 7 too, after 10"*. The page is `a7/practice/u7/`: 15 questions, 20 points, the practice paper's six
 sections; Q1(b) is graphed on a grid (the kit's `lgraph`); Q8 is proportional in about 45% of sets ("none" is then (b)'s
@@ -21,8 +21,10 @@ and B, make-ups, the all-multiple-choice paper), the online test (`A7 Unit 7 Tes
 - **Proved:** the chain on the final sources, 29 Nov 17:28–18:21 (`run.py` student and teacher "ALL CHECKS PASSED",
   `pack.js`, `build_exam.py`, `help_page.js`); 100 plants caught; the last look's four reviewers said go on the same sets
   (the locks unchanged since).
-- **Not published.** Waiting for Croix's word: A7 main, the site (practice page, teacher copy, `exam/a7/unit-7`, the
-  schedule's links). The unit's test is Thu 14 Jan.
+- **Published** (Croix, 29 Nov, 6:30 pm: *"Publish 7"*): site `8cc0020` (the practice page, the teacher copy, the online
+  test and its bundle at `exam/a7/unit-7`, the schedule's links; the deploy succeeded), on Windmill main `afbd505` and A7 main
+  `01edb47`. The unit's test is Thu 14 Jan. **Next, on Croix's word:** the phone-layout fixes the kit's new checks found on
+  the other published practice pages, Unit 11 first (it is in class now).
 
 ## 29 November — Unit 10's practice page: three fixes found by Unit 7's review, published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
