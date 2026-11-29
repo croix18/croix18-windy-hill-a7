@@ -1,0 +1,68 @@
+/* A7 Unit 7: the coordinate plane (lines through the origin drawn from their constants, lettered lines, marked points), the two-row
+   tables, four small graphs, Q7's tables and graphs, Q14's table beside its graph; then the help's pictures. The pen is the ink
+   (--ink), so the strokes are dark on paper and white in the dark. As Unit 10's fig.css. */
+svg.fig{display:block;width:100%;height:auto;margin:6px 0;overflow:visible}
+svg.fig .gridln{fill:none;stroke:var(--mut);stroke-opacity:.34;stroke-width:.8}
+svg.fig .axis{stroke:var(--ink);stroke-width:1.4}
+/* the review's ruling 36 (Unit 10, 28 Nov 2026): at 390 px an axis number is 12 px or more and a label a student reads 14 px or more */
+svg.fig .tick{font:500 15px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
+svg.fig .tick.yt{text-anchor:end}
+svg.fig .axn{font:600 17px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg.fig .axn.axs{text-anchor:start}
+svg .ln1{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+/* lettered lines alternate solid and dashed, so no two neighbors rest on color (the paper's styles, in ink) */
+svg.fig .ln1.ln1b{stroke-dasharray:8 5;stroke-linecap:butt}
+svg .ln2{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-dasharray:7 5;stroke-linecap:butt}
+/* a figure's dot is .fdot, never .pt: .pt is the kit's "1 pt" label, which the kit's print checks count */
+svg.fig .fdot{fill:var(--ink);stroke:none}
+svg.fig .plab{font:600 17px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg.fig .llab{font:700 17px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg.fig .lbg{fill:var(--paper);fill-opacity:.9;stroke:none}
+.qfig.tabs{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0}
+table.vt{border-collapse:collapse;font:16px/1.3 var(--ui)}
+table.vt th,table.vt td{border:1px solid var(--edge);padding:6px 10px;text-align:center;min-width:34px}
+table.vt th{background:var(--field);font-weight:600}
+table.vt .tbox{display:inline-block;width:16px;height:16px;border:2px solid var(--ink);border-radius:2px;vertical-align:middle}
+/* a phone: the paper's two-row table, four pairs and the names, fits 292 px (360 px screens): tighter cells, the names may wrap */
+@media (max-width:420px){ table.vt{font-size:15px} table.vt th,table.vt td{padding:5px 5px;min-width:26px} }
+@media (max-width:380px){ table.vt{font-size:14px} table.vt th,table.vt td{padding:4px 4px;min-width:24px} table.vt .katex{font-size:1.12em} }
+figure.tt{margin:0}
+figure.tt figcaption,.qfig.pair figcaption{font:700 14px/1.3 var(--ui);margin:2px 0 4px}
+/* four small graphs, each its own axes, the same scales: two by two, never four across (the Unit 7 review's ruling 17: four across, a
+   1280 px Chromebook drew their numbers at 9.4 px); each graph at least about 200 px wide, so its axis numbers read at 12 px or more
+   and its names at 14 px (ruling 36's floors) — on a phone one a row (two by two they were 9.4 px at 390 px; Unit 10's ruling 36) */
+.qfig.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:8px 0;max-width:560px}
+@media (max-width:520px){ .qfig.four{grid-template-columns:minmax(0,250px)} }
+.qfig figure.g4{margin:0}
+.qfig figure.g4 figcaption{font:700 14px/1.3 var(--ui);text-align:center;margin:2px 0}
+.qfig svg.small{display:block;width:100%;height:auto;margin:0;overflow:visible}
+svg.small .tick{font-size:13.5px} svg.small .axn{font-size:16px}
+svg.small .fdot{fill:var(--ink);stroke:none}
+/* Q7: the two tables, then the two graphs side by side */
+.qfig.q7 .tabs{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0}
+.qfig.q7 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;max-width:560px}
+@media (max-width:420px){ .qfig.q7 .two{grid-template-columns:minmax(0,230px)} }
+/* Q14: A's table beside B's graph (stacked on a phone) */
+.qfig.pair{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-start;margin:8px 0}
+.qfig.pair .pc{margin:0}
+.qfig.pair .pg{flex:1 1 240px;max-width:360px}
+.qfig .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.line .qfig{margin-top:6px}
+@media print{ svg .ln1{stroke:#000} svg.fig .gridln{stroke:#888;stroke-opacity:1} table.vt th,table.vt td{border-color:#555}
+  /* printed two by two as on screen, each graph about 270 px of the 718 px page (the review's ruling 46, 29 Nov 2026: four across
+     printed their numbers at 7.7 pt; every printed figure's numbers 9 pt or more) */
+  .qfig.four{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px} }
+/* the help's pictures (fig.js helpPlane, tabPic, threePic): the kit's explain.css look, the three signal colors with their own line
+   styles (x1 solid, x2 dashed, x3 dotted), light and dark */
+svg.xsvg .xgrid{fill:none;stroke:var(--mut);stroke-opacity:.32;stroke-width:.8}
+svg.xsvg .xtk{font:500 13px var(--ui,system-ui,sans-serif);fill:var(--mut);dominant-baseline:central}
+svg.xsvg .xmark{fill:var(--x3);stroke:var(--paper);stroke-width:2}
+svg.xsvg .xpt{fill:var(--ink);stroke:var(--paper);stroke-width:1.5}
+svg.xsvg .xlabbg{fill:var(--paper);fill-opacity:.92;stroke:none}
+svg.xsvg .xsq{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-width:1.3}
+svg.xsvg .xhi{fill:var(--x3t);stroke:var(--x3);stroke-width:2;stroke-dasharray:2 3}
+svg.xsvg .xcell{fill:none;stroke:var(--mut);stroke-opacity:.6;stroke-width:1}
+svg.xsvg .xcell.xhead{fill:var(--field)}
+svg.xsvg .ln1,svg.xsvg .ln2{stroke-width:2.6}
+svg.xsvg .ln1.xs1{stroke:var(--x1)} svg.xsvg .ln1.xs2{stroke:var(--x2)} svg.xsvg .ln1.xs3{stroke:var(--x3);stroke-dasharray:2 4}
+svg.xsvg.u7h .xt{font-size:19px} svg.xsvg.u7h .xsm{font-size:17.5px} svg.xsvg.u7h .xtk{font-size:15px} svg.xsvg.u7h .xs15{font-size:15px}

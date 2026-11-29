@@ -1,5 +1,29 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 28–29 November — Unit 7's practice page (the test's pool) built and reviewed four times; on a branch, NOT yet on main or the site (session_01W9n2X1V97j7Nf5Y7z1DaCq)
+
+Croix, 27 Nov: *"Unit 7 too, after 10"*. The page is `a7/practice/u7/`: 15 questions, 20 points, the practice paper's six
+sections; Q1(b) is graphed on a grid (the kit's `lgraph`); Q8 is proportional in about 45% of sets ("none" is then (b)'s
+answer); Q5 puts dollars across in a third of sets; typed equations in any equal form; ruling 43 kept by `shown7.py`; every
+part at least 100 versions counted by what its answer is worked from; "slope" on no page. Teacher copy `teacher/` (Tests A
+and B, make-ups, the all-multiple-choice paper), the online test (`A7 Unit 7 Test.html`, `test_bundle/`). Kit: Windmill
+`afbd505`.
+
+- **The review** (`a7/reference/A7 Unit 7 Practice Page - Review Rulings.md`, 58 rulings and K1–K8 for the kit): two blind
+  solvers over four looks (400 of 400 parts agreeing three ways), an oracle of its own each time (2,000 sets, 40,000 keys,
+  0 disagree), the mathematics (320,000 keys and 120,000 choice parts reworked each time, 0 disagree), the engineer, the
+  product. No wrong key was ever found. What the looks found and fixed: three rare typed answers judged wrongly ("+y = …",
+  "a = 5.15n", "30 cents"); answers a student could learn without the mathematics (Graph B's speed fixed by vehicle, a Q8
+  that was never proportional, the key the only line through a grid corner, wording only the key had); help that did not
+  match its story or picture; text too small on a short window.
+- **Ruled as they stand:** Q5(b) a rule from wording right in a half (it chooses between the key and the turned-over
+  option, which is the question); Q3's key never the steepest line; Q2's "learned look" 34.5% over 20,000 sets.
+- **Proved:** the chain on the final sources, 29 Nov 17:28–18:21 (`run.py` student and teacher "ALL CHECKS PASSED",
+  `pack.js`, `build_exam.py`, `help_page.js`); 100 plants caught; the last look's four reviewers said go on the same sets
+  (the locks unchanged since).
+- **Not published.** Waiting for Croix's word: A7 main, the site (practice page, teacher copy, `exam/a7/unit-7`, the
+  schedule's links). The unit's test is Thu 14 Jan.
+
 ## 29 November — Unit 10's practice page: three fixes found by Unit 7's review, published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Unit 7's practice page is being built and reviewed (`a7/reference/A7 Unit 7 Practice Page - Review Rulings.md`; the page

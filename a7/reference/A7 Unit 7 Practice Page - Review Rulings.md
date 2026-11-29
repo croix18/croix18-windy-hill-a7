@@ -303,3 +303,18 @@ paper's "a every 1" line always is; the other three places are a third each), an
   for the test's cold start on the site, which has no such cache: the saving was in the measure, not the page. The cache
   comes out; the load stays near 19 ms under its 20 ms limit.
 - **Q15's stories:** the tub is a hot tub (up to 500 gallons), rain goes to 300 mm. Accepted.
+
+## The last look (29 Nov, on `/home/claude/lean/pt/review7d/`, built 17:02)
+
+Every key right a fourth time (100 of 100 parts blind on five new sets; 320,000 keys and 120,000 choice parts against R4's
+oracle); rulings 50–56 hold by the reviewers' own numbers, 32 and 49 did not move. The product, the mathematics and the blind
+solver said go. One wording fix:
+
+58. **[Minor] Q8(b)'s "none" key is worded five ways, three not in the unit's voice** (R3, B1: "none: all are proportional",
+    "none: each cost is proportional", "none: it is all in proportion" — a single cost is not proportional; the cost is
+    proportional to the number of items). **Fix:** vary the length by the noun, never the claim: "none: the cost is
+    proportional", "none: the cost is proportional to the number of postcards", "none: cost ÷ postcards is the same for every
+    pair". Ruling 30 still holds on the paper. The sets do not change.
+
+Noted and left: a proportional Q8 table may start at 1 item (it gives nothing away in a yes-or-no part); Q1(b)'s top grid
+line may carry no number where the numbers sit on every second line.

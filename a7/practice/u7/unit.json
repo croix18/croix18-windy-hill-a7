@@ -1,0 +1,26 @@
+{
+ "title": "A7 Unit 7 Practice Test",
+ "file": "unit-7-practice-test.html",
+ "download": "A7 Unit 7 Practice Test.html",
+ "contentVersion": 1,
+ "css": [
+  "fig.css",
+  "unit.css"
+ ],
+ "scripts": [
+  "shown.js",
+  "engine.js",
+  "fig.js",
+  "help.js",
+  "coach.js",
+  "unit.js"
+ ],
+ "checks": [
+  "node u7_check.js 3000 1000",
+  "python3 verify.py",
+  "python3 plant_check.py",
+  "node mc_check.js 3000",
+  "node review_check.js 20000",
+  "node rulings7_check.js 20000 300"
+ ]
+}
