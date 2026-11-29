@@ -51,7 +51,7 @@ PLANTS = [
     ("the y-axis numbered one step off", "fig.js", "const t = numT(y), tw = tbw(t, FS);", "const t = numT(y + ys), tw = tbw(t, FS);"),
     ("the slope triangle's rise numbered one too many", "fig.js", "data-side=\"rise\" data-v=\"' + T.rise + '\"", "data-side=\"rise\" data-v=\"' + (T.rise + 1) + '\""),
     ("a marked point drawn half a square off", "fig.js", "cx=\"' + f1(x) + '\" cy=\"' + f1(y) + '\" r=\"4.5\"/>'", "cx=\"' + f1(x + k / 2) + '\" cy=\"' + f1(y) + '\" r=\"4.5\"/>'"),
-    ("the grid too small for a phone", "fig.js", "const PLOT = story ? 225 : 265, k = Math.min(PLOT / nx, PLOT / ny)", "const PLOT = story ? 100 : 118, k = Math.min(PLOT / nx, PLOT / ny)"),
+    ("the grid too small for a phone", "fig.js", "const PLOT = (o && o.plot) || (story ? 225 : 265), k = Math.min(PLOT / nx, PLOT / ny)", "const PLOT = (o && o.plot) || (story ? 100 : 118), k = Math.min(PLOT / nx, PLOT / ny)"),
     ("Q3's dots drawn a unit high", "fig.js", "cy=\"' + f1(PY(qnum(P[1]))) + '\" r=\"4\"/>'", "cy=\"' + f1(PY(qnum(P[1]) + 1)) + '\" r=\"4\"/>'"),
     ("Q3's words for a screen reader leave a dot out", "fig.js", "'The points ' + and(g.pts)", "'The points ' + and(g.pts.slice(1))"),
     # ruling 43 and the glossary's own numbers
@@ -117,7 +117,7 @@ PLANTS = [
     ("ruling 45: a run on the x-axis numbered under it, among the axis numbers", "fig.js", "    if (w.y0 === qnum(T.p[1])) { const hyp", "    if (false) { const hyp"),
     ("ruling 46: a kettle past boiling", "engine.js", "    if (st.hi && ys.some(v => qnum(v) > st.hi)) return { bad: true };\n", ""),
     ("ruling 47: Q3's constant-rate dots drawn without their lean (falling in most sets)", "engine.js", "cd = T.pick(cdUp.length && (T.r() < 0.75 || !cdDn.length) ? cdUp : cdDn);", "cd = T.pick(C.cdots);"),
-    ("ruling 48: a point's name placed without its own side", "fig.js", "const own = !near || boxD(bx, near) - boxD(bx, [x, y]) >= 10,", "const own = true,"),
+    ("ruling 48: a point's name placed without its own side", "fig.js", "own = !near || boxD(bx, near) - boxD(bx, [x, y]) >= 10,", "own = true,"),
     ("ruling 49: a grid wider than −6…6 numbered on every line (−8−7−6−5 runs together)", "engine.js", "xn: R > 6 ? 2 : 1, yn: R > 6 ? 2 : 1,", "xn: 1, yn: 1,"),
     ("ruling 50: Q1's rate a third in about half the sets", "engine.js", "const Q1KIND = [[1, 0.5], [2, 0.15], [3, 0.2], [4, 0.15]];", "const Q1KIND = [[1, 0.2], [2, 0.15], [3, 0.5], [4, 0.15]];"),
     ("ruling 52: the kiddie pool \"holds\" its water again", "engine.js", "'A kiddie pool has ' + S + ' gallons of water in it.", "'A kiddie pool holds ' + S + ' gallons of water."),

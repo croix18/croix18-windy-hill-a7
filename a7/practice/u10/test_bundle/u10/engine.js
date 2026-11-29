@@ -322,7 +322,7 @@ function readLine(text, o) {
   if (!r || !r.ok) return { ok: false, msg: why(r) };
   /* the same letter on both sides (x = 5x + 5): not a line in y, so not read (ruling 14) */
   if (dep && r.letter && dep === r.letter) return { ok: false, msg: START };
-  if (shift) return Object.assign({ ok: true, dep }, r, { b: qsub(r.b, shift), si: false, ps: true });
+  if (shift && shift.n !== 0n) return Object.assign({ ok: true, dep }, r, { b: qsub(r.b, shift), si: false, ps: true });   /* a zero shift (+y, 1y, y + 0) is the letter itself (Unit 7's review, U10-1) */
   return Object.assign({ ok: true, dep }, r);
 }
 /* a side in one pair of parentheses is that side: y = (5x + 5) is y = 5x + 5 (ruling 14); (x + 1)(x + 2) is not one pair */

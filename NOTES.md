@@ -1,5 +1,29 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 29 November — Unit 10's practice page: three fixes found by Unit 7's review, ready on a branch, NOT yet on main or the site (session_01W9n2X1V97j7Nf5Y7z1DaCq)
+
+Unit 7's practice page is being built and reviewed (`a7/reference/A7 Unit 7 Practice Page - Review Rulings.md`; the page
+itself is not committed yet). Its review found three things on Unit 10's published page, and the kit's new checks a fourth:
+
+- **U10-1:** "+y = 3x + 2", "1y = 3x + 2" and "y + 0 = 3x + 2" were read as not in slope-intercept form, an Almost that
+  scores 0 at Finish (`engine.js` line 325: a zero shift is an object, always truthy). Now right; "y − 2 = 3x" still Almost.
+- **U10-2:** on a phone, help lines scrolled sideways with no cue and hid the slope or a table value (Q6(a), Q11(a) and Q16's
+  slope fractions; Q1's Hint 3 rate chain; Q9(a)'s table). Each step is now its own math, so the line wraps: 0 of 46,520
+  help boxes too wide at 360 and at 390 px over 300 sets (the reviewer's own script; 119 before).
+- **U10-3:** Q3's and Q6's figure text at 360 px (11.4–11.7 px numbers) is now 12.7 px or more.
+- **The kit, Windmill `afbd505`** (branch `claude/practice-kit-27nov`): a row of boxes shrinks to fit its card (K1); a
+  definition that starts with math keeps its letter (K2); help lines and figure text are measured at every width (K3, K6,
+  K8); two walkthrough steps reworded (K4); the all-multiple-choice paper's four graphs fit half a page (K5); and **K7: on a
+  short window (a Chromebook's browser, 1366 × 650) the grid a student graphs on showed 9.2 px numbers; it now never draws
+  its text under 12 px and scrolls with the page.**
+- **Proved:** Unit 10's whole chain on `afbd505` (`run.py` student and teacher, `pack.js`, `build_exam.py`, `help_page.js`),
+  29 Nov 10:31–11:13, **the locks unchanged (600 sets)**; the engineer's final look said go: questions, keys and verdicts
+  unchanged over 300 sets (4,800 questions; the only differences 328 reworded walkthrough steps), the tall grid played by
+  touch and by keyboard, the test page and teacher copy clean.
+- **Not published.** Croix, 29 Nov, 12:26 pm: *"Fix 10 if it hasnt been fixed"*. The fix is committed on branches
+  (`claude/u10-fixes` here and on the site; Windmill `claude/practice-kit-27nov`); moving the three mains waits for his word.
+- **Carried by the next republish of other units:** the kit's new checks on A7 Units 11 and 6 and on M7 (a survey is running).
+
 ## 27–28 November — Unit 10's practice page (the test's pool) built, reviewed three times and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Croix, 27 Nov, 4:11 pm: *"Build the practice test"*; asked how a student answers "graph the line": *"Plot on a grid

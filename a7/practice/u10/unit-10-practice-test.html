@@ -314,6 +314,11 @@ body.printing{background:var(--ground)}
 .psec{font:700 16px/1.3 var(--ui);border-bottom:1.5px solid #000;padding-bottom:3px;margin:20px 0 12px}
 .pq{margin:0 0 18px;break-inside:avoid;page-break-inside:avoid}   /* ruling 8: a question is never split across a page — the paper is the price (A7 Unit 6's printed Q11 split, 25 Oct 2026) */
 .pqh{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid} .ppart{break-inside:avoid;page-break-inside:avoid}
+/* a test's paper (29 Nov 2026, the lead's K5; R1 on A7 Unit 7's all-multiple-choice paper: page 1 the head alone, then Q1's stem and
+   (a), then "b. Which graph shows the relationship?" alone, then its graphs): a section's first question carries the name in its
+   head (ui.js pqTest), and only that head — the name, the stem, its figure — keeps together; the question may go on past the page
+   between its parts. A part never splits, and its line stays with its choices or its graphs. */
+.pq.pqfirst{break-inside:auto;page-break-inside:auto} .ppart>.line{break-after:avoid;page-break-after:avoid}
 .pq .qfig{margin-top:8px}
 .ppart{margin:8px 0 0 var(--i1)} .ppart .line{margin-bottom:4px}
 .pans{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:8px 0 0 var(--i2);font:15px/1.3 var(--ui)}
@@ -709,14 +714,14 @@ svg.cgg.cg-small{width:min(100%,14rem)}
 @media screen and (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--lgGrid:#60676F} }
 @media screen{ :root[data-theme="dark"]{--lgGrid:#60676F} }
 .lgp .lgw,.lgp>.ckrow{margin-left:var(--i2)} .lgp.solo .lgw,.lgp.solo>.ckrow{margin-left:0} .xq .lgp .lgw,.xq .lgp>.ckrow{margin-left:0}
-.lgw{margin-top:8px;max-width:min(28rem,calc(68vh * var(--lgar,1)));position:relative}
+.lgw{margin-top:8px;max-width:max(var(--lgmin,0px),min(28rem,calc(68vh * var(--lgar,1))));position:relative}   /* about two thirds of the window high, but never under the text's floors (--lgmin, lgraph.js LGMIN; K7, 29 Nov 2026): a taller grid scrolls with the page */
 .lgg{position:relative;border-radius:10px;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .lgg:focus{outline:none} .lgkb .lgg:focus{outline:2px solid var(--focus);outline-offset:3px}
 .lgw.locked .lgg{cursor:default}
 svg.lgsvg{display:block;width:100%;height:auto;overflow:visible;color:var(--pen)}
 svg.lgsvg .lggl{fill:none;stroke:var(--lgGrid);stroke-width:1;vector-effect:non-scaling-stroke}
 svg.lgsvg .lgax{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
-svg.lgsvg .lgn{font:500 13.5px var(--ui);fill:currentColor} svg.lgsvg .lgname{font:600 14px var(--ui);fill:currentColor}
+svg.lgsvg .lgn{font:500 13.5px var(--ui);fill:currentColor} svg.lgsvg .lgname{font:600 15px var(--ui);fill:currentColor}   /* lgraph.js FN: 14 px or more at 360 px (K6, 29 Nov 2026) */
 svg.lgsvg .lgln{stroke:currentColor;stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
 svg.lgsvg .lgpt{fill:currentColor;stroke:var(--paper);stroke-width:1.5;vector-effect:non-scaling-stroke}
 svg.lgsvg .lgguide{fill:none;stroke:var(--hot);stroke-width:2;vector-effect:non-scaling-stroke}
@@ -836,6 +841,11 @@ body.printing>.kcalc,body.tview>.kcalc{display:none!important}
 .ans.boxes .bx .pv{position:absolute;right:0;top:100%;margin-top:2px;font-size:.9em;line-height:1.2;white-space:nowrap} .ans.boxes .bx .pv:empty{display:none}   /* the typed answer's preview under its box, never moving the row */
 .ans.boxes:has(.pv:not(:empty)){padding-bottom:1.4em}
 .ans.boxes .bx .unit{white-space:nowrap}
+/* a box in a one-line row may shrink to its label, its unit and a 4.5rem input: what bxFit counts as fitting (28 Nov 2026, the lead's
+   ruling after A7 Unit 7: min-width:auto held each box at its 7.5rem input, so Q1(a)'s three "… pounds: $" boxes, one line by
+   bxFit's count, ran 122 px past their card at 1280). Not on a phone (≤ 480 px, below): there each input is 4.5rem and grows, and
+   min-width:auto is what keeps a box from going under its label and 4.5rem */
+@media (min-width:481px){ .ans.boxes .bxs:not(.bxcols) .bx{min-width:0} }
 @media (max-width:480px){
   .ans.boxes .bxs{flex:1 1 100%}
   .ans.boxes .bx{flex:1 1 0;min-width:auto}
@@ -1280,6 +1290,7 @@ const neg = q => q.n < 0n;
 const LEGACY_TIMES = ['a7u3', 'a7u4', 'a7u5', 'a7u6', 'm7u4', 'm7u8', 'm7u9', 'm7u10'];
 let UNIT_SEEN = null;
 const XS = () => UNIT_SEEN && LEGACY_TIMES.indexOf(UNIT_SEEN) >= 0 ? ' × ' : ' · ';
+const LEGACY = () => !!UNIT_SEEN && LEGACY_TIMES.indexOf(UNIT_SEEN) >= 0;   /* a unit built before the rule keeps its hints word for word (K4) */
 const TM = (a, b) => S(a) + XS() + S(b);
 const ASK = (b, a) => 'Think: ' + S(b) + XS() + '? = ' + S(a) + '.';
 const signSay = (a, b, what) => ' Then the sign: ' + (neg(a) && neg(b) ? 'both numbers are negative, so the ' + what + ' is positive.' : 'one number is negative, so the ' + what + ' is negative.');
@@ -1293,10 +1304,14 @@ function hintMul(a, b) {
     if (c.n <= 5n) return TM(a, b) + ' = ' + Array(Number(c.n)).fill(S(o)).join(' + ') + '.';
     return TM(a, b) + ' = ' + TM(o, Q(c.n - 1n)) + ' + ' + S(o) + ' = ' + S(qmul(o, Q(c.n - 1n))) + ' + ' + S(o) + '.';
   }
-  /* a round number: 20 × 6 → 2 × 6, then the zeros */
+  /* a round number: 20 × 6 → 2 × 6, then the zeros. Times 10, 100, …: write the other number, then the zeros (29 Nov 2026, the
+     lead's K4: "To find 75 · 10, work out 1 · 75, then …" read oddly), in words first, as Units 10 and 7 need (no sentence starts
+     with a numeral; their coaches put "To find" only before "work out") */
   for (const [r, o] of [[a, b], [b, a]]) {
     if (isInt(r) && isInt(o) && r.n >= 10n) { let k = r.n, z = 0; while (k % 10n === 0n) { k /= 10n; z++; }
-      if (z > 0 && k < 10n) return TM(a, b) + ': work out ' + TM(Q(k), o) + ', then put ' + (z === 1 ? 'one 0' : z + ' zeros') + ' on the end.'; }
+      const zeros = ', then put ' + (z === 1 ? 'one 0' : z + ' zeros') + ' on the end.';
+      if (z > 0 && k === 1n && !LEGACY()) return 'To find ' + TM(a, b) + ', write ' + S(o) + zeros;
+      if (z > 0 && k < 10n) return TM(a, b) + ': work out ' + TM(Q(k), o) + zeros; }
   }
   /* split the decimal factor if there is one, else the bigger one */
   let which = !isInt(a) && isInt(b) ? 0 : !isInt(b) && isInt(a) ? 1 : (big(a).n * big(b).d >= big(b).n * big(a).d ? 0 : 1);
@@ -1330,9 +1345,19 @@ function hintAdd(a, b) {
   if (isInt(a) && isInt(b)) { const p = split(b); if (p.length < 2) return 'Count on from ' + S(a) + ' by ' + S(b) + '.'; return S(a) + ' + ' + S(b) + ' = ' + S(a) + ' + ' + p.map(S).join(' + ') + ' = ' + S(qadd(a, p[0])) + ' + ' + S(p[1]) + '.'; }
   return 'Line up the decimal points, then add.';
 }
+/* taking away tens, hundreds, …: a step in that place (29 Nov 2026, the lead's K4: "Count back from 750 by 700." read oddly) —
+   "Think in hundreds: take 7 hundreds from the 7 hundreds in 750." It never says what is left. */
+const PLACE = ['', 'ten', 'hundred', 'thousand', 'ten thousand', 'hundred thousand', 'million'];
+function placeStep(a, b) {
+  if (b.n <= 0n) return null;
+  let d = b.n, z = 0; while (d % 10n === 0n) { d /= 10n; z++; }
+  if (z < 1 || z >= PLACE.length || d > 9n || a.n < b.n) return null;
+  const A = a.n / 10n ** BigInt(z), nm = c => S(Q(c)) + ' ' + PLACE[z] + (c === 1n ? '' : 's');   /* "the 1,250 hundreds": its comma */
+  return 'Think in ' + PLACE[z] + 's: take ' + nm(d) + ' from the ' + nm(A) + ' in ' + S(a) + '.';
+}
 function hintSub(a, b) {
   if (neg(b)) return 'Taking away ' + S(b) + ' is adding ' + S(big(b)) + '. ' + hintAdd(a, big(b));
-  if (isInt(a) && isInt(b)) { const p = split(b); if (p.length < 2) return 'Count back from ' + S(a) + ' by ' + S(b) + '.'; return S(a) + ' − ' + S(b) + ' = ' + S(a) + ' − ' + p.map(S).join(' − ') + ' = ' + S(qsub(a, p[0])) + ' − ' + S(p[1]) + '.'; }
+  if (isInt(a) && isInt(b)) { const p = split(b); if (p.length < 2) return (!LEGACY() && placeStep(a, b)) || 'Count back from ' + S(a) + ' by ' + S(b) + '.'; return S(a) + ' − ' + S(b) + ' = ' + S(a) + ' − ' + p.map(S).join(' − ') + ' = ' + S(qsub(a, p[0])) + ' − ' + S(p[1]) + '.'; }
   return 'Line up the decimal points, then subtract.';
 }
 function hintSq(a) { const two = a.n === 2n * a.d; return S(a) + '² means ' + TM(a, a) + (two ? '' : ' (not ' + TM(a, Q(2)) + ')') + '. ' + hintMul(a, a); }
@@ -2252,22 +2277,43 @@ function lineWords(S, l) { return l.dom ? 'The segment of ' + eqWords(l.m, l.b, 
    The grid is the paper's (the practice paper's Q8 and Q9 figures): light grid lines, the axes darker, the numbers along the left
    and the bottom edges (every yn-th and xn-th line, counted from the origin), a short axis name (x, y) at the axis's end, a long
    one ("time in hours") under the x numbers or over the y-axis. Drawn about 300 units wide, so on a 360 px phone a unit is
-   about a pixel and every number reads at 13 px or more; the squares are square. */
-const FS = 13.5, FN = 14, PR = 6, WT = 300;
+   about a pixel and every number reads at 13 px or more; the squares are square. An axis's name is a label a student reads:
+   15 units, so 14 px or more at 360 px (29 Nov 2026, the lead's K6: ruling 36's floors at every width; at 14 units it read 13.6). */
+const FS = 13.5, FN = 15, PR = 6, WT = 300;
+/* the least scale a grid is drawn at on the page: its numbers 12 px and its names 14 px at least, ruling 36's floors (29 Nov 2026, the
+   lead's K7: the widget was held to two thirds of the window's height, so on a 1366 × 650 Chromebook window A7 Unit 10's Q9(b) drew
+   its numbers at 9.2 px). A grid taller than the window is drawn at this scale, and the page scrolls. */
+const LGMIN = Math.max(12 / FS, 14 / FN) + 0.005;
 const tw = (s, fs) => String(s).length * fs * 0.6 + 2;               /* a label's width, near enough for Lexend at that size */
-function geom(p) {
-  const S = spec(p), xl = [], yl = [];
+/* fit (a height in units, the all-multiple-choice paper's four graphs): a grid taller than that is drawn with smaller squares, still
+   square, to that height — its numbers the same size, on every second numbered line (every fourth …) where they would crowd
+   (29 Nov 2026, the lead's K5: R1 found A7 Unit 7's four graphs taking a page; "numbers on every second line rather than smaller") */
+const FIT_C = 11;                                                     /* the smallest square a fitted grid is drawn with: 2.6 mm at 9 pt, as engineering paper's 1/10 in */
+function geom(p, fit) {
+  const S = spec(p), xl = [], yl = []; let xn = S.xn, yn = S.yn;
   const i0 = ix(S, ZERO) >= 0 ? ix(S, ZERO) : 0, j0 = jy(S, ZERO) >= 0 ? jy(S, ZERO) : 0;
-  for (let i = 0; i <= S.nx; i++) if ((i - i0) % S.xn === 0) xl.push({ i, t: fmt(gx(S, i)) });
-  for (let j = 0; j <= S.ny; j++) if ((j - j0) % S.yn === 0) yl.push({ j, t: fmt(gy(S, j)) });
+  const number = () => { xl.length = 0; yl.length = 0;
+    for (let i = 0; i <= S.nx; i++) if ((i - i0) % xn === 0) xl.push({ i, t: fmt(gx(S, i)) });
+    for (let j = 0; j <= S.ny; j++) if ((j - j0) % yn === 0) yl.push({ j, t: fmt(gy(S, j)) }); };
+  number();
   const xs = SHORT(S.xname), ys = SHORT(S.yname);
-  const mL = Math.max(14, Math.max.apply(null, yl.map(l => tw(l.t, FS)).concat([0])) + 11, xl.length && xl[0].i === 0 ? tw(xl[0].t, FS) / 2 + 2 : 0);   /* a dot on the y-axis clears its number */
-  const lastX = xl.length && xl[xl.length - 1].i === S.nx ? tw(xl[xl.length - 1].t, FS) / 2 + 2 : 4;
-  const mR = Math.max(10, lastX, xs ? tw(S.xname, FN) + 10 : 0);
+  let mL, mR;
+  const sides = () => { mL = Math.max(14, Math.max.apply(null, yl.map(l => tw(l.t, FS)).concat([0])) + 11, xl.length && xl[0].i === 0 ? tw(xl[0].t, FS) / 2 + 2 : 0);   /* a dot on the y-axis clears its number */
+    const lastX = xl.length && xl[xl.length - 1].i === S.nx ? tw(xl[xl.length - 1].t, FS) / 2 + 2 : 4;
+    mR = Math.max(10, lastX, xs ? tw(S.xname, FN) + 10 : 0); };
+  sides();
   const mT = Math.max(FS * 0.6 + 4, ys ? FN + 10 : FN + 12);
   const mB = FS + 13 + (xs ? 0 : FN + 8);
-  const C = Math.min(40, (WT - mL - mR) / S.nx), W = mL + S.nx * C + mR, H = mT + S.ny * C + mB;
-  return { S, mL, mR, mT, mB, C, W, H, nx: S.nx, ny: S.ny, i0, j0, xl, yl, xs, ys };
+  let C = Math.min(40, (WT - mL - mR) / S.nx);
+  if (fit && mT + S.ny * C + mB > fit) {
+    C = Math.min(C, Math.max(FIT_C, (fit - mT - mB) / S.ny));       /* never larger than it was */
+    const widest = () => Math.max.apply(null, xl.map(l => tw(l.t, FS)).concat([0]));
+    while (C * yn < 1.5 * FS && yn < S.ny) { yn *= 2; number(); }
+    while (C * xn < widest() + 0.5 * FS && xn < S.nx) { xn *= 2; number(); }
+    sides();
+  }
+  const W = mL + S.nx * C + mR, H = mT + S.ny * C + mB;
+  return { S, mL, mR, mT, mB, C, W, H, nx: S.nx, ny: S.ny, i0, j0, xl, yl, xs, ys, xn, yn };
 }
 const X = (g, i) => g.mL + i * g.C, Yd = (g, j) => g.mT + (g.ny - j) * g.C;
 const Xv = (g, x) => g.mL + toNum(div(sub(x, g.S.x0), g.S.xs)) * g.C, Yv = (g, y) => g.mT + (g.ny - toNum(div(sub(y, g.S.y0), g.S.ys))) * g.C;
@@ -2296,7 +2342,7 @@ function seg(g, L, dom) {
    line: a line to draw ({m, b, dom?}, exact) in place of the one the points make, dots: false to leave the points off,
    cur: the intersection the keyboard is on {i, j}, ghost: the one a pointer is at, cls, paper: the width in mm on paper} */
 function svg(p, a, o) {
-  o = o || {}; const g = geom(p), S = g.S, mode = o.mode || 'key', els = [], P = mode === 'blank' ? [] : ptsOf(p, a);
+  o = o || {}; const g = geom(p, o.fit), S = g.S, mode = o.mode || 'key', els = [], P = mode === 'blank' ? [] : ptsOf(p, a);
   /* the grid: light lines, then the axes in the pen */
   let gl = '';
   for (let i = 0; i <= g.nx; i++) if (i !== g.i0) gl += 'M' + f1(X(g, i)) + ' ' + f1(Yd(g, g.ny)) + 'V' + f1(Yd(g, 0));
@@ -2342,8 +2388,10 @@ function zoneHtml(g) {
 /* on paper the squares are at least 5 mm (6 mm, more when the drawing's numbers would print under about 9 pt) */
 const paperMM = p => { const g = geom(p), sq = Math.max(6, 3.25 * g.C / FS); return Math.round(g.W / g.C * sq * 10) / 10; };
 /* a graph of the all-multiple-choice paper: its numbers at 9 pt or more, as the blank grid's (28 Nov 2026, ruling 26: they printed at
-   7.9 pt, the drawing shrunk to its column): its width in mm, the numbers FS units of it */
-const choiceMM = p => { const g = geom(p); return Math.ceil(3.2 * g.W / FS * 10) / 10; };
+   7.9 pt, the drawing shrunk to its column): its width in mm, the numbers FS units of it. At most CHOICE_H units tall — 58 mm at
+   that size, so the four, two by two, take about half a page (29 Nov 2026, the lead's K5): drawn with svg(p, …, {fit: CHOICE_H}) */
+const CHOICE_H = Math.floor(58 / (3.2 / FS));
+const choiceMM = p => { const g = geom(p, CHOICE_H); return Math.ceil(3.2 * g.W / FS * 10) / 10; };
 /* the key, drawn, with its words under it (the teacher reads both; a screen reader the label) */
 function keyHtml(p) { const S = spec(p), t = two(p); return '<span class="lgkey">' + svg(p, t.map(q => [kstr(q.x), kstr(q.y)]), { mode: 'key', line: S.m && S.b ? { m: kstr(S.m), b: kstr(S.b) } : null }) + '<span class="lgkw">' + esc(keyWords(p)) + '</span></span>'; }
 
@@ -2352,7 +2400,7 @@ const HOW = 'Tap two points on the line. The line is drawn through them.';
 const FULL = 'Three points at most. Tap a point to take it away.';
 function widget(id, p, a, o) {
   o = o || {}; const g = geom(p);
-  return '<div class="lgw" data-lgw="' + id + '" style="--lgar:' + (Math.round(g.W / g.H * 1000) / 1000) + '"><div class="lgrd" id="lgr' + id + '" aria-hidden="true"></div>' +
+  return '<div class="lgw" data-lgw="' + id + '" style="--lgar:' + (Math.round(g.W / g.H * 1000) / 1000) + ';--lgmin:' + Math.ceil(g.W * LGMIN) + 'px"><div class="lgrd" id="lgr' + id + '" aria-hidden="true"></div>' +
     '<div class="lgg" id="lgg' + id + '" role="application" tabindex="0" data-lg="' + id + '" aria-roledescription="coordinate grid" aria-label="' + esc(o.label || 'Coordinate grid') + '. Arrow keys move one grid line. Space places or takes away a point." aria-describedby="lgy' + id + '">' +
     svg(p, a, { mode: 'live', cur: o.cur || null }) + '</div>' +
     '<p class="lghow" id="lgh' + id + '" aria-hidden="true">' + HOW + '</p>' +
@@ -2468,7 +2516,7 @@ function parseAnswer(p, t) {
 }
 
 const api = { spec, check, num, kstr, fmt, ptw, norm, ptsOf, empty, done, toggle, move, keyGrid, two, startOf, say, keyWords, keyText, keyAns, wrongAns, eqWords, svg, geom, hit, home, at, idx, pointAt, cursorWords,
-  keyHtml, widget, HOW, FULL, blankHtml, paperMM, choiceMM, INSTR, MC_LINE, choices, defaults, choiceWords, judge, rungs, defaultLine, parseAnswer, FS, PR, WT };
+  keyHtml, widget, HOW, FULL, blankHtml, paperMM, choiceMM, CHOICE_H, INSTR, MC_LINE, choices, defaults, choiceWords, judge, rungs, defaultLine, parseAnswer, FS, PR, WT };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else { const K = root.Kit = root.Kit || {}; K.LG = api; }
 })(this);
@@ -2858,7 +2906,11 @@ X.teach = (html, mode, seen) => String(html == null ? '' : html).replace(/\[\[([
 
 /* ---- the card (27 Nov 2026): X.card(id) is the HTML, pure; the dialog below only opens, swaps and closes it */
 X.cardOf = id => { let k = id, n = 0; while (GL[k] && GL[k].card && n++ < 4) k = GL[k].card; return GL[k] ? k : null; };   /* a singular or plural opens its pair's card */
-const lead = s => { s = String(s || '').trim(); if (/^[a-z]/.test(s)) s = s.charAt(0).toUpperCase() + s.slice(1); return s && !/[.?!:]$/.test(s.replace(/<[^>]*>/g, '').trim()) ? s + '.' : s; };
+/* a sentence that starts with math keeps its letter as written (29 Nov 2026, the lead's K2: the card read "Y = px, with p …"):
+   a lone letter is a quantity, and so is "a" before a sign, a comma or a digit; "a number …" is a word and is capitalized */
+const MATH0 = /^(?:[b-z](?![a-z])|a(?=\s*[=<>≤≥≠+\-−·×÷\/^²³(,]|\d))/;
+X.cap = s => { s = String(s == null ? '' : s); return /^[a-z]/.test(s) && !MATH0.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+const lead = s => { s = X.cap(String(s || '').trim()); return s && !/[.?!:]$/.test(s.replace(/<[^>]*>/g, '').trim()) ? s + '.' : s; };
 const SEC = [['more', 'What it means'], ['sym', 'In symbols'], ['ex', 'Example'], ['watch', 'Watch out']];
 const XSVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg>';   /* the close mark drawn, never a multiplication sign */
 X.card = (id, from) => {
@@ -3023,7 +3075,7 @@ const DOES = { addProp: 'lets you add the same number to both sides and keep the
   mulPropI: 'lets you multiply both sides by the same number, but a negative number reverses the symbol', distProp: 'says the number outside multiplies every term inside the parentheses',
   pyth: 'says a² + b² = c² in every right triangle, where c is the hypotenuse' };
 X.whyOf = w => String(w || '').replace(/^the \[\[(\w+)\]\](?:\.|:)?\s*(.*)$/, (m0, id, rest) => { if (!DOES[id]) return m0; if (/^(keeps|undoes|lets|says)\b/.test(rest) || /^[a-c]²/.test(rest)) rest = '';   /* a rest that only restates the property */
-  return 'the [[' + id + ']] ' + DOES[id] + '.' + (rest ? ' ' + rest.charAt(0).toUpperCase() + rest.slice(1) : ''); });
+  return 'the [[' + id + ']] ' + DOES[id] + '.' + (rest ? ' ' + X.cap(rest) : ''); });
 root.Kit = root.Kit || {}; root.Kit.X = X;
 if (typeof module !== 'undefined' && module.exports) module.exports = X;
 })(typeof window !== 'undefined' ? window : this);
@@ -3360,7 +3412,7 @@ function readLine(text, o) {
   if (!r || !r.ok) return { ok: false, msg: why(r) };
   /* the same letter on both sides (x = 5x + 5): not a line in y, so not read (ruling 14) */
   if (dep && r.letter && dep === r.letter) return { ok: false, msg: START };
-  if (shift) return Object.assign({ ok: true, dep }, r, { b: qsub(r.b, shift), si: false, ps: true });
+  if (shift && shift.n !== 0n) return Object.assign({ ok: true, dep }, r, { b: qsub(r.b, shift), si: false, ps: true });   /* a zero shift (+y, 1y, y + 0) is the letter itself (Unit 7's review, U10-1) */
   return Object.assign({ ok: true, dep }, r);
 }
 /* a side in one pair of parentheses is that side: y = (5x + 5) is y = 5x + 5 (ruling 14); (x + 1)(x + 2) is not one pair */
@@ -4172,11 +4224,12 @@ function segHitsBox(x1, y1, x2, y2, bx) {
 /* ------------------------------------------------------------------ a coordinate plane
    f: {w: {x0, x1, y0, y1, ys}, lines: [{m, b, from?, to?}], points: [[x, y]], bare (no names on the points), xname, yname, story,
        tri: {p, q, rise, run}} */
-function plane(f) {
+function plane(f, o) {
   const w = f.w, ys = w.ys || 1, nx = w.x1 - w.x0, ny = (w.y1 - w.y0) / ys, story = !!f.xname && f.xname !== 'x';
   /* the plot 265 units across (a story's 225, as its names and numbers take room), so the whole drawing is about 350 units: at 390 px
-     its numbers are 12 px or more and its labels 14 px or more (ruling 36) */
-  const PLOT = story ? 225 : 265, k = Math.min(PLOT / nx, PLOT / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
+     its numbers are 12 px or more and its labels 14 px or more (ruling 36); a drawing wider than 336 units (a name past the plot's
+     right edge) is drawn again with the plot narrower by the difference, so at 360 px they are too (U10-3, 29 Nov 2026) */
+  const PLOT = (o && o.plot) || (story ? 225 : 265), k = Math.min(PLOT / nx, PLOT / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
   const el = [], d = [], boxes = [];
   for (let i = 0; i <= nx; i++) d.push('M' + f1(i * k) + ' 0V' + f1(ny * k));
   for (let j = 0; j <= ny; j++) d.push('M0 ' + f1(j * k) + 'H' + f1(nx * k));
@@ -4220,10 +4273,9 @@ function plane(f) {
      the rest. No name covers a dot */
   const PXY = (f.points || []).map(P => [PX(qnum(P[0])), PY(qnum(P[1]))]);
   if (!f.bare) PXY.forEach(z => boxes.push([z[0] - 5, z[1] - 5, 10, 10]));   /* no name over a dot, its own or another's */
-  (f.points || []).forEach((P, ip) => { const x = PX(qnum(P[0])), y = PY(qnum(P[1]));
+  /* each name's place given the names placed before it (taken): the search below */
+  const nameAt = (ip, taken) => { const P = f.points[ip], x = PXY[ip][0], y = PXY[ip][1];
     const others = PXY.filter((z, j) => j !== ip), near = others.sort((u, v) => Math.hypot(u[0] - x, u[1] - y) - Math.hypot(v[0] - x, v[1] - y))[0];
-    el.push('<circle class="fdot" data-x="' + E.kstr(P[0]) + '" data-y="' + E.kstr(P[1]) + '" cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.5"/>');
-    if (f.bare) return;
     const t = '(' + numT(qnum(P[0])) + ', ' + numT(qnum(P[1])) + ')', tw = tbw(t, LF), opts = [[8, -18], [-8 - tw, -18], [8, 6], [-8 - tw, 6], [10, -6], [-10 - tw, -6], [-tw / 2, -24], [-tw / 2, 10],
       [14, -30], [-14 - tw, -30], [14, 16], [-14 - tw, 16], [-tw / 2, -36], [-tw / 2, 22], [22, -8], [-22 - tw, -8],
       [26, -40], [-26 - tw, -40], [26, 26], [-26 - tw, 26], [34, -10], [-34 - tw, -10], [-tw / 2, -48], [-tw / 2, 34], [40, -26], [-40 - tw, -26], [40, 12], [-40 - tw, 12]];   /* farther rings: the larger labels of ruling 36 */
@@ -4234,15 +4286,29 @@ function plane(f) {
     const ring = opts.map((o, i) => ({ o, c: i })), grid = [];
     for (let dy = -90; dy <= 70; dy += 4) for (let dx = -tw - 90; dx <= 90; dx += 4) grid.push({ o: [dx, dy], c: 100 + Math.hypot(dx + tw / 2, dy + (LF + 2) / 2) });
     let best = null, least = null, bestC = Infinity;
-    /* the rings first; the fine grid only when no ring place is on its own side and clear of the axes */
-    for (const z of ring.concat([null], grid)) { if (!z) { if (bestC < 1e4) break; continue; } const [dx, dy] = z.o, c = z.c, bx = [x + dx, y + dy, tw, LF + 2];
+    /* the rings first; the fine grid only when no ring place is on its own side, clear of the axes and inside the plot's width */
+    let bestO = 0;
+    for (const z of ring.concat([null], grid)) { if (!z) { if (bestC < 1e4 && !bestO) break; continue; } const [dx, dy] = z.o, c = z.c, bx = [x + dx, y + dy, tw, LF + 2];
       if (bx[0] < -2 || bx[0] + bx[2] > nx * k + Math.max(40, tw + 14) || bx[1] < -2 || bx[1] + bx[3] > ny * k + 2) continue;          /* a name may stand past the right edge (a narrow plot's whole name) */
       if (segs.some(s0 => segHitsBox(s0[0], s0[1], s0[2], s0[3], bx))) continue;
-      const hits = boxes.filter(o => meets(o, bx)).length, axis = (ax != null && bx[1] < ax && bx[1] + bx[3] > ax ? 1 : 0) + (ay != null && bx[0] < ay && bx[0] + bx[2] > ay ? 1 : 0);
+      const hits = taken.filter(o => meets(o, bx)).length, axis = (ax != null && bx[1] < ax && bx[1] + bx[3] > ax ? 1 : 0) + (ay != null && bx[0] < ay && bx[0] + bx[2] > ay ? 1 : 0);
       if (hits) { if (c < 100 && (!least || hits + axis < least[1])) least = [bx, hits + axis]; continue; }
-      const own = !near || boxD(bx, near) - boxD(bx, [x, y]) >= 10, cost = (own ? 0 : 1e5) + axis * 1e4 + c;
-      if (cost < bestC) { bestC = cost; best = bx; } }
+      /* a place past the plot's right edge widens the drawing, and a phone draws all of it smaller (U10-3: Q6's numbers 11.7 px at
+         360 px when a name sat right of the grid): it costs its overhang, three to a unit */
+      const over = Math.max(0, bx[0] + bx[2] - nx * k), own = !near || boxD(bx, near) - boxD(bx, [x, y]) >= 10, cost = (own ? 0 : 1e5) + axis * 1e4 + c + 3 * over;
+      if (cost < bestC) { bestC = cost; best = bx; bestO = over; } }
     if (!best) best = least ? least[0] : [x + 8, y - 18, tw, LF + 2];
+    return { bx: best, t, over: Math.max(0, best[0] + best[2] - nx * k) }; };
+  /* the names in the points' order; when one stands past the plot's right edge, the other order too, and the one that stands out
+     less (U10-3: two points near the top-right corner, the first name took the place left of the corner's) */
+  const layout = ord => { const taken = boxes.slice(), got = []; let over = 0; ord.forEach(ip => { const r = nameAt(ip, taken); taken.push(r.bx); got[ip] = r; over += r.over; }); return { got, over }; };
+  const ids = (f.points || []).map((_, i) => i);
+  let NL = f.bare || !ids.length ? null : layout(ids);
+  if (NL && NL.over > 0 && ids.length > 1) { const N2 = layout(ids.slice().reverse()); if (N2.over < NL.over) NL = N2; }
+  (f.points || []).forEach((P, ip) => { const x = PXY[ip][0], y = PXY[ip][1];
+    el.push('<circle class="fdot" data-x="' + E.kstr(P[0]) + '" data-y="' + E.kstr(P[1]) + '" cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.5"/>');
+    if (f.bare) return;
+    const best = NL.got[ip].bx, t = NL.got[ip].t;
     boxes.push(best);
     el.push('<rect class="lbg" x="' + f1(best[0]) + '" y="' + f1(best[1]) + '" width="' + f1(best[2]) + '" height="' + f1(best[3]) + '" rx="3"/>');
     el.push('<text class="plab" data-for="' + E.kstr(P[0]) + ',' + E.kstr(P[1]) + '" x="' + f1(best[0] + 2) + '" y="' + f1(best[1] + best[3] / 2) + '">' + t + '</text>'); });
@@ -4258,6 +4324,9 @@ function plane(f) {
     if (ay != null) { el.push('<text class="axn" x="' + f1(ay) + '" y="-12">y</text>'); top = -24; }
   }
   const vb = [left - 2, top, right - left + 4, bottom - top];
+  /* narrower, but never so narrow that its numbers move to every second line (the words say how each axis counts: ruling 29) */
+  if (!(o && o.plot) && vb[2] > 336) { const kmin = Math.max(sx === 1 ? xwid + 4 : 0, sy === 1 ? FS + 4 : 0), P2 = Math.max(PLOT - (vb[2] - 330), kmin * Math.max(nx, ny));
+    if (P2 < PLOT - 0.5) return plane(f, { plot: P2 }); }
   /* the sentence a screen reader says, its negatives with the minus sign (the review's ruling 10: never "x = -6 to 6") */
   const ln = (f.lines || [])[0], alt = 'A coordinate plane from x = ' + numT(w.x0) + ' to ' + numT(w.x1) + ' and y = ' + numT(w.y0) + ' to ' + numT(w.y1) + (ys !== 1 ? ', the y-axis counting by ' + numT(ys) : '') +
     (story ? ', the axes named ' + f.xname + ' and ' + f.yname : '') + '. ' + (ln ? 'A line is drawn' + ((f.points || []).length && !f.bare ? ' through the marked points ' + f.points.map(P => E.pairT(P[0], P[1])).join(' and ') : '') + '.' : '') +
@@ -4272,8 +4341,10 @@ function table(f) {
   return { html: '<div class="qfig tabs"><table class="vt">' + rows + '</table></div>' };
 }
 /* ------------------------------------------------------------------ four small graphs, A to D, each on its own axes, the same scales */
+/* a small graph 112 units across at most (Unit 10's ruling U10-3, 29 Nov 2026: at 128, an 8 by 8 graph was 164 units wide, and two
+   across a 360 px phone drew its numbers at 11.4 px and its names at 13.6 px; at 148 units they are 12.6 px and 15 px) */
 function small(g, w, L) {
-  const nx = w.x1, ny = w.y1, k = Math.min(128 / nx, 150 / ny), PX = x => x * k, PY = y => (ny - y) * k, el = [], d = [];
+  const nx = w.x1, ny = w.y1, k = Math.min(112 / nx, 150 / ny), PX = x => x * k, PY = y => (ny - y) * k, el = [], d = [];
   for (let i = 0; i <= nx; i++) d.push('M' + f1(i * k) + ' 0V' + f1(ny * k));
   for (let j = 0; j <= ny; j++) d.push('M0 ' + f1(j * k) + 'H' + f1(nx * k));
   el.push('<path class="gridln" d="' + d.join('') + '"/>');
@@ -4807,12 +4878,14 @@ function slopeChain(p1, p2, mode) {
   const dy = qsub(p2[1], p1[1]), dx = qsub(p2[0], p1[0]), m = qdiv(dy, dx);
   return '(' + diffT(p2[1], p1[1]) + ') ÷ (' + diffT(p2[0], p1[0]) + ') = ' + n(dy) + ' ÷ ' + par(dx) + ' = ' + (mode === 'dec' ? n(m) : sl(m));
 }
-/* the slope between two points, worked as a stacked fraction: (y2 − y1)/(x2 − x1) = dy/dx = m (the middle left out when dx is 1) */
+/* the slope between two points, worked as a stacked fraction: (y2 − y1)/(x2 − x1) = dy/dx = m (the middle left out when dx is 1).
+   Each step is its own math, the "=" between them plain, so on a phone the line wraps between steps (A7 Unit 7's review, ruling
+   U10-2, as its ruling 18: set 1 Q6(a)'s "(200 − 800)/(4 − 1) = −600/3 = −200", one span 227 px wide in a 179 px box, hid the slope) */
 function slopeEx(p1, p2, mode) {
   const dy = qsub(p2[1], p1[1]), dx = qsub(p2[0], p1[0]), m = qdiv(dy, dx), mh = mode === 'dec' ? nHtml(m) : fHtml(m);
   /* never an "=" between two equal writings (the review's ruling 38: "= 5/2 = 5/2") */
   const mid = qeq(dx, ONE) ? '' : fr0(nHtml(dy), nHtml(dx));
-  return M(fr0(diffH(p2[1], p1[1]), diffH(p2[0], p1[0])) + (mid ? ' = ' + mid : '') + (mid === mh ? '' : ' = ' + mh));
+  return [fr0(diffH(p2[1], p1[1]), diffH(p2[0], p1[0]))].concat(mid ? [mid] : [], mid === mh ? [] : [mh]).map(t => M(t)).join(' = ');
 }
 const fr0 = (a, b) => E.fr(a, b);
 const diffH = (a, b) => nHtml(a) + ' − ' + (qsign(qv(b)) < 0 ? '(' + nHtml(b) + ')' : nHtml(b));
@@ -4834,8 +4907,8 @@ F.start0 = {
     ? [{ yes: false, say: 'found that y is 0 when x is 0, but said no. A [[linear]] is also [[proportional|proportional]] exactly when y is 0 when x is 0' }]
     : [{ yes: true, say: 'saw a constant [[rateChange]] and said yes. A constant rate makes it [[linear|linear]]; it is also [[proportional|proportional]] only when y is 0 when x is 0' }],
   sol: p => { const x1 = p.xs[0], y1 = p.ys[0], m = p.l.m, b = p.l.b, { dx, dy } = firstStep(p), last = p.xs.length - 1;
-    const out = [{ say: 'Find the rate of change between the first two pairs: the change in y divided by the change in x.', why: 'a [[linear]] has a constant [[rateChange]]: the same change in y for every 1 unit of x.', ex: M(fr0(diffH(p.ys[1], y1), diffH(p.xs[1], x1)) + ' = ' + fr0(nHtml(dy), nHtml(dx)) + (qeq(dx, ONE) || fr0(nHtml(dy), nHtml(dx)) === nHtml(m) ? '' : ' = ' + nHtml(m))) }];
-    out.push({ say: 'Go back to x = 0 at the rate of change: from x = ' + n(x1) + ', go back ' + units(x1) + '.', why: 'going back ' + units(x1) + ' of x takes away ' + n(x1) + ' times the rate of change.', ex: M(vi('y') + ' = ' + nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ') = ' + nHtml(b)) });
+    const out = [{ say: 'Find the rate of change between the first two pairs: the change in y divided by the change in x.', why: 'a [[linear]] has a constant [[rateChange]]: the same change in y for every 1 unit of x.', ex: [fr0(diffH(p.ys[1], y1), diffH(p.xs[1], x1)), fr0(nHtml(dy), nHtml(dx))].concat(qeq(dx, ONE) || fr0(nHtml(dy), nHtml(dx)) === nHtml(m) ? [] : [nHtml(m)]).map(t => M(t)).join(' = ') }];   /* a span a step (A7 Unit 7's second look, ruling 38, as slopeEx) */
+    out.push({ say: 'Go back to x = 0 at the rate of change: from x = ' + n(x1) + ', go back ' + units(x1) + '.', why: 'going back ' + units(x1) + ' of x takes away ' + n(x1) + ' times the rate of change.', ex: M(vi('y') + ' = ' + nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ')') + ' = ' + M(nHtml(b)) });
     out.push({ say: 'Decide: y is ' + n(b) + ' when x is 0.', why: 'a [[linear]] is also [[proportional|proportional]] only when y is 0 when x is 0: its line passes through the origin.', ex: b.n === 0n ? 'y is 0 when x is 0: proportional' : 'y is ' + n(b) + ', not 0, when x is 0: not proportional' });
     out.push({ say: 'Check with the last pair: ' + n(b) + ' + ' + n(p.xs[last]) + '(' + n(m) + ') = ' + n(p.ys[last]) + ', the table’s y.' });
     return out; },
@@ -4928,7 +5001,7 @@ F.tri = {
   sol: p => { const k = p.prm.k, give = p.giveH ? p.H : p.V, side = p.giveH ? p.b : p.a, other = p.giveH ? p.a : p.b;
     return [{ say: 'Read the small triangle: its vertical side, the rise, is ' + p.a + ', and its horizontal side, the run, is ' + p.b + '.', why: 'a [[slopeTri]]’s vertical side is the [[rise]] and its horizontal side is the [[run]].' },
       { say: 'Find how many times larger the new ' + (p.giveH ? 'horizontal' : 'vertical') + ' side is: ' + give + ' ÷ ' + side + ' = ' + k + '.', why: 'any two points on the line give the same slope, so the two triangles are similar: every side is scaled by the same number.' },
-      { say: 'Multiply the other side by the same number: ' + k + '(' + other + ') = ' + n(p.ans) + '.', ex: M(nHtml(Q(k)) + '(' + other + ') = ' + nHtml(p.ans)) },
+      { say: 'Multiply the other side by the same number: ' + k + '(' + other + ') = ' + n(p.ans) + '.', ex: M(nHtml(Q(k)) + '(' + other + ')') + ' = ' + M(nHtml(p.ans)) },
       { say: 'Check: ' + (p.giveH ? n(p.ans) + ' ÷ ' + p.H : p.V + ' ÷ ' + n(p.ans)) + ' and ' + p.a + ' ÷ ' + p.b + ' are the same slope, ' + sl(Q(p.a, p.b)) + '.' }]; },
   walk: p => { const k = Q(p.prm.k), give = Q(p.giveH ? p.H : p.V), side = Q(p.giveH ? p.b : p.a), other = Q(p.giveH ? p.a : p.b);
     return [numS('The small triangle’s ' + (p.giveH ? 'horizontal side is the run' : 'vertical side is the rise') + '. How long is it?', side, 'Count the squares along that side of the small triangle.'),
@@ -4951,7 +5024,7 @@ F.fillTab = {
     return out; },
   sol: p => { const S = p.l.b, m = p.l.m, r = qabs(m), dn = p.sto.dir < 0;
     return [{ say: 'At 0 ' + p.sto.x + ' the amount is the start, ' + n(S) + '.', why: 'the start is the [[yint]]: the value when x is 0.', ex: M(nHtml(S)) }]
-      .concat(p.xs.slice(1).map((x, k) => ({ say: 'At ' + qty(x, p.sto.x) + ': ' + n(x) + ' times ' + n(r) + ' is ' + n(qmul(x, r)) + ', ' + (dn ? 'taken from' : 'added to') + ' the start.', why: k ? '' : 'the [[rateChange]] is ' + qty(r, p.sto.y) + ' for every 1 ' + one(p.sto.x) + ', so multiply it by the number of ' + p.sto.x + '.', ex: M(nHtml(S) + (dn ? ' − ' : ' + ') + nHtml(x) + '(' + nHtml(r) + ') = ' + nHtml(p.ans[k + 1])) })))
+      .concat(p.xs.slice(1).map((x, k) => ({ say: 'At ' + qty(x, p.sto.x) + ': ' + n(x) + ' times ' + n(r) + ' is ' + n(qmul(x, r)) + ', ' + (dn ? 'taken from' : 'added to') + ' the start.', why: k ? '' : 'the [[rateChange]] is ' + qty(r, p.sto.y) + ' for every 1 ' + one(p.sto.x) + ', so multiply it by the number of ' + p.sto.x + '.', ex: M(nHtml(S) + (dn ? ' − ' : ' + ') + nHtml(x) + '(' + nHtml(r) + ')') + ' = ' + M(nHtml(p.ans[k + 1])) })))   /* two spans, so a phone wraps (A7 Unit 7's second look, ruling 38: "1,200 + 2(100) = 1,40") */
       .concat([(() => { const k = p.xs.length - 1, dx = qsub(p.xs[k], p.xs[k - 1]); return { say: 'Check: from ' + qty(p.xs[k - 1], p.sto.x) + ' to ' + qty(p.xs[k], p.sto.x) + ' is ' + qty(dx, p.sto.x) + ', and ' + n(p.ans[k - 1]) + (dn ? ' − ' : ' + ') + n(dx) + '(' + n(r) + ') = ' + n(p.ans[k]) + '.' }; })()]); },
   walk: p => { const S = p.l.b, m = p.l.m, r = qabs(m), x2 = p.xs[2];
     return [numS('What is the amount at 0 ' + p.sto.x + '? That goes in the first box.', S, 'At 0 ' + p.sto.x + ' nothing has changed yet: it is the start.'),
@@ -4995,7 +5068,7 @@ F.storyStart = {
       { say: 'Go back to x = 0 at the rate of change: from ' + pairT(x1, y1) + ', subtract ' + n(x1) + ' times the slope from ' + n(y1) + '.', why: 'going back ' + qty(x1, p.sto.x) + ' takes away ' + n(x1) + ' times the rate.' },
       { say: 'Check: the value you get, plus ' + n(p.xs[last]) + ' times the slope, gives ' + n(p.ys[last]) + ', the table’s last value.' }];
     return [{ say: 'The slope is ' + n(m) + ' ' + p.sto.rate + '.', why: 'the [[rateChange]] is the same everywhere on a line.' },
-      { say: 'Go back to x = 0 at the rate of change: from ' + pairT(x1, y1) + ', go back ' + qty(x1, p.sto.x) + '.', why: 'going back ' + qty(x1, p.sto.x) + ' takes away ' + n(x1) + ' times the rate.', ex: M(nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ') = ' + nHtml(p.ans)) },
+      { say: 'Go back to x = 0 at the rate of change: from ' + pairT(x1, y1) + ', go back ' + qty(x1, p.sto.x) + '.', why: 'going back ' + qty(x1, p.sto.x) + ' takes away ' + n(x1) + ' times the rate.', ex: M(nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ')') + ' = ' + M(nHtml(p.ans)) },
       { say: 'Check with the last pair: ' + n(p.ans) + ' + ' + n(p.xs[last]) + '(' + n(m) + ') = ' + n(p.ys[last]) + ', the table’s value.' }]; },
   walk: (p, ctx) => { const held = !!(ctx && ctx.prevOk === false), x1 = p.xs[0], y1 = p.ys[0], m = p.l.m;
     const st = [choice('What does the question ask for?', [ch('The value when x is 0, the start', 1), ch('The slope', 0, 'The slope is part (a). This part asks for the start: the value at 0 ' + p.sto.x + '.')]),
@@ -5267,7 +5340,7 @@ const meanRule = x => 'The rate is the slope, and the start is the y-intercept. 
 function meanSol(x, which) {
   const s = x.sto, m = x.l.m, b = x.l.b, num = which === 'm' ? m : b;
   return [{ say: 'The rate is the slope, and the start is the y-intercept.', why: 'in y = mx + b, the slope m is the coefficient of x, and the y-intercept b is the number added.' },
-    which === 'm' ? { say: 'The number ' + m2(m) + ' is the coefficient of ' + s.x + ': it is the [[slope]], ' + s.each + '.', ex: M(m2(m) + '(1) = ' + m2(m)) } : { say: 'The number ' + m2(b) + ' is added: it is the [[yint]], the cost when ' + s.x + ' is 0.', ex: M(m2(m) + '(0) + ' + m2(b) + ' = ' + m2(b)) },
+    which === 'm' ? { say: 'The number ' + m2(m) + ' is the coefficient of ' + s.x + ': it is the [[slope]], ' + s.each + '.', ex: M(m2(m) + '(1)') + ' = ' + M(m2(m)) } : { say: 'The number ' + m2(b) + ' is added: it is the [[yint]], the cost when ' + s.x + ' is 0.', ex: M(m2(m) + '(0) + ' + m2(b)) + ' = ' + M(m2(b)) },
     { say: 'Check: the cost with one ' + s.unit1 + ' is ' + m2(m) + ' + ' + m2(b) + ' = ' + cents(qadd(m, b)) + ', which is neither number alone.' },
     { say: 'So ' + m2(num) + ' is ' + s[which === 'm' ? 'each' : 'start'] + '. The answer is ' + LET[x.correct] + '.' }];
 }
@@ -6864,9 +6937,17 @@ document.addEventListener('keydown', function(e){
   else if (e.key === 'ArrowUp') n = {i: c.i, j: Math.min(g.ny, c.j + 1)}; else if (e.key === 'ArrowDown') n = {i: c.i, j: Math.max(0, c.j - 1)};
   else if (e.key === 'Home') n = LG.home(it.x);
   if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); lgKb(true); lgPlace(it, c); return; }
-  if (!n) return; e.preventDefault(); lgKb(true); u.cur = n; lgPaint(it, true);
+  if (!n) return; e.preventDefault(); lgKb(true); u.cur = n; lgPaint(it, true); lgSeen(it);
   var k = $('lgk' + it.id); if (k) k.textContent = LG.cursorWords(it.x, S.ans[it.id], n.i, n.j);
 });
+/* a grid taller than the window (29 Nov 2026, the lead's K7: drawn no smaller than its text's floors, it can be): the keyboard's
+   cursor is kept on the screen, below the stopwatch's bar, the page scrolling with it as the arrow keys move it */
+function lgSeen(it){
+  var r0 = document.querySelector('#lgg' + it.id + ' .lgcur .lgring'); if (!r0) return;
+  var r = r0.getBoundingClientRect(); if (!r.width && !r.height) return;
+  var w = document.querySelector('.watch'), top = (w && w.offsetParent && getComputedStyle(w).position === 'sticky' ? Math.max(0, w.getBoundingClientRect().bottom) : 0) + 12, bot = window.innerHeight - 12;
+  if (r.top < top) window.scrollBy(0, r.top - top); else if (r.bottom > bot) window.scrollBy(0, r.bottom - bot);
+}
 /* the place a student is sent to in a question: its box, its first choice, or its number line */
 function fieldOf(host, id){ return $('a' + id) || host.querySelector('.ch input') || host.querySelector('.nlpt') || host.querySelector('.cgc') || host.querySelector('.lgg'); }
 function render(){
@@ -7903,7 +7984,7 @@ function mcOf(p){
       tag = CG.keyText(CG.graphOf(p));
     } else if (p.kind === 'lgraph'){                         /* a line to graph (27 Nov 2026): four graphs — the key, the unit's named mistakes, else the kit's — each a line alone */
       var ls = LG.choices(p, U.choices(p) || []); if (!ls) return null;
-      all = ls.map(function(l){ return '<span class="plgc">' + LG.svg(p, null, {mode: 'key', line: l, cls: 'lg-choice', paper: LG.choiceMM(p)}) + '</span>'; });   /* numbers at 9 pt (ruling 26) */
+      all = ls.map(function(l){ return '<span class="plgc">' + LG.svg(p, null, {mode: 'key', line: l, cls: 'lg-choice', paper: LG.choiceMM(p), fit: LG.CHOICE_H}) + '</span>'; });   /* numbers at 9 pt (ruling 26); the four in about half a page (K5) */
       tag = LG.keyText(p);
     } else {
       var key = p._ekey != null ? p._ekey : V.key(p), seen = [mcSame(key)], wrong = [];
@@ -7932,9 +8013,11 @@ function mcKey(it){                                         /* its row on the ke
    teacher copy's TEACHER_TEST); work space and no answer line (house rule 2). The student's sheet carries NO set number: the
    student page opens any set with its worked answers (#set-N), so a set number on a test is its answer key. The number is on
    the teacher's key, with a score tracker by benchmark. */
-function pqTest(d, qn){
+function pqTest(d, qn, name){
   var it = d.it, one = '<span class="pt">1 pt</span>';
-  var h = '<div class="pq"' + (d.k != null ? ' data-k="' + d.k + '"' : '') + '><div class="pqh">' + qidHtml(qidOf(d.si, d.ii, it), 'pqid') + '<div class="stem"><b class="num">' + qn + '.</b><span class="st">' + vStem(it) + '</span>' + (it.type === 'parts' ? '' : one) + '</div>' + fig(it) + '</div>';
+  /* a section's first question carries the section's name in its head (29 Nov 2026, the lead's K5): only the stem keeps with the
+     name — the name, the stem and its figure one unbreakable block — and the question may go on past the page between its parts */
+  var h = '<div class="pq' + (name ? ' pqfirst' : '') + '"' + (d.k != null ? ' data-k="' + d.k + '"' : '') + '><div class="pqh">' + (name || '') + qidHtml(qidOf(d.si, d.ii, it), 'pqid') + '<div class="stem"><b class="num">' + qn + '.</b><span class="st">' + vStem(it) + '</span>' + (it.type === 'parts' ? '' : one) + '</div>' + fig(it) + '</div>';
   var line = function(p, lab){ return '<div class="line">' + (lab ? '<b class="lab">' + lab + '.</b>' : '') + '<span class="st">' + mcLine(p) + '</span>' + one + '</div>'; };
   var choices = function(x){ return '<div class="pchoices">' + x.opts.map(function(o, k){ return '<div class="pch"><span class="pbox' + (it.type === 'multi' ? ' sq' : '') + '"></span><span class="cl">' + LET[k] + '.</span><span class="cv">' + vOpt(x, k) + '</span></div>'; }).join('') + '</div>'; };
   if (it.type === 'parts') it.parts.forEach(function(p, pi){ if (d.keep && !d.keep[pi]) return; h += '<div class="ppart" data-p="' + pi + '">' + line(p, p.label) + (p.kind === 'mc' ? choices(p) : mcChoices(p) || (p.kind === 'nline' ? NL.blankHtml(p) : p.kind === 'cgraph' ? CG.blankHtml(p) : p.kind === 'lgraph' ? LG.blankHtml(p) : '<div class="pwork"></div>')) + '</div>'; });
@@ -7960,11 +8043,13 @@ function testFormHtml(label, form){
   DS.forEach(function(sec, si){
     var pts = ITEMS.filter(function(it){ return it.sec === si; }).length;
     /* a section's name never prints alone at the foot of a page (Croix, 14 Nov 2026: "The tests are littered with that and I hate
-       it"): the name and its first question are one block (.pkeep), which moves to the next page whole */
-    h.push('<div class="pkeep"><h2 class="psec"' + (sec.si != null ? ' data-si="' + sec.si + '"' : '') + '><span class="bt">' + sec.title + '</span>' + (pts ? '<span class="ppts">' + pts + (pts === 1 ? ' point' : ' points') + '</span>' : '') + '</h2>');
+       it"): it is the first line of its first question's head, with the stem (29 Nov 2026, the lead's K5: the name and the whole
+       first question were one block, so A7 Unit 7's page 1 held the head alone); a section with no question printed keeps the
+       name in a block of its own */
+    var name = '<h2 class="psec"' + (sec.si != null ? ' data-si="' + sec.si + '"' : '') + '><span class="bt">' + sec.title + '</span>' + (pts ? '<span class="ppts">' + pts + (pts === 1 ? ' point' : ' points') + '</span>' : '') + '</h2>';
     /* no follow-through line under a section, nor anywhere (7 Nov 2026, Croix: the line goes "across everything"; ruling 19's scoring stands) */
-    sec.items.forEach(function(d, i){ if (d.out) h.push('<div class="pq pqout" data-k="' + d.k + '"></div>'); else { qn++; h.push(pqTest(d, qn)); } if (!i) h.push('</div>'); });
-    if (!sec.items.length) h.push('</div>');
+    sec.items.forEach(function(d){ if (d.out) h.push('<div class="pq pqout" data-k="' + d.k + '"></div>'); else { qn++; h.push(pqTest(d, qn, name)); name = ''; } });
+    if (name) h.push('<div class="pkeep">' + name + '</div>');
   });
   return h.join('');
 }

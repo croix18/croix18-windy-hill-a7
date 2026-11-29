@@ -41,11 +41,12 @@ function segHitsBox(x1, y1, x2, y2, bx) {
 /* ------------------------------------------------------------------ a coordinate plane
    f: {w: {x0, x1, y0, y1, ys}, lines: [{m, b, from?, to?}], points: [[x, y]], bare (no names on the points), xname, yname, story,
        tri: {p, q, rise, run}} */
-function plane(f) {
+function plane(f, o) {
   const w = f.w, ys = w.ys || 1, nx = w.x1 - w.x0, ny = (w.y1 - w.y0) / ys, story = !!f.xname && f.xname !== 'x';
   /* the plot 265 units across (a story's 225, as its names and numbers take room), so the whole drawing is about 350 units: at 390 px
-     its numbers are 12 px or more and its labels 14 px or more (ruling 36) */
-  const PLOT = story ? 225 : 265, k = Math.min(PLOT / nx, PLOT / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
+     its numbers are 12 px or more and its labels 14 px or more (ruling 36); a drawing wider than 336 units (a name past the plot's
+     right edge) is drawn again with the plot narrower by the difference, so at 360 px they are too (U10-3, 29 Nov 2026) */
+  const PLOT = (o && o.plot) || (story ? 225 : 265), k = Math.min(PLOT / nx, PLOT / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
   const el = [], d = [], boxes = [];
   for (let i = 0; i <= nx; i++) d.push('M' + f1(i * k) + ' 0V' + f1(ny * k));
   for (let j = 0; j <= ny; j++) d.push('M0 ' + f1(j * k) + 'H' + f1(nx * k));
@@ -89,10 +90,9 @@ function plane(f) {
      the rest. No name covers a dot */
   const PXY = (f.points || []).map(P => [PX(qnum(P[0])), PY(qnum(P[1]))]);
   if (!f.bare) PXY.forEach(z => boxes.push([z[0] - 5, z[1] - 5, 10, 10]));   /* no name over a dot, its own or another's */
-  (f.points || []).forEach((P, ip) => { const x = PX(qnum(P[0])), y = PY(qnum(P[1]));
+  /* each name's place given the names placed before it (taken): the search below */
+  const nameAt = (ip, taken) => { const P = f.points[ip], x = PXY[ip][0], y = PXY[ip][1];
     const others = PXY.filter((z, j) => j !== ip), near = others.sort((u, v) => Math.hypot(u[0] - x, u[1] - y) - Math.hypot(v[0] - x, v[1] - y))[0];
-    el.push('<circle class="fdot" data-x="' + E.kstr(P[0]) + '" data-y="' + E.kstr(P[1]) + '" cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.5"/>');
-    if (f.bare) return;
     const t = '(' + numT(qnum(P[0])) + ', ' + numT(qnum(P[1])) + ')', tw = tbw(t, LF), opts = [[8, -18], [-8 - tw, -18], [8, 6], [-8 - tw, 6], [10, -6], [-10 - tw, -6], [-tw / 2, -24], [-tw / 2, 10],
       [14, -30], [-14 - tw, -30], [14, 16], [-14 - tw, 16], [-tw / 2, -36], [-tw / 2, 22], [22, -8], [-22 - tw, -8],
       [26, -40], [-26 - tw, -40], [26, 26], [-26 - tw, 26], [34, -10], [-34 - tw, -10], [-tw / 2, -48], [-tw / 2, 34], [40, -26], [-40 - tw, -26], [40, 12], [-40 - tw, 12]];   /* farther rings: the larger labels of ruling 36 */
@@ -103,15 +103,29 @@ function plane(f) {
     const ring = opts.map((o, i) => ({ o, c: i })), grid = [];
     for (let dy = -90; dy <= 70; dy += 4) for (let dx = -tw - 90; dx <= 90; dx += 4) grid.push({ o: [dx, dy], c: 100 + Math.hypot(dx + tw / 2, dy + (LF + 2) / 2) });
     let best = null, least = null, bestC = Infinity;
-    /* the rings first; the fine grid only when no ring place is on its own side and clear of the axes */
-    for (const z of ring.concat([null], grid)) { if (!z) { if (bestC < 1e4) break; continue; } const [dx, dy] = z.o, c = z.c, bx = [x + dx, y + dy, tw, LF + 2];
+    /* the rings first; the fine grid only when no ring place is on its own side, clear of the axes and inside the plot's width */
+    let bestO = 0;
+    for (const z of ring.concat([null], grid)) { if (!z) { if (bestC < 1e4 && !bestO) break; continue; } const [dx, dy] = z.o, c = z.c, bx = [x + dx, y + dy, tw, LF + 2];
       if (bx[0] < -2 || bx[0] + bx[2] > nx * k + Math.max(40, tw + 14) || bx[1] < -2 || bx[1] + bx[3] > ny * k + 2) continue;          /* a name may stand past the right edge (a narrow plot's whole name) */
       if (segs.some(s0 => segHitsBox(s0[0], s0[1], s0[2], s0[3], bx))) continue;
-      const hits = boxes.filter(o => meets(o, bx)).length, axis = (ax != null && bx[1] < ax && bx[1] + bx[3] > ax ? 1 : 0) + (ay != null && bx[0] < ay && bx[0] + bx[2] > ay ? 1 : 0);
+      const hits = taken.filter(o => meets(o, bx)).length, axis = (ax != null && bx[1] < ax && bx[1] + bx[3] > ax ? 1 : 0) + (ay != null && bx[0] < ay && bx[0] + bx[2] > ay ? 1 : 0);
       if (hits) { if (c < 100 && (!least || hits + axis < least[1])) least = [bx, hits + axis]; continue; }
-      const own = !near || boxD(bx, near) - boxD(bx, [x, y]) >= 10, cost = (own ? 0 : 1e5) + axis * 1e4 + c;
-      if (cost < bestC) { bestC = cost; best = bx; } }
+      /* a place past the plot's right edge widens the drawing, and a phone draws all of it smaller (U10-3: Q6's numbers 11.7 px at
+         360 px when a name sat right of the grid): it costs its overhang, three to a unit */
+      const over = Math.max(0, bx[0] + bx[2] - nx * k), own = !near || boxD(bx, near) - boxD(bx, [x, y]) >= 10, cost = (own ? 0 : 1e5) + axis * 1e4 + c + 3 * over;
+      if (cost < bestC) { bestC = cost; best = bx; bestO = over; } }
     if (!best) best = least ? least[0] : [x + 8, y - 18, tw, LF + 2];
+    return { bx: best, t, over: Math.max(0, best[0] + best[2] - nx * k) }; };
+  /* the names in the points' order; when one stands past the plot's right edge, the other order too, and the one that stands out
+     less (U10-3: two points near the top-right corner, the first name took the place left of the corner's) */
+  const layout = ord => { const taken = boxes.slice(), got = []; let over = 0; ord.forEach(ip => { const r = nameAt(ip, taken); taken.push(r.bx); got[ip] = r; over += r.over; }); return { got, over }; };
+  const ids = (f.points || []).map((_, i) => i);
+  let NL = f.bare || !ids.length ? null : layout(ids);
+  if (NL && NL.over > 0 && ids.length > 1) { const N2 = layout(ids.slice().reverse()); if (N2.over < NL.over) NL = N2; }
+  (f.points || []).forEach((P, ip) => { const x = PXY[ip][0], y = PXY[ip][1];
+    el.push('<circle class="fdot" data-x="' + E.kstr(P[0]) + '" data-y="' + E.kstr(P[1]) + '" cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.5"/>');
+    if (f.bare) return;
+    const best = NL.got[ip].bx, t = NL.got[ip].t;
     boxes.push(best);
     el.push('<rect class="lbg" x="' + f1(best[0]) + '" y="' + f1(best[1]) + '" width="' + f1(best[2]) + '" height="' + f1(best[3]) + '" rx="3"/>');
     el.push('<text class="plab" data-for="' + E.kstr(P[0]) + ',' + E.kstr(P[1]) + '" x="' + f1(best[0] + 2) + '" y="' + f1(best[1] + best[3] / 2) + '">' + t + '</text>'); });
@@ -127,6 +141,9 @@ function plane(f) {
     if (ay != null) { el.push('<text class="axn" x="' + f1(ay) + '" y="-12">y</text>'); top = -24; }
   }
   const vb = [left - 2, top, right - left + 4, bottom - top];
+  /* narrower, but never so narrow that its numbers move to every second line (the words say how each axis counts: ruling 29) */
+  if (!(o && o.plot) && vb[2] > 336) { const kmin = Math.max(sx === 1 ? xwid + 4 : 0, sy === 1 ? FS + 4 : 0), P2 = Math.max(PLOT - (vb[2] - 330), kmin * Math.max(nx, ny));
+    if (P2 < PLOT - 0.5) return plane(f, { plot: P2 }); }
   /* the sentence a screen reader says, its negatives with the minus sign (the review's ruling 10: never "x = -6 to 6") */
   const ln = (f.lines || [])[0], alt = 'A coordinate plane from x = ' + numT(w.x0) + ' to ' + numT(w.x1) + ' and y = ' + numT(w.y0) + ' to ' + numT(w.y1) + (ys !== 1 ? ', the y-axis counting by ' + numT(ys) : '') +
     (story ? ', the axes named ' + f.xname + ' and ' + f.yname : '') + '. ' + (ln ? 'A line is drawn' + ((f.points || []).length && !f.bare ? ' through the marked points ' + f.points.map(P => E.pairT(P[0], P[1])).join(' and ') : '') + '.' : '') +
@@ -141,8 +158,10 @@ function table(f) {
   return { html: '<div class="qfig tabs"><table class="vt">' + rows + '</table></div>' };
 }
 /* ------------------------------------------------------------------ four small graphs, A to D, each on its own axes, the same scales */
+/* a small graph 112 units across at most (Unit 10's ruling U10-3, 29 Nov 2026: at 128, an 8 by 8 graph was 164 units wide, and two
+   across a 360 px phone drew its numbers at 11.4 px and its names at 13.6 px; at 148 units they are 12.6 px and 15 px) */
 function small(g, w, L) {
-  const nx = w.x1, ny = w.y1, k = Math.min(128 / nx, 150 / ny), PX = x => x * k, PY = y => (ny - y) * k, el = [], d = [];
+  const nx = w.x1, ny = w.y1, k = Math.min(112 / nx, 150 / ny), PX = x => x * k, PY = y => (ny - y) * k, el = [], d = [];
   for (let i = 0; i <= nx; i++) d.push('M' + f1(i * k) + ' 0V' + f1(ny * k));
   for (let j = 0; j <= ny; j++) d.push('M0 ' + f1(j * k) + 'H' + f1(nx * k));
   el.push('<path class="gridln" d="' + d.join('') + '"/>');

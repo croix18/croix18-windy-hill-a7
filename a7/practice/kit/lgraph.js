@@ -206,22 +206,43 @@ function lineWords(S, l) { return l.dom ? 'The segment of ' + eqWords(l.m, l.b, 
    The grid is the paper's (the practice paper's Q8 and Q9 figures): light grid lines, the axes darker, the numbers along the left
    and the bottom edges (every yn-th and xn-th line, counted from the origin), a short axis name (x, y) at the axis's end, a long
    one ("time in hours") under the x numbers or over the y-axis. Drawn about 300 units wide, so on a 360 px phone a unit is
-   about a pixel and every number reads at 13 px or more; the squares are square. */
-const FS = 13.5, FN = 14, PR = 6, WT = 300;
+   about a pixel and every number reads at 13 px or more; the squares are square. An axis's name is a label a student reads:
+   15 units, so 14 px or more at 360 px (29 Nov 2026, the lead's K6: ruling 36's floors at every width; at 14 units it read 13.6). */
+const FS = 13.5, FN = 15, PR = 6, WT = 300;
+/* the least scale a grid is drawn at on the page: its numbers 12 px and its names 14 px at least, ruling 36's floors (29 Nov 2026, the
+   lead's K7: the widget was held to two thirds of the window's height, so on a 1366 × 650 Chromebook window A7 Unit 10's Q9(b) drew
+   its numbers at 9.2 px). A grid taller than the window is drawn at this scale, and the page scrolls. */
+const LGMIN = Math.max(12 / FS, 14 / FN) + 0.005;
 const tw = (s, fs) => String(s).length * fs * 0.6 + 2;               /* a label's width, near enough for Lexend at that size */
-function geom(p) {
-  const S = spec(p), xl = [], yl = [];
+/* fit (a height in units, the all-multiple-choice paper's four graphs): a grid taller than that is drawn with smaller squares, still
+   square, to that height — its numbers the same size, on every second numbered line (every fourth …) where they would crowd
+   (29 Nov 2026, the lead's K5: R1 found A7 Unit 7's four graphs taking a page; "numbers on every second line rather than smaller") */
+const FIT_C = 11;                                                     /* the smallest square a fitted grid is drawn with: 2.6 mm at 9 pt, as engineering paper's 1/10 in */
+function geom(p, fit) {
+  const S = spec(p), xl = [], yl = []; let xn = S.xn, yn = S.yn;
   const i0 = ix(S, ZERO) >= 0 ? ix(S, ZERO) : 0, j0 = jy(S, ZERO) >= 0 ? jy(S, ZERO) : 0;
-  for (let i = 0; i <= S.nx; i++) if ((i - i0) % S.xn === 0) xl.push({ i, t: fmt(gx(S, i)) });
-  for (let j = 0; j <= S.ny; j++) if ((j - j0) % S.yn === 0) yl.push({ j, t: fmt(gy(S, j)) });
+  const number = () => { xl.length = 0; yl.length = 0;
+    for (let i = 0; i <= S.nx; i++) if ((i - i0) % xn === 0) xl.push({ i, t: fmt(gx(S, i)) });
+    for (let j = 0; j <= S.ny; j++) if ((j - j0) % yn === 0) yl.push({ j, t: fmt(gy(S, j)) }); };
+  number();
   const xs = SHORT(S.xname), ys = SHORT(S.yname);
-  const mL = Math.max(14, Math.max.apply(null, yl.map(l => tw(l.t, FS)).concat([0])) + 11, xl.length && xl[0].i === 0 ? tw(xl[0].t, FS) / 2 + 2 : 0);   /* a dot on the y-axis clears its number */
-  const lastX = xl.length && xl[xl.length - 1].i === S.nx ? tw(xl[xl.length - 1].t, FS) / 2 + 2 : 4;
-  const mR = Math.max(10, lastX, xs ? tw(S.xname, FN) + 10 : 0);
+  let mL, mR;
+  const sides = () => { mL = Math.max(14, Math.max.apply(null, yl.map(l => tw(l.t, FS)).concat([0])) + 11, xl.length && xl[0].i === 0 ? tw(xl[0].t, FS) / 2 + 2 : 0);   /* a dot on the y-axis clears its number */
+    const lastX = xl.length && xl[xl.length - 1].i === S.nx ? tw(xl[xl.length - 1].t, FS) / 2 + 2 : 4;
+    mR = Math.max(10, lastX, xs ? tw(S.xname, FN) + 10 : 0); };
+  sides();
   const mT = Math.max(FS * 0.6 + 4, ys ? FN + 10 : FN + 12);
   const mB = FS + 13 + (xs ? 0 : FN + 8);
-  const C = Math.min(40, (WT - mL - mR) / S.nx), W = mL + S.nx * C + mR, H = mT + S.ny * C + mB;
-  return { S, mL, mR, mT, mB, C, W, H, nx: S.nx, ny: S.ny, i0, j0, xl, yl, xs, ys };
+  let C = Math.min(40, (WT - mL - mR) / S.nx);
+  if (fit && mT + S.ny * C + mB > fit) {
+    C = Math.min(C, Math.max(FIT_C, (fit - mT - mB) / S.ny));       /* never larger than it was */
+    const widest = () => Math.max.apply(null, xl.map(l => tw(l.t, FS)).concat([0]));
+    while (C * yn < 1.5 * FS && yn < S.ny) { yn *= 2; number(); }
+    while (C * xn < widest() + 0.5 * FS && xn < S.nx) { xn *= 2; number(); }
+    sides();
+  }
+  const W = mL + S.nx * C + mR, H = mT + S.ny * C + mB;
+  return { S, mL, mR, mT, mB, C, W, H, nx: S.nx, ny: S.ny, i0, j0, xl, yl, xs, ys, xn, yn };
 }
 const X = (g, i) => g.mL + i * g.C, Yd = (g, j) => g.mT + (g.ny - j) * g.C;
 const Xv = (g, x) => g.mL + toNum(div(sub(x, g.S.x0), g.S.xs)) * g.C, Yv = (g, y) => g.mT + (g.ny - toNum(div(sub(y, g.S.y0), g.S.ys))) * g.C;
@@ -250,7 +271,7 @@ function seg(g, L, dom) {
    line: a line to draw ({m, b, dom?}, exact) in place of the one the points make, dots: false to leave the points off,
    cur: the intersection the keyboard is on {i, j}, ghost: the one a pointer is at, cls, paper: the width in mm on paper} */
 function svg(p, a, o) {
-  o = o || {}; const g = geom(p), S = g.S, mode = o.mode || 'key', els = [], P = mode === 'blank' ? [] : ptsOf(p, a);
+  o = o || {}; const g = geom(p, o.fit), S = g.S, mode = o.mode || 'key', els = [], P = mode === 'blank' ? [] : ptsOf(p, a);
   /* the grid: light lines, then the axes in the pen */
   let gl = '';
   for (let i = 0; i <= g.nx; i++) if (i !== g.i0) gl += 'M' + f1(X(g, i)) + ' ' + f1(Yd(g, g.ny)) + 'V' + f1(Yd(g, 0));
@@ -296,8 +317,10 @@ function zoneHtml(g) {
 /* on paper the squares are at least 5 mm (6 mm, more when the drawing's numbers would print under about 9 pt) */
 const paperMM = p => { const g = geom(p), sq = Math.max(6, 3.25 * g.C / FS); return Math.round(g.W / g.C * sq * 10) / 10; };
 /* a graph of the all-multiple-choice paper: its numbers at 9 pt or more, as the blank grid's (28 Nov 2026, ruling 26: they printed at
-   7.9 pt, the drawing shrunk to its column): its width in mm, the numbers FS units of it */
-const choiceMM = p => { const g = geom(p); return Math.ceil(3.2 * g.W / FS * 10) / 10; };
+   7.9 pt, the drawing shrunk to its column): its width in mm, the numbers FS units of it. At most CHOICE_H units tall — 58 mm at
+   that size, so the four, two by two, take about half a page (29 Nov 2026, the lead's K5): drawn with svg(p, …, {fit: CHOICE_H}) */
+const CHOICE_H = Math.floor(58 / (3.2 / FS));
+const choiceMM = p => { const g = geom(p, CHOICE_H); return Math.ceil(3.2 * g.W / FS * 10) / 10; };
 /* the key, drawn, with its words under it (the teacher reads both; a screen reader the label) */
 function keyHtml(p) { const S = spec(p), t = two(p); return '<span class="lgkey">' + svg(p, t.map(q => [kstr(q.x), kstr(q.y)]), { mode: 'key', line: S.m && S.b ? { m: kstr(S.m), b: kstr(S.b) } : null }) + '<span class="lgkw">' + esc(keyWords(p)) + '</span></span>'; }
 
@@ -306,7 +329,7 @@ const HOW = 'Tap two points on the line. The line is drawn through them.';
 const FULL = 'Three points at most. Tap a point to take it away.';
 function widget(id, p, a, o) {
   o = o || {}; const g = geom(p);
-  return '<div class="lgw" data-lgw="' + id + '" style="--lgar:' + (Math.round(g.W / g.H * 1000) / 1000) + '"><div class="lgrd" id="lgr' + id + '" aria-hidden="true"></div>' +
+  return '<div class="lgw" data-lgw="' + id + '" style="--lgar:' + (Math.round(g.W / g.H * 1000) / 1000) + ';--lgmin:' + Math.ceil(g.W * LGMIN) + 'px"><div class="lgrd" id="lgr' + id + '" aria-hidden="true"></div>' +
     '<div class="lgg" id="lgg' + id + '" role="application" tabindex="0" data-lg="' + id + '" aria-roledescription="coordinate grid" aria-label="' + esc(o.label || 'Coordinate grid') + '. Arrow keys move one grid line. Space places or takes away a point." aria-describedby="lgy' + id + '">' +
     svg(p, a, { mode: 'live', cur: o.cur || null }) + '</div>' +
     '<p class="lghow" id="lgh' + id + '" aria-hidden="true">' + HOW + '</p>' +
@@ -422,7 +445,7 @@ function parseAnswer(p, t) {
 }
 
 const api = { spec, check, num, kstr, fmt, ptw, norm, ptsOf, empty, done, toggle, move, keyGrid, two, startOf, say, keyWords, keyText, keyAns, wrongAns, eqWords, svg, geom, hit, home, at, idx, pointAt, cursorWords,
-  keyHtml, widget, HOW, FULL, blankHtml, paperMM, choiceMM, INSTR, MC_LINE, choices, defaults, choiceWords, judge, rungs, defaultLine, parseAnswer, FS, PR, WT };
+  keyHtml, widget, HOW, FULL, blankHtml, paperMM, choiceMM, CHOICE_H, INSTR, MC_LINE, choices, defaults, choiceWords, judge, rungs, defaultLine, parseAnswer, FS, PR, WT };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else { const K = root.Kit = root.Kit || {}; K.LG = api; }
 })(this);

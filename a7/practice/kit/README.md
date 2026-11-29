@@ -1080,7 +1080,14 @@ whose paper says "Give its x and its y"). Now a unit may give a part labeled box
   the fonts arriving), and gives a row that does not fit `.bxcols` and `--bxc`, its columns (`kit.css`: a grid of equal columns); a row
   that fits is left exactly as drawn (the row is `nowrap` now: before, a flex wrap broke the line at the boxes' wide 7.5rem and left
   uneven rows). The "a row each for a box with a unit" rule is gone: the columns are the rule at every width. Part T holds every
-  boxed place to it at 360, 390 and 1280 px.
+  boxed place to it at 360, 390, 800, 1024, 1280 and 1366 px.
+  **A one-line row shrinks as bxFit counts it** (28 Nov 2026, the lead's ruling after A7 Unit 7): `bxFit` counts each box at its
+  4.5rem least, but `.bx{min-width:auto}` held each box at its 7.5rem input, so a row bxFit had fitted could not shrink to it —
+  Unit 7's Q1(a), three "… pounds: $" boxes, ran 122 px past its card at 1280 px, and part T, which held the boxes to the screen,
+  passed. Now above 480 px a box in a one-line row has `min-width:0` (`.ans.boxes .bxs:not(.bxcols) .bx`), so it shrinks to its
+  label, its unit and a 4.5rem input; at 480 px and under, where each input is already 4.5rem and grows, `min-width:auto` stays (it
+  is what keeps a box from going under its label and 4.5rem there). Part T holds every box, label, unit and preview to its answer
+  area and its question's card, with the part's key typed in, and no two of a row's pieces over each other.
   **A key that sets.** A keypad key may say `set: true`: it writes its text over the box's whole value (a Yes key types "yes" whatever
   the box held), where any other key goes in at the caret; part T's keypad test expects exactly the key's text for such a key.
   Such a key is spoken by its label, "Yes" — every other key is "Insert" and its `say` (28 Nov 2026, ruling 27).
@@ -1108,9 +1115,13 @@ whose paper says "Give its x and its y"). Now a unit may give a part labeled box
 - **Checked:** `check/page.js` part T (`check/boxes_page.js`, a unit with a part that has boxes — in a lettered question too: the
   worksheet's blanks are read for that part alone, and the pager's map after the question's other typed parts are filled; M7
   Unit 7's 6(a), 15 Nov): the names, the group, the Tab order;
-  one line at 360, 390 and 1280 px, nothing past the edge; and every part with boxes in the unit (each boxed place, and each way its
-  boxes are labeled, from set 4821 then 1–300) at 360, 390 and 1280 px: each box's label and unit on its box's row, the Check button
-  on the screen, no sideways scroll, boxes without a unit on one line, boxes with a unit a row each on a phone; one box filled is not a try; Enter; a wrong pair (the key reversed), its
+  one line at 360, 390, 800, 1024, 1280 and 1366 px, nothing past its answer area; and every part with boxes in the unit (each boxed place in each SHAPE of its
+  boxes — how many, a label before each or not, a unit after it or not, its kind — measured where its labels are longest, over set
+  4821 and sets 1–300; 28 Nov 2026, the lead's ruling after A7 Unit 7, whose labels carry the question's numbers: counted by their
+  text, its places were 375 over 289 sets, about 870 loads in one page, and the renderer's heap grew to 4.8 GB and crashed; and a
+  fresh page, in a context of its own, every 40 sets), its key typed in, at the same six widths: each box's label and unit on its box's
+  row; every box, label, unit and preview inside its answer area and its question's card, none over another; the Check button on the
+  screen, no sideways scroll, boxes without a unit on one line, boxes with a unit a row each on a phone; one box filled is not a try; Enter; a wrong pair (the key reversed), its
   coach's words, one try, saved as one string per box; the ladder; a similar one with its own boxes, ✓; the key ✓ on the first try
   with the point, the boxes locked, every box back after a reload; the worksheet's blanks and labels, the key's row, My results;
   *Like the real test* both ways; the keypad in the box being typed in; the pager's map. Every other page check types into a part's
@@ -1817,3 +1828,93 @@ grid's lesson of 27 Nov. Ruled: an HTML touch zone over the drawing, as the grid
   360 px, −5 and −4 2.0 px apart (a space is 3.9) | set 29 8 (−8…8) at 1280 px, −5 and −4 −0.4 px apart (a space is 6.0)". With
   `a5ee6a7`'s `lgraph.js` it fails on the comma, on the fixture (its own part's "1000 … 2000") and on A7 Unit 10 (570 numbers;
   set 2 Q9(b)'s axis "1000 1500 2000 2500").
+
+## 29 Nov 2026 — the A7 Unit 7 review's kit rulings, K2–K6 (`explain.js`, `core.js`, `lgraph.js`, `ui.js`, `kit.css`; checks `help.js`, `hints.js`, `help_page.js`, `figtext_page.js`, `page.js`, `lgraph_page.js`)
+- **K2 — a definition that starts with math keeps its letter.** The card read "Y = px, with p the constant of proportionality"
+  (R3): `lead()` capitalized any first letter. Now `X.cap` capitalizes a word and leaves math as written: a lone letter is a
+  quantity ("y = px, …", "x-axis, …", "k, the constant …"), and so is "a" before a sign, a comma or a digit; "a number …" is a
+  word ("A number …"). A Why: that goes on in math after its property sentence keeps its letter too (`X.whyOf`). `check/help.js`
+  draws three cards of its own and a Why: on every run, and holds every card of the unit to it.
+- **K4 — two walkthrough steps.** Times 10, 100, …: "To find 75 · 10, write 75, then put one 0 on the end." (it was "75 · 10: work
+  out 1 · 75, then …"; 20 · 6 still works out 2 · 6). Taking away tens, hundreds, …: a step in that place, "Think in hundreds:
+  take 7 hundreds from the 7 hundreds in 750." (it was "Count back from 750 by 700."; a single digit still counts back). Neither
+  states its answer, and both start with words — A7 Units 10 and 7 allow no sentence that starts with a numeral, and their
+  coaches put "To find" only before "work out". A unit on `LEGACY_TIMES` keeps both sentences as they were (its readers and its
+  translations hold them: M7 Unit 4's Portuguese has "# × #: work out # × #, then put one # on the end."). `check/hints.js`
+  holds both texts, reads 9,266 such hints for the answer and for a numeral first, and holds the legacy sentences.
+- **K3 — no help line wider than its box.** A line of a Hint scrolled sideways with no cue (R1, ruling 18). `help_page.js` part W:
+  at 360 and 390 px, Hints 1–3 open on every question part and their math drawn, on set 7 (light and dark) and sets 1–12
+  (`KIT_HELP_SETS`) — no line of a Hint scrolls sideways or is cut off (its content wider than its box) or reaches past its Hint.
+- **K6 — every figure's text at four widths.** Figure text was measured at 390 px only. `page.js` part Z (`figtext_page.js`):
+  at 360, 390, 1280 and 1366 px on sets 1–40 (`KIT_FIG_SETS`), every text of every drawing in a question's card, as drawn —
+  its font size times the drawing's scale where it stands — an axis number at least 12 px and every other text (the labels a
+  student reads) at least 14 px (ruling 36's floors). An axis number is a text of class `tick` (a unit's figures), `lgn`, `nlb`
+  or `cgb` (the kit's), or a classless text that is only a number. On a student page: a teacher copy's questions are its unit's
+  (its key's grid, under the question, is the teacher's). The kit's own grid names drew at 13.6 px at 360: `lgraph.js` `FN` and
+  `.lgname` are 15 units now (14.6 px at 360).
+- **K5 — the all-multiple-choice paper.** A7 Unit 7's Q1 ran over four pages (R1: the head alone, then the stem and (a), then
+  "b. Which graph shows the relationship?" alone, then the four graphs, each 122 mm tall). Now the four graphs take about half a
+  page: drawn with `fit: CHOICE_H`, a graph taller than 58 mm (at its 9-pt numbers) gets smaller squares, still square and at
+  least 11 units (2.6 mm), and its numbers on every second numbered line where they would crowd, never smaller (`geom(p, fit)`,
+  `choiceMM`). A part's line stays with its graphs (`.ppart>.line`, `break-after: avoid`). And only the stem keeps with the
+  section's name: on a test or a make-up the name is the first line of its section's first question's head (`ui.js` `pqTest`),
+  one unbreakable block with the stem and its figure, and that question (`.pqfirst`) may go on past the page between its parts;
+  every other question is still never split. A section that prints no question keeps its name in a `.pkeep` of its own. The
+  worksheet and `teacher.js`'s fixed tests are as they were. `page.js` checks the name's block and every part's line on every
+  form; part Y holds each of the four graphs to 58 mm, the four to 135 mm, and their numbers a space apart.
+- **Proved** (29 Nov 2026): on the fixture, run.py (student and teacher), pack, the exam server, `build_exam.py` (start-up 11 ms)
+  and exam_show pass; its part Z's smallest axis number 13.1 px and label 14.6 px. With `5c015c5`'s kit part Z fails on the
+  fixture's grid names (13.6 px at 360), part Y on the four graphs (A7 Unit 7's teacher copy: "each 92.3 mm tall, the four 192
+  mm"), `page.js`'s print predicates on every section name and 30 of 60 parts of three make-ups, `help.js` on the cards (A7 Unit
+  7's eqProp: "Y = px, …") and `hints.js` on the two steps; with the x numbers planted at 11 units part Z fails (10.7 px at 360,
+  11.7 at 390). A7 Unit 10 (40ff5ce, a detached worktree; the locks unchanged): every unit check passes, its teacher copy's
+  run.py passes, and `page.js` fails only part Z at 360 on its own figures — Q3 (numbers 11.4 px, names 13.6) and Q6 (numbers
+  11.7, point labels 13.3); 390, 1280 and 1366 pass. Part W finds 23 of its help lines wider than their box over sets 1–12 and
+  7 at 360 and 390 (the slope fractions of Hint 3 of Q6(a), Q11(a) and Q16, and Hint 2 of Q16: 184–305 px in 179–268 px
+  boxes), which the old `help_page.js` passed. Its all-multiple-choice Test A prints on 12 pages (13 before) and five make-ups
+  on 65 (75), no part's line apart from its graphs (three before). A7 Unit 7 (a copy of S's of 29 Nov, 00:22): its Test A on 15
+  pages (18: the head alone on page 1, "b. Which graph shows the relationship?" alone on page 3) and five make-ups on 77 (86:
+  the head alone on all five, a line alone on two), each graph 58 mm tall (91–122); part W finds 120 lines (Q1(a) Hint 3, Q10
+  Hints 2–3, Q14(a) Hints 2–3 among them); part Z fails Q2 at 1280 and 1366 (numbers 9.7 px, names 11.5 — ruling 17) and Q11
+  at 360 (11.4, 12.9). Its own checks fail the same on either kit (S's work on Q8, in progress).
+- **Part Y's pager step types boxes box by box** (29 Nov 2026, the lead's ruling after S on A7 Unit 7 with `ba15967`). Before it
+  drew its two points, the step answered the grid's other parts with `fill('#a' + id, String(keyText))`. A part with boxes got
+  its whole key, "0,180,540", in its first box and nothing in the others. So A7 Unit 7's Q1 was never answered, and the map read
+  "Question 1, not answered". It now fills each box with its own string, as part T does (`boxesOf`, `boxSel`). The fixture's
+  Q2 is now (a) a table of three boxes and (b) the line, so the grid part Y builds on shares its question with a part that has
+  boxes (contentVersion 4, 11 points).
+
+## 29 Nov 2026 — the second look's kit rulings, K7 and K8 (`lgraph.js`, `kit.css`, `ui.js`; checks `figtext_page.js`, `lgraph_page.js`, `help_page.js`)
+- **K7: a grid is never drawn under its text's floors** (ruling 37). The widget was held to about two thirds of the window's
+  height (`.lgw` max-width `68vh` times its aspect ratio). On a short window that shrank a tall grid's text: R1 measured A7 Unit
+  10's Q9(b) at 9.2 px numbers on 1366 × 650 (a Chromebook's browser window) and 360 × 640, and Unit 7's Q1(b) at 10.5 px.
+  - The widget now carries `--lgmin`, the width at which its numbers are 12 px and its names 14 px (`lgraph.js` `LGMIN`), and
+    is never narrower than that unless its column is. A grid taller than the window scrolls with the page.
+  - The keyboard's cursor is kept on the screen as the arrow keys move it, below the stopwatch's bar (`ui.js` `lgSeen`).
+  - Part Z also measures at 1366 × 650 and 360 × 640.
+  - Part Y puts the unit's tallest grid on a window about 0.7 of its height:
+    - by keyboard at 1366, the cursor stays on the screen from the top row to the bottom one, and Space places at both;
+    - by touch at 360, a tap places in the top row, a finger on the y numbers scrolls the page down without placing anything,
+      and a tap places in the bottom row and draws the line.
+- **K8: part W reads every help line of 300 sets** (ruling 38: on 13 sets it missed 119 of A7 Unit 10's lines at 360 px, which
+  R1's reading of every rung over 300 sets found).
+  - One page at each width. Each set is opened by its link in the page (`#set-n`, which the page draws as it changes), its
+    Hints 1–3 are opened in the page and their math drawn, and every line is measured.
+  - About a third of a second a set at each width (`KIT_HELP_SETS` sets the count).
+  - After the first 25 lines, each Hint that has lines too wide is reported with the sets it has them in.
+- **Proved** (29 Nov 2026):
+  - **Fixture:** everything passes — run.py for student and teacher, pack, the exam server, `build_exam.py` (start-up 12 ms) and
+    exam_show. Part Z's smallest sizes are 12.7 px and 14.1 px, at 360 × 640. Part Y's tallest grid is 440 px on a 307 px
+    window by keyboard and on a 318 px window by touch.
+    - With `a27ce25`'s `ui.js`, `lgraph.js` and `kit.css` the grid shrinks to 163 px on a 240 px window, never taller.
+    - With only `a27ce25`'s `ui.js`, the cursor leaves the screen: (0, 2) at 353–372 px of a 307 px window.
+  - **K7 on S's copies of A7 Units 10 and 7:** with `a27ce25`, part Z fails at both short windows.
+    - Unit 10 Q9(b): 9.4 and 10.4 px on 1366 × 650; 9.2 and 10.3 px on 360 × 640.
+    - Unit 7 Q1(b): 10.7 and 11.9 px; 10.5 and 11.7 px.
+    - With this kit both pages pass at all six sizes (smallest 12.7 and 14.1 px, the grid at its floor on 1366 × 650).
+  - **K8, part W over sets 1–300** (about 3 minutes):
+    - S's Unit 10: 121 lines — Q1 Hint 3 in 54 sets and Q9(a) Hint 3 in 20 at 360 px, and Q1 Hint 3 in 2 sets at 390 —
+      where the old part W found none.
+    - The published Unit 10 (`40ff5ce`): 717 lines.
+    - S's Unit 7: none of 282,286.
+  - **Locks:** unchanged throughout.

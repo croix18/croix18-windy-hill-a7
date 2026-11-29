@@ -308,6 +308,11 @@ body.printing{background:var(--ground)}
 .psec{font:700 16px/1.3 var(--ui);border-bottom:1.5px solid #000;padding-bottom:3px;margin:20px 0 12px}
 .pq{margin:0 0 18px;break-inside:avoid;page-break-inside:avoid}   /* ruling 8: a question is never split across a page — the paper is the price (A7 Unit 6's printed Q11 split, 25 Oct 2026) */
 .pqh{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid} .ppart{break-inside:avoid;page-break-inside:avoid}
+/* a test's paper (29 Nov 2026, the lead's K5; R1 on A7 Unit 7's all-multiple-choice paper: page 1 the head alone, then Q1's stem and
+   (a), then "b. Which graph shows the relationship?" alone, then its graphs): a section's first question carries the name in its
+   head (ui.js pqTest), and only that head — the name, the stem, its figure — keeps together; the question may go on past the page
+   between its parts. A part never splits, and its line stays with its choices or its graphs. */
+.pq.pqfirst{break-inside:auto;page-break-inside:auto} .ppart>.line{break-after:avoid;page-break-after:avoid}
 .pq .qfig{margin-top:8px}
 .ppart{margin:8px 0 0 var(--i1)} .ppart .line{margin-bottom:4px}
 .pans{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:8px 0 0 var(--i2);font:15px/1.3 var(--ui)}
@@ -703,14 +708,14 @@ svg.cgg.cg-small{width:min(100%,14rem)}
 @media screen and (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--lgGrid:#60676F} }
 @media screen{ :root[data-theme="dark"]{--lgGrid:#60676F} }
 .lgp .lgw,.lgp>.ckrow{margin-left:var(--i2)} .lgp.solo .lgw,.lgp.solo>.ckrow{margin-left:0} .xq .lgp .lgw,.xq .lgp>.ckrow{margin-left:0}
-.lgw{margin-top:8px;max-width:min(28rem,calc(68vh * var(--lgar,1)));position:relative}
+.lgw{margin-top:8px;max-width:max(var(--lgmin,0px),min(28rem,calc(68vh * var(--lgar,1))));position:relative}   /* about two thirds of the window high, but never under the text's floors (--lgmin, lgraph.js LGMIN; K7, 29 Nov 2026): a taller grid scrolls with the page */
 .lgg{position:relative;border-radius:10px;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .lgg:focus{outline:none} .lgkb .lgg:focus{outline:2px solid var(--focus);outline-offset:3px}
 .lgw.locked .lgg{cursor:default}
 svg.lgsvg{display:block;width:100%;height:auto;overflow:visible;color:var(--pen)}
 svg.lgsvg .lggl{fill:none;stroke:var(--lgGrid);stroke-width:1;vector-effect:non-scaling-stroke}
 svg.lgsvg .lgax{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
-svg.lgsvg .lgn{font:500 13.5px var(--ui);fill:currentColor} svg.lgsvg .lgname{font:600 14px var(--ui);fill:currentColor}
+svg.lgsvg .lgn{font:500 13.5px var(--ui);fill:currentColor} svg.lgsvg .lgname{font:600 15px var(--ui);fill:currentColor}   /* lgraph.js FN: 14 px or more at 360 px (K6, 29 Nov 2026) */
 svg.lgsvg .lgln{stroke:currentColor;stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
 svg.lgsvg .lgpt{fill:currentColor;stroke:var(--paper);stroke-width:1.5;vector-effect:non-scaling-stroke}
 svg.lgsvg .lgguide{fill:none;stroke:var(--hot);stroke-width:2;vector-effect:non-scaling-stroke}
@@ -830,6 +835,11 @@ body.printing>.kcalc,body.tview>.kcalc{display:none!important}
 .ans.boxes .bx .pv{position:absolute;right:0;top:100%;margin-top:2px;font-size:.9em;line-height:1.2;white-space:nowrap} .ans.boxes .bx .pv:empty{display:none}   /* the typed answer's preview under its box, never moving the row */
 .ans.boxes:has(.pv:not(:empty)){padding-bottom:1.4em}
 .ans.boxes .bx .unit{white-space:nowrap}
+/* a box in a one-line row may shrink to its label, its unit and a 4.5rem input: what bxFit counts as fitting (28 Nov 2026, the lead's
+   ruling after A7 Unit 7: min-width:auto held each box at its 7.5rem input, so Q1(a)'s three "… pounds: $" boxes, one line by
+   bxFit's count, ran 122 px past their card at 1280). Not on a phone (≤ 480 px, below): there each input is 4.5rem and grows, and
+   min-width:auto is what keeps a box from going under its label and 4.5rem */
+@media (min-width:481px){ .ans.boxes .bxs:not(.bxcols) .bx{min-width:0} }
 @media (max-width:480px){
   .ans.boxes .bxs{flex:1 1 100%}
   .ans.boxes .bx{flex:1 1 0;min-width:auto}

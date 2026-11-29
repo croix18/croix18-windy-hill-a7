@@ -80,12 +80,14 @@ function slopeChain(p1, p2, mode) {
   const dy = qsub(p2[1], p1[1]), dx = qsub(p2[0], p1[0]), m = qdiv(dy, dx);
   return '(' + diffT(p2[1], p1[1]) + ') ÷ (' + diffT(p2[0], p1[0]) + ') = ' + n(dy) + ' ÷ ' + par(dx) + ' = ' + (mode === 'dec' ? n(m) : sl(m));
 }
-/* the slope between two points, worked as a stacked fraction: (y2 − y1)/(x2 − x1) = dy/dx = m (the middle left out when dx is 1) */
+/* the slope between two points, worked as a stacked fraction: (y2 − y1)/(x2 − x1) = dy/dx = m (the middle left out when dx is 1).
+   Each step is its own math, the "=" between them plain, so on a phone the line wraps between steps (A7 Unit 7's review, ruling
+   U10-2, as its ruling 18: set 1 Q6(a)'s "(200 − 800)/(4 − 1) = −600/3 = −200", one span 227 px wide in a 179 px box, hid the slope) */
 function slopeEx(p1, p2, mode) {
   const dy = qsub(p2[1], p1[1]), dx = qsub(p2[0], p1[0]), m = qdiv(dy, dx), mh = mode === 'dec' ? nHtml(m) : fHtml(m);
   /* never an "=" between two equal writings (the review's ruling 38: "= 5/2 = 5/2") */
   const mid = qeq(dx, ONE) ? '' : fr0(nHtml(dy), nHtml(dx));
-  return M(fr0(diffH(p2[1], p1[1]), diffH(p2[0], p1[0])) + (mid ? ' = ' + mid : '') + (mid === mh ? '' : ' = ' + mh));
+  return [fr0(diffH(p2[1], p1[1]), diffH(p2[0], p1[0]))].concat(mid ? [mid] : [], mid === mh ? [] : [mh]).map(t => M(t)).join(' = ');
 }
 const fr0 = (a, b) => E.fr(a, b);
 const diffH = (a, b) => nHtml(a) + ' − ' + (qsign(qv(b)) < 0 ? '(' + nHtml(b) + ')' : nHtml(b));
@@ -107,8 +109,8 @@ F.start0 = {
     ? [{ yes: false, say: 'found that y is 0 when x is 0, but said no. A [[linear]] is also [[proportional|proportional]] exactly when y is 0 when x is 0' }]
     : [{ yes: true, say: 'saw a constant [[rateChange]] and said yes. A constant rate makes it [[linear|linear]]; it is also [[proportional|proportional]] only when y is 0 when x is 0' }],
   sol: p => { const x1 = p.xs[0], y1 = p.ys[0], m = p.l.m, b = p.l.b, { dx, dy } = firstStep(p), last = p.xs.length - 1;
-    const out = [{ say: 'Find the rate of change between the first two pairs: the change in y divided by the change in x.', why: 'a [[linear]] has a constant [[rateChange]]: the same change in y for every 1 unit of x.', ex: M(fr0(diffH(p.ys[1], y1), diffH(p.xs[1], x1)) + ' = ' + fr0(nHtml(dy), nHtml(dx)) + (qeq(dx, ONE) || fr0(nHtml(dy), nHtml(dx)) === nHtml(m) ? '' : ' = ' + nHtml(m))) }];
-    out.push({ say: 'Go back to x = 0 at the rate of change: from x = ' + n(x1) + ', go back ' + units(x1) + '.', why: 'going back ' + units(x1) + ' of x takes away ' + n(x1) + ' times the rate of change.', ex: M(vi('y') + ' = ' + nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ') = ' + nHtml(b)) });
+    const out = [{ say: 'Find the rate of change between the first two pairs: the change in y divided by the change in x.', why: 'a [[linear]] has a constant [[rateChange]]: the same change in y for every 1 unit of x.', ex: [fr0(diffH(p.ys[1], y1), diffH(p.xs[1], x1)), fr0(nHtml(dy), nHtml(dx))].concat(qeq(dx, ONE) || fr0(nHtml(dy), nHtml(dx)) === nHtml(m) ? [] : [nHtml(m)]).map(t => M(t)).join(' = ') }];   /* a span a step (A7 Unit 7's second look, ruling 38, as slopeEx) */
+    out.push({ say: 'Go back to x = 0 at the rate of change: from x = ' + n(x1) + ', go back ' + units(x1) + '.', why: 'going back ' + units(x1) + ' of x takes away ' + n(x1) + ' times the rate of change.', ex: M(vi('y') + ' = ' + nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ')') + ' = ' + M(nHtml(b)) });
     out.push({ say: 'Decide: y is ' + n(b) + ' when x is 0.', why: 'a [[linear]] is also [[proportional|proportional]] only when y is 0 when x is 0: its line passes through the origin.', ex: b.n === 0n ? 'y is 0 when x is 0: proportional' : 'y is ' + n(b) + ', not 0, when x is 0: not proportional' });
     out.push({ say: 'Check with the last pair: ' + n(b) + ' + ' + n(p.xs[last]) + '(' + n(m) + ') = ' + n(p.ys[last]) + ', the table’s y.' });
     return out; },
@@ -201,7 +203,7 @@ F.tri = {
   sol: p => { const k = p.prm.k, give = p.giveH ? p.H : p.V, side = p.giveH ? p.b : p.a, other = p.giveH ? p.a : p.b;
     return [{ say: 'Read the small triangle: its vertical side, the rise, is ' + p.a + ', and its horizontal side, the run, is ' + p.b + '.', why: 'a [[slopeTri]]’s vertical side is the [[rise]] and its horizontal side is the [[run]].' },
       { say: 'Find how many times larger the new ' + (p.giveH ? 'horizontal' : 'vertical') + ' side is: ' + give + ' ÷ ' + side + ' = ' + k + '.', why: 'any two points on the line give the same slope, so the two triangles are similar: every side is scaled by the same number.' },
-      { say: 'Multiply the other side by the same number: ' + k + '(' + other + ') = ' + n(p.ans) + '.', ex: M(nHtml(Q(k)) + '(' + other + ') = ' + nHtml(p.ans)) },
+      { say: 'Multiply the other side by the same number: ' + k + '(' + other + ') = ' + n(p.ans) + '.', ex: M(nHtml(Q(k)) + '(' + other + ')') + ' = ' + M(nHtml(p.ans)) },
       { say: 'Check: ' + (p.giveH ? n(p.ans) + ' ÷ ' + p.H : p.V + ' ÷ ' + n(p.ans)) + ' and ' + p.a + ' ÷ ' + p.b + ' are the same slope, ' + sl(Q(p.a, p.b)) + '.' }]; },
   walk: p => { const k = Q(p.prm.k), give = Q(p.giveH ? p.H : p.V), side = Q(p.giveH ? p.b : p.a), other = Q(p.giveH ? p.a : p.b);
     return [numS('The small triangle’s ' + (p.giveH ? 'horizontal side is the run' : 'vertical side is the rise') + '. How long is it?', side, 'Count the squares along that side of the small triangle.'),
@@ -224,7 +226,7 @@ F.fillTab = {
     return out; },
   sol: p => { const S = p.l.b, m = p.l.m, r = qabs(m), dn = p.sto.dir < 0;
     return [{ say: 'At 0 ' + p.sto.x + ' the amount is the start, ' + n(S) + '.', why: 'the start is the [[yint]]: the value when x is 0.', ex: M(nHtml(S)) }]
-      .concat(p.xs.slice(1).map((x, k) => ({ say: 'At ' + qty(x, p.sto.x) + ': ' + n(x) + ' times ' + n(r) + ' is ' + n(qmul(x, r)) + ', ' + (dn ? 'taken from' : 'added to') + ' the start.', why: k ? '' : 'the [[rateChange]] is ' + qty(r, p.sto.y) + ' for every 1 ' + one(p.sto.x) + ', so multiply it by the number of ' + p.sto.x + '.', ex: M(nHtml(S) + (dn ? ' − ' : ' + ') + nHtml(x) + '(' + nHtml(r) + ') = ' + nHtml(p.ans[k + 1])) })))
+      .concat(p.xs.slice(1).map((x, k) => ({ say: 'At ' + qty(x, p.sto.x) + ': ' + n(x) + ' times ' + n(r) + ' is ' + n(qmul(x, r)) + ', ' + (dn ? 'taken from' : 'added to') + ' the start.', why: k ? '' : 'the [[rateChange]] is ' + qty(r, p.sto.y) + ' for every 1 ' + one(p.sto.x) + ', so multiply it by the number of ' + p.sto.x + '.', ex: M(nHtml(S) + (dn ? ' − ' : ' + ') + nHtml(x) + '(' + nHtml(r) + ')') + ' = ' + M(nHtml(p.ans[k + 1])) })))   /* two spans, so a phone wraps (A7 Unit 7's second look, ruling 38: "1,200 + 2(100) = 1,40") */
       .concat([(() => { const k = p.xs.length - 1, dx = qsub(p.xs[k], p.xs[k - 1]); return { say: 'Check: from ' + qty(p.xs[k - 1], p.sto.x) + ' to ' + qty(p.xs[k], p.sto.x) + ' is ' + qty(dx, p.sto.x) + ', and ' + n(p.ans[k - 1]) + (dn ? ' − ' : ' + ') + n(dx) + '(' + n(r) + ') = ' + n(p.ans[k]) + '.' }; })()]); },
   walk: p => { const S = p.l.b, m = p.l.m, r = qabs(m), x2 = p.xs[2];
     return [numS('What is the amount at 0 ' + p.sto.x + '? That goes in the first box.', S, 'At 0 ' + p.sto.x + ' nothing has changed yet: it is the start.'),
@@ -268,7 +270,7 @@ F.storyStart = {
       { say: 'Go back to x = 0 at the rate of change: from ' + pairT(x1, y1) + ', subtract ' + n(x1) + ' times the slope from ' + n(y1) + '.', why: 'going back ' + qty(x1, p.sto.x) + ' takes away ' + n(x1) + ' times the rate.' },
       { say: 'Check: the value you get, plus ' + n(p.xs[last]) + ' times the slope, gives ' + n(p.ys[last]) + ', the table’s last value.' }];
     return [{ say: 'The slope is ' + n(m) + ' ' + p.sto.rate + '.', why: 'the [[rateChange]] is the same everywhere on a line.' },
-      { say: 'Go back to x = 0 at the rate of change: from ' + pairT(x1, y1) + ', go back ' + qty(x1, p.sto.x) + '.', why: 'going back ' + qty(x1, p.sto.x) + ' takes away ' + n(x1) + ' times the rate.', ex: M(nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ') = ' + nHtml(p.ans)) },
+      { say: 'Go back to x = 0 at the rate of change: from ' + pairT(x1, y1) + ', go back ' + qty(x1, p.sto.x) + '.', why: 'going back ' + qty(x1, p.sto.x) + ' takes away ' + n(x1) + ' times the rate.', ex: M(nHtml(y1) + ' − ' + nHtml(x1) + '(' + nHtml(m) + ')') + ' = ' + M(nHtml(p.ans)) },
       { say: 'Check with the last pair: ' + n(p.ans) + ' + ' + n(p.xs[last]) + '(' + n(m) + ') = ' + n(p.ys[last]) + ', the table’s value.' }]; },
   walk: (p, ctx) => { const held = !!(ctx && ctx.prevOk === false), x1 = p.xs[0], y1 = p.ys[0], m = p.l.m;
     const st = [choice('What does the question ask for?', [ch('The value when x is 0, the start', 1), ch('The slope', 0, 'The slope is part (a). This part asks for the start: the value at 0 ' + p.sto.x + '.')]),
@@ -540,7 +542,7 @@ const meanRule = x => 'The rate is the slope, and the start is the y-intercept. 
 function meanSol(x, which) {
   const s = x.sto, m = x.l.m, b = x.l.b, num = which === 'm' ? m : b;
   return [{ say: 'The rate is the slope, and the start is the y-intercept.', why: 'in y = mx + b, the slope m is the coefficient of x, and the y-intercept b is the number added.' },
-    which === 'm' ? { say: 'The number ' + m2(m) + ' is the coefficient of ' + s.x + ': it is the [[slope]], ' + s.each + '.', ex: M(m2(m) + '(1) = ' + m2(m)) } : { say: 'The number ' + m2(b) + ' is added: it is the [[yint]], the cost when ' + s.x + ' is 0.', ex: M(m2(m) + '(0) + ' + m2(b) + ' = ' + m2(b)) },
+    which === 'm' ? { say: 'The number ' + m2(m) + ' is the coefficient of ' + s.x + ': it is the [[slope]], ' + s.each + '.', ex: M(m2(m) + '(1)') + ' = ' + M(m2(m)) } : { say: 'The number ' + m2(b) + ' is added: it is the [[yint]], the cost when ' + s.x + ' is 0.', ex: M(m2(m) + '(0) + ' + m2(b)) + ' = ' + M(m2(b)) },
     { say: 'Check: the cost with one ' + s.unit1 + ' is ' + m2(m) + ' + ' + m2(b) + ' = ' + cents(qadd(m, b)) + ', which is neither number alone.' },
     { say: 'So ' + m2(num) + ' is ' + s[which === 'm' ? 'each' : 'start'] + '. The answer is ' + LET[x.correct] + '.' }];
 }

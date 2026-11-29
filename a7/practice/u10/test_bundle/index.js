@@ -1,5 +1,5 @@
 /* A7 Unit 10 Test: the site's bundle (practice/kit/exam/build_exam.py; do not edit — build it again). */
 'use strict';
-module.exports = { course: "a7", unit: 10, cv: 1, kit: "c8ca84153ee8",
+module.exports = { course: "a7", unit: 10, cv: 1, kit: "7a299f234eb5",
   U: require('./u10/unit.js'), server: require('./kit/exam/server.js'), pack: require('./kit/pack.js'),
   UL: null, lessons: [] };
