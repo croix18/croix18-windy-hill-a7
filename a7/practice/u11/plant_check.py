@@ -48,8 +48,9 @@ PLANTS = [
     # figures
     ("a line drawn one unit too high", "fig.js", "f.lines.forEach((l, i) => { const c = clip(l, w);", "f.lines.forEach((l, i) => { const c = clip({ m: l.m, b: E.qadd(l.b, E.ONE) }, w);"),
     ("the second line drawn solid", "fig.js", "el.push('<line class=\"' + (i ? 'ln2' : 'ln1') + '\" data-line=\"'", "el.push('<line class=\"' + 'ln1' + '\" data-line=\"'"),
-    ("the y-axis numbered one step off", "fig.js", "el.push('<text class=\"tick\" x=\"-13\" y=\"' + f1(PY(y)) + '\">' + mn(y) + '</text>');", "el.push('<text class=\"tick\" x=\"-13\" y=\"' + f1(PY(y)) + '\">' + mn(y + ys) + '</text>');"),
-    ("the grid too small for a phone", "fig.js", "const k = Math.min(300 / nx, 300 / ny)", "const k = Math.min(130 / nx, 130 / ny)"),
+    ("the y-axis numbered one step off", "fig.js", "yt.push('<text class=\"tick\" x=\"' + YT + '\" y=\"' + f1(PY(y)) + '\">' + mn(y) + '</text>');", "yt.push('<text class=\"tick\" x=\"' + YT + '\" y=\"' + f1(PY(y)) + '\">' + mn(y + ys) + '</text>');"),
+    ("the x-axis numbers back at 12 units, against the corner's y number (29 Nov 2026)", "fig.js", "const TF = 14, AF = 17, XR = 17;", "const TF = 14, AF = 17, XR = 12;"),
+    ("the grid too small for a phone", "fig.js", "const k = Math.min(300 / nx, 300 / ny, room / nx)", "const k = Math.min(130 / nx, 130 / ny, room / nx)"),
     # the coach
     ("distributing gives the first term only, in the worked lines", "coach.js", "function distribute(side) { const out = []; side.forEach(c => { if (c.k === 'g') c.t.forEach(t => out.push(T_(qmul(c.f, t.c), t.v)));", "function distribute(side) { const out = []; side.forEach(c => { if (c.k === 'g') c.t.forEach(t => out.push(T_(t.v ? qmul(c.f, t.c) : t.c, t.v)));"),
     ("the check line's right side one off", "coach.js", "R = one(e.R) ? n(rv) : substT(e.R, s) + ' = ' + n(rv);", "R = one(e.R) ? n(rv) : substT(e.R, s) + ' = ' + n(qadd(rv, ONE));"),

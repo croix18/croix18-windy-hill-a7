@@ -14,6 +14,12 @@ const twoBox = p => p.kind === 'pair' || p.kind === 'story';
 const BOXES = p => p.kind === 'story'
   ? [{ pre: 'after', unit: 'weeks', say: 'weeks', kind: 'num' }, p.st.unit === 'dollars' ? { pre: '$', unit: 'each', say: 'dollars each', kind: 'num' } : { unit: 'cm tall', say: 'centimeters tall', kind: 'num' }]
   : ['x', 'y'].map(v => ({ pre: E.M(E.vi(v) + (p.fam === 'estimate' ? ' ≈' : ' =')), say: v, kind: 'num' }));
+/* a worked line is a math span a side, the "=" between them plain, and a story's answer a span a part ("After 5 weeks" · "$70 each"),
+   so on a phone the line wraps at the "=" or the ";" and nothing is hidden (A7 Unit 7's review, U11 of 29 Nov 2026, as Unit 10's
+   U10-2: "Start 6(m − 3) = −2/3(6m + 12)", one span 269 px wide in a 244 px box at 360 px, hid its last term) */
+const eqM = e => E.M(E.sideH(e.L)) + ' = ' + E.M(E.sideH(e.R));
+/* the Start line is a flex row beside its label (kit.css .solhead), so the equation is one item of it, which wraps inside */
+const startM = e => '<span>' + eqM(e) + '</span>';
 const Unit = {
   id: 'a7u11',
   contentVersion: 1,                 /* bump whenever any set's questions change (the lock check says so) */
@@ -33,15 +39,15 @@ const Unit = {
     why: (x, k) => x.type === 'multi' && x.correct.indexOf(k) < 0 ? C.SELWHY(x, k) : '',
     stem: it => it.stem,
     figure: it => it.fig ? F.figHtml(it.fig) : '',
-    line: p => (p.stem || '') + (p.fig ? F.figHtml(p.fig) : ''),        /* Q14(b) has its own graph */
+    line: p => (p.stem || '') + (p.fig ? F.figHtml(p.fig, { cap: 256 }) : ''),        /* Q14(b) has its own graph, in a part's narrower line (223 px at 360: fig.js) */
     pre: p => !typed(p) ? '' : p.fam === 'box' ? '□ =' : p.kind === 'num' && p.v && !p.unit ? E.M(E.vi(p.v) + ' =') : '',
     unit: p => typed(p) && p.unit ? p.unit : '',
     placeholder: () => '',
     form: p => !typed(p) ? null : p.fam === 'estimate' ? { label: 'each to the nearest tenth', equiv: false } : null,
     opt: (x, k) => x.opts[k],
     key: p => C.keyHtml(p),
-    start: (x, type) => type === 'text' && x.eq && x.fam !== 'box' && x.fam !== 'plans' ? E.M(E.eqH(x.eq)) : x.kind === 'mc' && x.eq ? E.M(E.eqH(x.eq)) : '',
-    ex: (x, ex) => ex == null ? '' : E.M(typeof ex === 'string' ? ex : E.eqH(ex)),
+    start: (x, type) => type === 'text' && x.eq && x.fam !== 'box' && x.fam !== 'plans' ? startM(x.eq) : x.kind === 'mc' && x.eq ? startM(x.eq) : '',
+    ex: (x, ex) => ex == null ? '' : typeof ex === 'string' ? ex.split('; ').map(t => E.M(t)).join('; ') : eqM(ex),
     got: s => E.numStr(s.ans),
     picture: () => '',
     pretty: t => { const h = esc(t).replace(/-/g, '−').replace(/\*/g, '·'); return h !== esc(t) ? h : ''; }

@@ -195,6 +195,26 @@ The lead's review pass changed `a7/build/u11/l01–l08.py` and the practice pape
 5. `python3 ../kit/check/run.py .` and `python3 ../kit/check/run.py teacher` (each must end "ALL CHECKS PASSED"; the kit's
    page-by-page browser check has timed out once — run it again); both rebuild their HTML.
 
+## 29 Nov 2026 — phone layout (the kit's parts W and Z, Windmill afbd505)
+
+Croix, 29 Nov: "Fix 11". The rulings file's survey (`a7/reference/A7 Unit 7 Practice Page - Review Rulings.md`) found 1,433 help
+lines wider than their box at 360 and 390 px and figure text under ruling 36's floors (Q14's numbers 7.0 px at 360 px). No
+question, figure's numbers, option, key or verdict changed; the locks are unchanged (contentVersion 1).
+- **Help lines** (`unit.js`): a worked line is one math span a side with the "=" between them plain (`eqM`), and the Start line's
+  equation is one item of its flex row (`startM`), so "Start 6(m − 3) = −2/3(6m + 12)" wraps at the "=". A story's answer line is a
+  span a part, "After 5 weeks" · "$70 each". Part W: 0 of 307,384 help lines wider than their box over sets 1–300 (1,433 before).
+- **Figures** (`fig.js`, `fig.css`): the axes' numbers 14 units (were 11) and the names 17 (were 12); the y-axis's numbers end just
+  left of the plane (`g.yt`, so "100" never reaches the grid); the plane is drawn no wider than 336 units in a question's card and
+  256 in a part's line (Q14(b): `view.line` passes `{ cap: 256 }`), its plot narrower when it would be wider; numbers stay on every
+  grid line (they fit in every set). Q11's key ("both equations: y = … and y = …") wraps beside its swatch (it was 386 px in a 292
+  px box at 360). Part Z: the smallest axis number 12.2 px, the smallest label 14.8 px (7.0 and 7.7 before).
+- **The corner** (the lead's check, 29 Nov): with the larger numbers, the lowest y-axis number met the first x-axis number (Q14(b)
+  set 4, "0" on "−4", 1.8 px deep at 360). The x-axis's numbers now stand 17 units under the plane (`XR`; were 12) and the y name
+  19 above it; `u11_check.js` reads the x numbers on that line and fails a corner closer than 2 units. 0 pairs of figure texts
+  within 2 px over sets 1–40 at 360, 390 and 1280 px (200 at 360 before).
+- `plant_check.py`: two plants re-anchored to the new lines (the y-axis numbered a step off; the grid too small), none removed;
+  one added (the x-axis numbers back at 12 units).
+
 ## Ruling 43
 
 The page never asks an equation, a system or a story that a lesson (warm-ups, notes, examples and Your Turns, whiteboards,

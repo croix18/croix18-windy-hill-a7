@@ -3,13 +3,18 @@ svg.fig{display:block;width:100%;height:auto;margin:6px 0;overflow:visible}
 svg.fig .gridln{fill:none;stroke:var(--mut);stroke-opacity:.34;stroke-width:.8}
 svg.fig .gridln2{fill:none;stroke:var(--mut);stroke-opacity:.3;stroke-width:.7;stroke-dasharray:3 2}
 svg.fig .axis{stroke:var(--ink);stroke-width:1.3}
-svg.fig .tick{font:500 11px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
-svg.fig .axn{font:600 12px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+/* ruling 36's floors on every screen (U11, 29 Nov 2026): fig.js draws the plane no wider than its box allows at 360 px, so these
+   read at 12 px or more and 14 px or more at 360, 390, 1280 and 1366 px (the kit's check/page.js part Z) */
+svg.fig .tick{font:500 14px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
+svg.fig .yt .tick{text-anchor:end}
+svg.fig .axn{font:600 17px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 svg .ln1{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
 svg .ln2{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-dasharray:7 5;stroke-linecap:butt}
 .qfig .fcap{font:600 14px/1.4 var(--ui);letter-spacing:.02em;margin:4px 0 2px}
 .qfig .lgd{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 8px;font:15px/1.5 var(--ui)}
-.qfig .lk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.qfig .lk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%}
+/* a key's words wrap beside its swatch (29 Nov 2026: Q11's "both equations: y = … and y = …" was 386 px in a 292 px box at 360 px) */
+.qfig .lk .lt{white-space:normal;min-width:0}
 .qfig .lks{width:34px;height:10px;flex:0 0 34px}
 .qfig.tabs{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0}
 table.vt{border-collapse:collapse;font:15px/1.3 var(--ui)}

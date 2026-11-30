@@ -161,6 +161,7 @@ function q9Claim(o, lines, t) {
 }
 
 /* ------------------------------------------------------------------ the figures, read back from their SVG */
+const XROW = 17;                                                            /* fig.js XR: the x-axis numbers' line under the plane */
 function readPlane(seed, w, html, lines, want) {
   const sv = /<svg class="fig plane"[^>]*data-win="([^"]+)" data-px="([^"]+)"/.exec(html);
   if (!sv) { fail(seed, w, 'no plane'); return; }
@@ -188,10 +189,13 @@ function readPlane(seed, w, html, lines, want) {
   const ticks = [...html.matchAll(/<text class="tick" x="([-\d.]+)" y="([-\d.]+)">([^<]+)<\/text>/g)];
   if (ticks.length < 4) fail(seed, w, 'too few axis numbers');
   ticks.forEach(t => { const px = +t[1], py = +t[2], v = Number(t[3].replace('−', '-'));
-    const isX = Math.abs(py - ((y1 - y0) / ys * k + 12)) < 0.2, val = isX ? toX(px) : toY(py);
+    const isX = Math.abs(py - ((y1 - y0) / ys * k + XROW)) < 0.2, val = isX ? toX(px) : toY(py);
     if (Math.abs(val - v) > 0.06 / k * ys + 1e-9) fail(seed, w, 'an axis number ' + t[3] + ' sits at ' + val.toFixed(3)); });
-  const xs = ticks.filter(t => Math.abs(+t[2] - ((y1 - y0) / ys * k + 12)) < 0.2).map(t => Number(t[3].replace('−', '-'))).sort((a, b) => a - b);
+  const xs = ticks.filter(t => Math.abs(+t[2] - ((y1 - y0) / ys * k + XROW)) < 0.2).map(t => Number(t[3].replace('−', '-'))).sort((a, b) => a - b);
   if (xs.some((v, i) => i && v - xs[i - 1] > 2)) fail(seed, w, 'the x-axis numbers skip more than 2');
+  /* the corner (29 Nov 2026): the x-axis's numbers (14 units) are a line of their own under every y-axis number, 2 units or more apart */
+  { const H = (y1 - y0) / ys * k, yLow = Math.max(...ticks.filter(t => Math.abs(+t[2] - (H + XROW)) >= 0.2).map(t => +t[2]));
+    if (H + XROW - 7 < yLow + 7 + 2) fail(seed, w, 'the x-axis numbers touch the lowest y-axis number at the corner'); }
   if (k < 14) fail(seed, w, 'a grid square is ' + k.toFixed(1) + ' px: too small to read on a phone');
   if (!/<div class="lgd">/.test(html)) fail(seed, w, 'no legend');
 }

@@ -21,9 +21,21 @@ function clip(l, w) {
   u.sort((p, q) => E.qlt(p[0], q[0]) ? -1 : 1);
   return u.length >= 2 ? [u[0], u[u.length - 1]] : null;
 }
-function plane(f) {
-  const w = f.w, ys = w.ys || 1, nx = w.x1 - w.x0, ny = (w.y1 - w.y0) / ys, story = !!f.xname;
-  const k = Math.min(300 / nx, 300 / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
+/* Lexend's advance widths in thousandths of an em, for "0" to "9" and "−" (Unit 7's fig.js table), for the room the axes' numbers take */
+const LXD = [607, 500, 548, 529, 620, 568, 557, 542, 579, 551], twN = (s, px) => [...String(s)].reduce((a, c) => a + (c === '−' ? 580 : LXD[+c] || 600), 0) * px / 1000;
+/* the axes' numbers are 14 units and the names 17 (A7 Unit 7's review, U11 of 29 Nov 2026: at 11 and 12 units a 360 px phone drew them
+   at 9.2 and 10.1 px, Q14's at 7.0 and 7.7), and the drawing is never wider than o.cap units, the room in its box at 360 px: 336 in
+   a question's card (292 px there, so its numbers are 12.2 px or more and its names 14.8), 256 in a part's line (Q14(b), 223 px
+   there). A drawing that would be wider is drawn narrower, with the same window, every grid line still numbered, never smaller
+   text (ruling 36's floors; part Z of the kit's check/page.js) */
+/* the x-axis's numbers stand XR units under the plane, so the corner's two numbers (the lowest y and the first x) are 3 units or
+   more apart, never touching (the lead's check of U11, 29 Nov 2026: at 12, "0" over "−4" in Q14(b)'s corner, 1.8 px deep at 360 px) */
+const TF = 14, AF = 17, XR = 17;
+function plane(f, o) {
+  const w = f.w, ys = w.ys || 1, nx = w.x1 - w.x0, ny = (w.y1 - w.y0) / ys, story = !!f.xname, CAP = (o && o.cap) || 336;
+  let ywid = 0; for (let j = 0; j <= ny; j++) ywid = Math.max(ywid, twN(mn(w.y0 + j * ys), TF));
+  const YT = -6, yname = YT - ywid - 6 - AF / 2, side = story ? -yname + AF / 2 + 4 : -YT + ywid + 4, room = CAP - side - (story ? 8 : 24);
+  const k = Math.min(300 / nx, 300 / ny, room / nx), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
   const el = [], d = [], d2 = [];
   for (let i = 0; i <= nx; i++) d.push('M' + f1(i * k) + ' 0V' + f1(ny * k));
   for (let j = 0; j <= ny; j++) d.push('M0 ' + f1(j * k) + 'H' + f1(nx * k));
@@ -34,24 +46,28 @@ function plane(f) {
   if (ax != null) el.push('<line class="axis" x1="0" y1="' + f1(ax) + '" x2="' + f1(nx * k) + '" y2="' + f1(ax) + '"/>');
   if (ay != null) el.push('<line class="axis" x1="' + f1(ay) + '" y1="0" x2="' + f1(ay) + '" y2="' + f1(ny * k) + '"/>');
   /* the axes' numbers: below the plane and to its left, every 1 or every 2 grid lines */
-  const step = k >= 21 ? 1 : 2, ticks = [];
+  /* every 1 when the widest number fits a square with room to spare (always, for this unit's windows), else every 2; the y-axis's
+     numbers end just left of the plane (g.yt), so a wide one ("100") never reaches the grid */
+  let xwid = 0; for (let i = 0; i <= nx; i++) xwid = Math.max(xwid, twN(mn(w.x0 + i), TF));
+  const step = xwid + 3 <= k && TF + 3 <= k ? 1 : 2, ticks = [], yt = [];
   for (let i = 0; i <= nx; i++) { const x = w.x0 + i; if (x % step !== 0 || (x === 0 && !story && ay != null && ax != null && false)) continue;
-    el.push('<text class="tick" x="' + f1(PX(x)) + '" y="' + f1(ny * k + 12) + '">' + mn(x) + '</text>'); ticks.push(['x', x]); }
+    el.push('<text class="tick" x="' + f1(PX(x)) + '" y="' + f1(ny * k + XR) + '">' + mn(x) + '</text>'); ticks.push(['x', x]); }
   for (let j = 0; j <= ny; j++) { const y = w.y0 + j * ys; if ((j + Math.round(w.y0 / ys)) % step !== 0) continue;
-    el.push('<text class="tick" x="-13" y="' + f1(PY(y)) + '">' + mn(y) + '</text>'); ticks.push(['y', y]); }
+    yt.push('<text class="tick" x="' + YT + '" y="' + f1(PY(y)) + '">' + mn(y) + '</text>'); ticks.push(['y', y]); }
+  el.push('<g class="yt">' + yt.join('') + '</g>');
   /* the lines, clipped to the window: the first solid, the second dashed */
   const segs = [];
   f.lines.forEach((l, i) => { const c = clip(l, w); if (!c) return; const a = c[0].map(qnum), b = c[1].map(qnum);
     segs.push({ i, a: c[0], b: c[1] });
     el.push('<line class="' + (i ? 'ln2' : 'ln1') + '" data-line="' + i + '" x1="' + f1(PX(a[0])) + '" y1="' + f1(PY(a[1])) + '" x2="' + f1(PX(b[0])) + '" y2="' + f1(PY(b[1])) + '"/>'); });
   /* the axes' names: x and y at the axes' ends; a story's names under and beside the plane */
-  let top = -10, bottom = ny * k + 22, left = -30, right = nx * k + 8;
+  let top = -10, bottom = ny * k + XR + 10, left = -side, right = nx * k + 8;
   if (story) {
-    el.push('<text class="axn" x="' + f1(nx * k / 2) + '" y="' + f1(ny * k + 30) + '">' + E.esc(f.xname) + '</text>'); bottom = ny * k + 38;
-    el.push('<text class="axn" x="' + f1(-34) + '" y="' + f1(ny * k / 2) + '" transform="rotate(-90 ' + f1(-34) + ' ' + f1(ny * k / 2) + ')">' + E.esc(f.yname) + '</text>'); left = -44;
+    el.push('<text class="axn" x="' + f1(nx * k / 2) + '" y="' + f1(ny * k + XR + 21) + '">' + E.esc(f.xname) + '</text>'); bottom = ny * k + XR + 32;
+    el.push('<text class="axn" x="' + f1(yname) + '" y="' + f1(ny * k / 2) + '" transform="rotate(-90 ' + f1(yname) + ' ' + f1(ny * k / 2) + ')">' + E.esc(f.yname) + '</text>');
   } else {
-    if (ax != null) { el.push('<text class="axn" x="' + f1(nx * k + 10) + '" y="' + f1(ax) + '">x</text>'); right = nx * k + 18; }
-    if (ay != null) { el.push('<text class="axn" x="' + f1(ay) + '" y="-9">y</text>'); top = -18; }
+    if (ax != null) { el.push('<text class="axn" x="' + f1(nx * k + 12) + '" y="' + f1(ax) + '">x</text>'); right = nx * k + 24; }
+    if (ay != null) { el.push('<text class="axn" x="' + f1(ay) + '" y="-19">y</text>'); top = -29; }
   }
   const vb = [left, top, right - left, bottom - top];
   const alt = 'A coordinate plane from x = ' + w.x0 + ' to ' + w.x1 + ' and y = ' + w.y0 + ' to ' + w.y1 + (w.half ? ', with a pale line every half' : '') + '. ' +
@@ -69,8 +85,8 @@ function tables(f) {
   return { html: '<div class="qfig tabs">' + f.titles.map((t, i) => one(t, f.rows[i])).join('') + '</div>' };
 }
 const FIG = { plane, tables };
-function figModel(f) { return FIG[f.kind](f); }
-function figHtml(f) { return f ? figModel(f).html : ''; }
+function figModel(f, o) { return FIG[f.kind](f, o); }
+function figHtml(f, o) { return f ? figModel(f, o).html : ''; }
 
 /* ------------------------------------------------------------------ the help's pictures (help.js, 15 Nov 2026)
    Drawn as the kit's explain.js draws (svg.xsvg on a 280-unit canvas, labels .xt at 16.5 px, the three signal colors with their
