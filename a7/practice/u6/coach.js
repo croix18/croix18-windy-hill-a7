@@ -11,6 +11,12 @@ const E = (typeof module !== 'undefined' && module.exports) ? require('./engine.
 const KIT = (typeof module !== 'undefined' && module.exports) ? require('../kit/core.js') : root.Kit;
 const { Q, qadd, qsub, qmul, qdiv, qneg, qabs, qeq, qlt, qnum, qdec, numStr, N, M, sqrtH, sup, sq, X, pt, isqrt, isSquare, rootOK, sqrtTenth, sqrtCut, plusSqrtTenth, roundSqrt, sorted, qk, kIn, kOut } = E;
 const S = numStr;
+/* a chain of equal values is one math span a step, the "=" between them plain, so a phone's line wraps at an "=" and nothing is
+   hidden (A7 Unit 7's review, U6 of 29 Nov 2026, as Unit 10's U10-2: Q4(a)'s "c² = 5² + 12² = 25 + 144 = 169", one span 247 px
+   wide in a 179 px box at 360 px, hid the 169) */
+const MS = h => { const t = String(h).split(' = '), last = t.length > 1 ? t.pop() : null;
+  /* the last "= value" kept together when the value is short, so a line never ends in "=" with "218." alone below it (the lead) */
+  return t.map(x => M(x)).join(' = ') + (last == null ? '' : (String(last).replace(/<[^>]+>/g, '').length <= 8 ? ' <span class="nw">= ' + M(last) + '</span>' : ' = ' + M(last))); };
 const HINT = KIT.hint;
 /* the kit's division hint, unless its stepping stone happens to be the answer (72 ÷ 6: "72 − 60 = 12 is left"): then the
    plain question behind it */
@@ -71,7 +77,7 @@ F.hypWhole = {
   rule: () => 'a' + sup(2) + ' + b' + sup(2) + ' = c' + sup(2) + ': square the two legs, add, then take the square root. The hypotenuse is the longest side.',
   sol: p => { const { a, b } = p.prm, n = a * a + b * b;
     return [{ say: 'The legs make the right angle, so ' + a + ' and ' + b + ' are a and b. The hypotenuse c is across from the right angle.' },
-      { say: 'Square the legs and add: ' + M('c' + sup(2) + ' = ' + sq(a) + ' + ' + sq(b) + ' = ' + a * a + ' + ' + b * b + ' = ' + n) + '.' },
+      { say: 'Square the legs and add: ' + MS('c' + sup(2) + ' = ' + sq(a) + ' + ' + sq(b) + ' = ' + a * a + ' + ' + b * b + ' = ' + n) + '.' },
       { say: 'c is the number whose square is ' + n + '.', ex: EX(sqrtH(n) + ' = ' + S(p.ans), p.ans) }]; },
   walk: p => { const { a, b } = p.prm, n = a * a + b * b;
     return [choice('Which side is the hypotenuse, c?', [O('the side you are finding: it is across from the right angle', true),
@@ -88,8 +94,8 @@ F.legWhole = {
   rule: () => 'For a leg, subtract: b' + sup(2) + ' = c' + sup(2) + ' − a' + sup(2) + ', then take the square root. A leg is always shorter than the hypotenuse.',
   sol: p => { const { c, a } = p.prm, m = c * c - a * a;
     return [{ say: 'The hypotenuse is ' + S(Q(c)) + ': that is c. The ' + S(Q(a)) + ' is a leg, and b is the other.' },
-      { say: 'Put the numbers in a' + sup(2) + ' + b' + sup(2) + ' = c' + sup(2) + ': ' + M(sq(a) + ' + b' + sup(2) + ' = ' + sq(c)) + '.' },
-      { say: 'Subtract to find b' + sup(2) + ': ' + M('b' + sup(2) + ' = ' + S(Q(c * c)) + ' − ' + S(Q(a * a)) + ' = ' + S(Q(m))) + '.' },
+      { say: 'Put the numbers in a' + sup(2) + ' + b' + sup(2) + ' = c' + sup(2) + ': ' + MS(sq(a) + ' + b' + sup(2) + ' = ' + sq(c)) + '.' },
+      { say: 'Subtract to find b' + sup(2) + ': ' + MS('b' + sup(2) + ' = ' + S(Q(c * c)) + ' − ' + S(Q(a * a)) + ' = ' + S(Q(m))) + '.' },
       { say: 'b is the number whose square is ' + S(Q(m)) + '.', ex: EX(sqrtH(m) + ' = ' + S(p.ans), p.ans) }]; },
   walk: p => { const { c, a } = p.prm, m = c * c - a * a;
     return [choice('Which number is c, the hypotenuse?', [O(S(Q(c)), true), O(S(Q(a)), false, 'That is a leg: the hypotenuse is the longest side, ' + S(Q(c)) + '.')]),
@@ -110,7 +116,7 @@ F.legTenth = {
   rule: p => STORY[p.prm.ctx].c[0].toUpperCase() + STORY[p.prm.ctx].c.slice(1) + ' is the hypotenuse, across from the right angle. For a leg, subtract: b' + sup(2) + ' = c' + sup(2) + ' − a' + sup(2) + ', take the square root, then round to one decimal place.',
   sol: p => { const { c, a, ctx } = p.prm, m = c * c - a * a, W = STORY[ctx];
     return [{ say: W.c[0].toUpperCase() + W.c.slice(1) + ', ' + c + ', is the hypotenuse: it is across from the right angle. The other two sides are the legs — ' + a + ' ' + W.along + ', and ' + W.b + ', the one you want.' },
-      { say: 'Subtract to find the leg squared: ' + M('b' + sup(2) + ' = ' + sq(c) + ' − ' + sq(a) + ' = ' + c * c + ' − ' + a * a + ' = ' + m) + '.' },
+      { say: 'Subtract to find the leg squared: ' + MS('b' + sup(2) + ' = ' + sq(c) + ' − ' + sq(a) + ' = ' + c * c + ' − ' + a * a + ' = ' + m) + '.' },
       { say: 'Take the square root: b = ' + (rootOK(m) ? M(sqrtH(m)) + ' = ' : rootH(m) + ', ') + cut3(0, m, 1) },
       { say: roundSay(0, m, 1, p.ans), ex: EX(S(p.ans), p.ans, { approx: true }) }]; },
   walk: p => { const { c, a, ctx } = p.prm, m = c * c - a * a, W = STORY[ctx];
@@ -129,7 +135,7 @@ function hypTenthFam(lead) {
       return out; },
     rule: () => 'Square the legs, add, take the square root, then round to one decimal place — the hundredths digit decides.',
     sol: p => { const { a, b, what } = lead(p), n = a * a + b * b;
-      return [{ say: (what || 'The legs make the right angle; the hypotenuse c is across from it.') + ' ' + M('c' + sup(2) + ' = ' + sq(a) + ' + ' + sq(b) + ' = ' + a * a + ' + ' + b * b + ' = ' + n) + '.' },
+      return [{ say: (what || 'The legs make the right angle; the hypotenuse c is across from it.') + ' ' + MS('c' + sup(2) + ' = ' + sq(a) + ' + ' + sq(b) + ' = ' + a * a + ' + ' + b * b + ' = ' + n) + '.' },
         { say: 'Take the square root: c = ' + (rootOK(n) ? M(sqrtH(n)) + ' = ' : rootH(n) + ', ') + cut3(0, n, 1) },
         { say: roundSay(0, n, 1, p.ans), ex: EX(S(p.ans), p.ans, { approx: true }) }]; },
     walk: p => { const { a, b } = lead(p), n = a * a + b * b;
@@ -148,9 +154,9 @@ F.shorter = {
   rule: () => 'How much shorter = the walk along two sides − the path straight across. The path is the hypotenuse.',
   follow: (p, prev) => p.prm.w + p.prm.l - prev,
   sol: p => { const { w, l } = p.prm, n = w * w + l * l, path = sqrtTenth(n);
-    return [{ say: 'Along two sides: ' + M(w + ' + ' + l + ' = ' + (w + l)) + '.' },
+    return [{ say: 'Along two sides: ' + MS(w + ' + ' + l + ' = ' + (w + l)) + '.' },
       { say: 'Straight across, the path is ' + (rootOK(n) ? M(sqrtH(n)) + ' = ' : rootH(n) + ', ') + cut3(0, n, 1) + ' — about ' + S(path) + ' to the nearest tenth (part a).' },
-      { say: 'Subtract: ' + M((w + l) + ' − ' + S(path) + ' = ' + S(p.ans)) + '. (With every digit, ' + (w + l) + ' − ' + cut3(0, n, 1) + ' = ' + cut3(w + l, n, -1) + ', the same to the nearest tenth.)', ex: EX(S(p.ans), p.ans, { approx: true }) }]; },
+      { say: 'Subtract: ' + MS((w + l) + ' − ' + S(path) + ' = ' + S(p.ans)) + '. (With every digit, ' + (w + l) + ' − ' + cut3(0, n, 1) + ' = ' + cut3(w + l, n, -1) + ', the same to the nearest tenth.)', ex: EX(S(p.ans), p.ans, { approx: true }) }]; },
   walk: p => { const { w, l } = p.prm, n = w * w + l * l, path = sqrtTenth(n);
     const p3 = sqrt3(n);
     return [num('How far is it along two sides of the ' + p.prm.place + '?', Q(w + l), 'Add its two sides.'),
@@ -181,7 +187,7 @@ F.gridWhole = {
       mod(Q(dx * dx + dy * dy), 'stopped at ' + (dx * dx + dy * dy) + ' and forgot the square root.', 3)].concat(slipModels(p, true, true)); },
   rule: () => 'Draw the right triangle under the segment. Its legs are the across and the up-or-down distances, read from the coordinates; the distance is the hypotenuse.',
   sol: p => { const { dx, dy } = legsOf(p), n = dx * dx + dy * dy;
-    return legSay(p).concat([{ say: 'The distance is the hypotenuse: ' + M('c' + sup(2) + ' = ' + sq(dx) + ' + ' + sq(dy) + ' = ' + dx * dx + ' + ' + dy * dy + ' = ' + n) + '.' },
+    return legSay(p).concat([{ say: 'The distance is the hypotenuse: ' + MS('c' + sup(2) + ' = ' + sq(dx) + ' + ' + sq(dy) + ' = ' + dx * dx + ' + ' + dy * dy + ' = ' + n) + '.' },
       { say: 'c is the number whose square is ' + n + '.', ex: EX(sqrtH(n) + ' = ' + S(p.ans), p.ans) }]); },
   walk: p => { const { dx, dy } = legsOf(p), n = dx * dx + dy * dy;
     return legWalk(p).concat([num('What is ' + sq(dx) + ' + ' + sq(dy) + '?', Q(n), sqHint(dx, dy, '+')), num('What number times itself is ' + n + '?', p.ans, rootHint(n))]); }
@@ -192,7 +198,7 @@ F.coordTenth = {
       mod(Q(n), 'stopped at ' + n + ' and forgot the square root.', 3)].concat(roundingModels(p, 0, n, 1, 4), slipModels(p, false, false)); },
   rule: () => 'Picture the right triangle under the segment: the legs come from the coordinates, the distance is the hypotenuse, then round to one decimal place.',
   sol: p => { const { dx, dy } = legsOf(p), n = dx * dx + dy * dy;
-    return legSay(p).concat([{ say: 'The distance is the hypotenuse: ' + M('c' + sup(2) + ' = ' + sq(dx) + ' + ' + sq(dy) + ' = ' + dx * dx + ' + ' + dy * dy + ' = ' + n) + '.' },
+    return legSay(p).concat([{ say: 'The distance is the hypotenuse: ' + MS('c' + sup(2) + ' = ' + sq(dx) + ' + ' + sq(dy) + ' = ' + dx * dx + ' + ' + dy * dy + ' = ' + n) + '.' },
       { say: 'Take the square root: c = ' + (rootOK(n) ? M(sqrtH(n)) + ' = ' : rootH(n) + ', ') + cut3(0, n, 1) },
       { say: roundSay(0, n, 1, p.ans), ex: EX(S(p.ans), p.ans, { approx: true }) }]); },
   walk: p => { const { dx, dy } = legsOf(p), n = dx * dx + dy * dy;
@@ -226,7 +232,7 @@ F.perim = {
   follow: (p, prev) => { const t = triParts(p); return prev + t.h + Math.sqrt(prev * prev + t.h * t.h); },
   sol: p => { const t = triParts(p), n = t.s * t.s + t.h * t.h;
     return [{ say: t.JK + ' = ' + t.s + ' (part a). ' + t.KL + ' lies along a grid line too: ' + t.h + '.' },
-      { say: 'The slanted side ' + t.JL + ' is the hypotenuse of those two: ' + M(t.JL + sup(2) + ' = ' + sq(t.s) + ' + ' + sq(t.h) + ' = ' + n) + ', so ' + t.JL + ' = ' + (rootOK(n) ? M(sqrtH(n)) + ' = ' : rootH(n) + ', ') + cut3(0, n, 1) },
+      { say: 'The slanted side ' + t.JL + ' is the hypotenuse of those two: ' + MS(t.JL + sup(2) + ' = ' + sq(t.s) + ' + ' + sq(t.h) + ' = ' + n) + ', so ' + t.JL + ' = ' + (rootOK(n) ? M(sqrtH(n)) + ' = ' : rootH(n) + ', ') + cut3(0, n, 1) },
       { say: 'Add the three sides, and round once, at the end: ' + t.s + ' + ' + t.h + ' + ' + cut3(0, n, 1) + ' = ' + cut3(t.s + t.h, n, 1) + ' ' + roundSay(t.s + t.h, n, 1, p.ans).replace(/^Round/, '— round'), ex: EX(S(p.ans), p.ans, { approx: true }) }]; },
   walk: p => { const t = triParts(p), n = t.s * t.s + t.h * t.h, js = sqrtTenth(n);
     const j3 = sqrt3(n);
@@ -251,7 +257,7 @@ F.straight = {
   rule: () => 'The straight line is the hypotenuse of the right triangle whose legs are the trip across and the trip up or down.',
   sol: p => { const { dx, dy } = legsOf(p), n = dx * dx + dy * dy;
     return [{ say: 'The legs are ' + dx + ' across and ' + dy + (p.prm.y2 > p.prm.y1 ? ' up' : ' down') + ' (part a).' },
-      { say: 'The straight line is the hypotenuse: ' + M('c' + sup(2) + ' = ' + sq(dx) + ' + ' + sq(dy) + ' = ' + n) + '.', ex: EX(sqrtH(n) + ' = ' + S(p.ans), p.ans) }]; },
+      { say: 'The straight line is the hypotenuse: ' + MS('c' + sup(2) + ' = ' + sq(dx) + ' + ' + sq(dy) + ' = ' + n) + '.', ex: EX(sqrtH(n) + ' = ' + S(p.ans), p.ans) }]; },
   walk: p => { const { dx, dy } = legsOf(p), n = dx * dx + dy * dy;
     return [num('What is ' + sq(dx) + ' + ' + sq(dy) + '?', Q(n), sqHint(dx, dy, '+')), num('What number times itself is ' + n + '?', p.ans, rootHint(n))]; }
 };
@@ -282,7 +288,7 @@ F.simSide = {
   sol: p => { const t = simParts(p);
     return (t.names ? [{ say: 'The names give the matching: in "triangle ' + t.names.first + ' is similar to triangle ' + t.names.copy + '" the order of the letters is the matching, ' + t.names.pairs + '. x is on ' + t.names.xOn + ', so it matches ' + t.names.xMatch + ', the ' + t.side + '.' }] : []).concat([
       { say: 'Match by size' + (t.names ? ', and it agrees' : '') + '. The first triangle\'s sides are ' + t.a + ', ' + t.b + ' and ' + t.c + '; x is on the copy\'s ' + t.size[t.which] + ' side, so it matches the ' + t.side + '.' },
-      { say: 'The scale factor from a pair you know: ' + M('k = ' + S(t.c1) + ' ÷ ' + t.o1 + ' = ' + kIn(t.k)) + '.' },
+      { say: 'The scale factor from a pair you know: ' + MS('k = ' + S(t.c1) + ' ÷ ' + t.o1 + ' = ' + kIn(t.k)) + '.' },
       { say: 'Multiply the matching side by k.', ex: EX(t.side + ' × ' + kIn(t.k) + ' = ' + S(p.ans), p.ans) }]); },
   walk: p => { const t = simParts(p), val = { p: t.a, q: t.b, r: t.c }, nm = p.prm.nm, ends = { p: [0, 2], q: [1, 2], r: [0, 1] };
     const segOf = s => nm[ends[s][0]] + nm[ends[s][1]], lab = s => String(val[s]) + (nm ? ' — ' + segOf(s) : '');
@@ -308,7 +314,7 @@ function lightFam() {
     rule: p => (lightParts(p).shadow ? 'Same sun, same angle: ' : 'A mirror sends light back at the angle it came in: ') + 'the two right triangles are similar. k = the ratio of the ' + (lightParts(p).shadow ? 'shadows' : 'distances') + '; the height you want is k times the height you know.',
     sol: p => { const t = lightParts(p);
       return [{ say: (t.shadow ? 'The sun makes the same angle with both, so the two right triangles are similar.' : 'Light leaves the mirror at the angle it arrives, so the two right triangles are similar.') },
-        { say: 'k from the ' + (t.shadow ? 'shadows' : 'distances along the ground') + ': ' + M('k = ' + S(t.s2) + ' ÷ ' + S(t.s1) + ' = ' + kIn(t.k)) + '.' },
+        { say: 'k from the ' + (t.shadow ? 'shadows' : 'distances along the ground') + ': ' + MS('k = ' + S(t.s2) + ' ÷ ' + S(t.s1) + ' = ' + kIn(t.k)) + '.' },
         { say: 'The ' + t.what + ' is k times ' + t.small + '.', ex: EX(S(t.h1) + ' × ' + kIn(t.k) + ' = ' + S(p.ans), p.ans) }]; },
     walk: p => { const t = lightParts(p);
       return [choice('Which length matches the ' + t.what + '\'s ' + t.base + '?', [O(t.who + '\'s ' + t.base + ', ' + S(t.s1) + ' ft', true),

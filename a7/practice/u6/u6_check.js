@@ -110,6 +110,11 @@ function checkFig(seed, w, it) {
     const r1 = f.h1 / (f.s1 || f.d1), r2 = f.h2 / (f.s2 || f.d2); if (Math.abs(r1 - r2) > 1e-9) fail(seed, w, 'the two triangles are not similar');
   }
   if (f.kind === 'grid2' || f.kind === 'gridTri') {
+    /* the axes' numbers (29 Nov 2026): no two boxes meet, and the corner's two, the lowest y and the first x, are 2 units or more apart */
+    const T = B.ticks || []; if (!T.length) fail(seed, w, 'no axis numbers');
+    T.forEach((a, i) => T.forEach((b, j) => { if (j > i && FG.boxesHit(a, b)) fail(seed, w, 'two axis numbers touch'); }));
+    const yl = T.filter(b => b[1] < B.frame[3] - 1 + 7 && b[3] <= B.frame[3] + 7), xr = T.filter(b => b[1] >= B.frame[3]);
+    if (yl.length && xr.length && Math.min(...xr.map(b => b[1])) - Math.max(...yl.map(b => b[3])) < 2) fail(seed, w, 'the corner\'s axis numbers touch');
     f.pts.forEach(p => { if (Math.abs(p[0]) > 10 || Math.abs(p[1]) > 10 || p[0] === 0 || p[1] === 0) fail(seed, w, 'a point off the −10…10 grid or on an axis'); });
     if (f.kind === 'gridTri') { const st = plain(it.stem); f.pts.forEach(p => { const s = p[2] + '(' + E.minus(String(p[0])) + ', ' + E.minus(String(p[1])) + ')'; if (st.indexOf(s) < 0) fail(seed, w, 'corner ' + s + ' is drawn but not in the words'); }); }
   }
@@ -247,6 +252,8 @@ for (let seed = 1; seed <= NSETS; seed++) {
       }
       /* Show me how: every worked line with a value carries the answer */
       const sol = C.solution(p);
+      /* Q7(b) (29 Nov 2026): help.js rewrites its last worked line to subtract with every digit and round once; never the fallback */
+      if (p.fam === 'shorter' && !/^Subtract, keeping every digit: \d+ − [\d.]+… = [\d.]+… Then round to the nearest tenth\./.test(plain(sol[2] && sol[2].say))) fail(seed, pw, 'Q7(b)\'s Hint 3 does not subtract with every digit: ' + plain(sol[2] && sol[2].say));
       if (!sol || !sol.length) fail(seed, pw, 'no Show me how');
       else sol.forEach((l, i) => { claims(seed, pw + ' Show me how', l.say + (l.ex ? ' ' + l.ex.h : '')); if (l.ex) { counts.solLines++; if (!qeq(l.ex.v, p.ans)) fail(seed, pw, 'worked line ' + (i + 1) + ' is worth something else'); } });
       if (!sol.some(l => l.ex)) fail(seed, pw, 'Show me how never reaches the answer');

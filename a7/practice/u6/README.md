@@ -89,6 +89,33 @@ place at a real size — 43 rectangles once ruling 43 takes off the ten whose le
 86 versions. (2.3, the equation choice, has 110; 3.1's answer is one of the four whole distances, but its two points come in
 2,219 placements.)
 
+## 29 Nov 2026 — phone layout (the kit's parts W and Z, Windmill afbd505)
+
+Croix, 29 Nov: "fix any other sections that need to be fixed." The rulings file's survey found 2,798 help lines wider than their
+box at 360 and 390 px (Q4(a)'s "c² = 5² + 12² = 25 + 144 = 169" hid the 169) and figure text under ruling 36's floors on every
+screen. No question, figure's numbers, option, key or verdict changed; the locks are unchanged.
+- **Help lines** (`coach.js`): a chain of equal values is one math span a step, the "=" between them plain (`MS`), in the worked
+  lines of Q4, Q5, Q7, Q8, Q9, Q10, Q11, Q12 and Q13, so a phone wraps at an "=". Part W: 0 too wide over sets 1–300 (2,798 before).
+- **Figures** (`fig.js`, `fig.css`): a question's figure may show at 1.2 times its units (it was 1.05, so its 13-unit labels were
+  13.7 px on every screen); one wider than 268 units is drawn again smaller, its labels the same size, until it fits
+  (`figModel`; Q12's pair was 361 units, now 268 at most, about 0.7 of its old size); the axes' numbers are 11.5 units (were
+  10.5), with Lexend's own widths. The numbers stay on every grid line where they were and still fit; where they no longer fit
+  they are on every second line: 274 of 4,000 planes over sets 1–2,000 (Q8 and Q10), the grid itself unchanged. The "why"
+  pictures in the Hints are not changed. u6_check holds every figure's labels as before (each the length drawn, nearest its own
+  segment, crossing no line). Part Z: the smallest axis number 12.5 px, the smallest label 14.2 px (9.8 and 10.5 before).
+- **The corner** (the lead, 29 Nov): the lowest y-axis number and the first x-axis number touched on 44 planes in sets 1–40 at
+  360 px (46 on the published page). The x-axis's numbers stand 15 units under the plane (were 11); `fig.js` keeps every axis
+  number's box (`B.ticks`) and `u6_check.js` fails two that meet or a corner closer than 2 units (a new plant puts the old place
+  back and is caught). 0 pairs of figure texts within 2 px over sets 1–40 at 360, 390 and 1280.
+- **After the lead's check (29 Nov, 23:45):** Q7(b)'s Hint 3 rewrite (`help.js` SPEC.shorter) read the walk along two sides from
+  the first line's markup, which the split had changed, so it fell back to "Subtract: 20 − 14.8 = 5.2" (rounding first). It now
+  takes that sum from the numbers and reads the path's digits whether its root is printed or said, so every set subtracts with
+  every digit and then rounds; the published page fell back in the sets whose root is said (36 of sets 1–100). `u6_check.js`
+  fails a set whose line is not the every-digit one, and a plant puts the markup reading back. A chain's last "= value" stays on
+  one line when the value is short (`.nw`), so a line never ends in "=" over "218." alone. The Hints' pictures keep their
+  published numbers (10.5 units, the old place and spacing); only a question's figure changed. Help text over sets 1–100, main
+  against this: 36,400 strings, 0 changed words but those 36 lines (the rest identical or differing only in markup).
+
 ## The checks (`unit.json`; `python3 ../kit/check/run.py .` runs them all, then the lock, the variety floor and the browser checks)
 
 | | |

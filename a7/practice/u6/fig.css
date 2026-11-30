@@ -20,5 +20,10 @@ svg.fig .mut{fill:var(--mut);font-weight:400}
 svg.fig .gridln{fill:none;stroke:var(--mut);stroke-opacity:.28;stroke-width:.8}
 svg.fig .axis{stroke:var(--ink);stroke-width:1.3}
 svg.fig .tick{font:500 10.5px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
+/* a question's figure (U6, 29 Nov 2026): its numbers 11.5 units, 12 px or more on every screen; a Hint's picture keeps 10.5 */
+svg.fig.q .tick{font-size:11.5px}
 svg.fig .mirror{stroke:var(--pen);stroke-width:4;stroke-linecap:round}
 
+
+/* a worked chain's last "= value", kept on one line (coach.js MS, 29 Nov 2026) */
+.nw{white-space:nowrap}

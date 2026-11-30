@@ -88,7 +88,8 @@ function Board(g0, g1, maxW, maxH) {
     const xs = B.pts.map(p => p[0]), ys = B.pts.map(p => p[1]);
     const x0 = Math.min(...xs) - 4, y0 = Math.min(...ys) - 4, w = Math.max(...xs) + 4 - x0, h = Math.max(...ys) + 4 - y0;
     B.view = [x0, y0, w, h];
-    return '<svg class="fig ' + (cls || '') + '" viewBox="' + [x0, y0, w, h].map(fmt).join(' ') + '" style="max-width:' + Math.ceil(w * 1.05) + 'px" role="img" aria-label="' + E.esc(alt) + '">' + B.els.join('') +
+    /* a question's figure may stand 1.2 times its units (U6, 29 Nov 2026: at 1.05 its 13-unit labels were 13.7 px on every screen) */
+    return '<svg class="fig ' + (cls || '') + '" viewBox="' + [x0, y0, w, h].map(fmt).join(' ') + '" style="max-width:' + Math.ceil(w * (cls === 'q' ? 1.2 : 1.05)) + 'px" role="img" aria-label="' + E.esc(alt) + '">' + B.els.join('') +
       B.labels.map(l => '<text class="' + (l.cls || 'lab') + '" x="' + fmt(l.x) + '" y="' + fmt(l.y) + '">' + l.s + '</text>').join('') + '</svg>';
   };
   return B;
@@ -97,8 +98,9 @@ function Board(g0, g1, maxW, maxH) {
 /* ------------------------------------------------------------------ the coordinate grid */
 /* the plane from x0…x1 and y0…y1 (each including 0): pale unit lines under everything, the two axes, their numbers outside
    the plane (below it and to its left) where nothing else is drawn, and x and y at the axes' ends */
-function plane(x0, x1, y0, y1, maxW, maxH) {
+function plane(x0, x1, y0, y1, maxW, maxH, sc) {
   const B = Board([x0 - 1.6, y0 - 1.3], [x1 + 0.9, y1 + 0.9], maxW, maxH), k = B.k, f = B.fmt;
+  B.ticks = [];                                                                    /* the axes' numbers' boxes, for u6_check */
   const d = [];
   for (let x = x0; x <= x1; x++) { const a = B.px([x, y0]), b = B.px([x, y1]); d.push('M' + f(a[0]) + ' ' + f(a[1]) + 'V' + f(b[1])); }
   for (let y = y0; y <= y1; y++) { const a = B.px([x0, y]), b = B.px([x1, y]); d.push('M' + f(a[0]) + ' ' + f(a[1]) + 'H' + f(b[0])); }
@@ -109,10 +111,21 @@ function plane(x0, x1, y0, y1, maxW, maxH) {
   const ox = B.px([x1, 0]), oy = B.px([0, y1]);
   B.els.push('<text class="tx mut ax" x="' + f(ox[0] + 10) + '" y="' + f(ox[1]) + '">x</text>'); B.pts.push([ox[0] + 17, ox[1]]); B.keep.push([ox[0] + 3, ox[1] - 7, ox[0] + 17, ox[1] + 7]);
   B.els.push('<text class="tx mut ax" x="' + f(oy[0]) + '" y="' + f(oy[1] - 10) + '">y</text>'); B.pts.push([oy[0], oy[1] - 18]); B.keep.push([oy[0] - 6, oy[1] - 17, oy[0] + 6, oy[1] - 3]);
-  const step = k >= 19 ? 1 : 2;
-  const tickW = s => { let w = 0; for (const ch of String(s)) w += ch === '−' ? 7 : 6.6; return w + 2; };          /* 10.5px numbers */
-  for (let x = x0; x <= x1; x++) if (x % step === 0) { const q = B.px([x, y0]), s = minus(String(x)), w = tickW(s); B.els.push('<text class="tick" x="' + f(q[0]) + '" y="' + f(q[1] + 11) + '">' + s + '</text>'); B.pts.push([q[0], q[1] + 18]); B.keep.push([q[0] - w / 2, q[1] + 5, q[0] + w / 2, q[1] + 17]); }
-  for (let y = y0; y <= y1; y++) if (y % step === 0) { const q = B.px([x0, y]), s = minus(String(y)), w = tickW(s); B.els.push('<text class="tick" x="' + f(q[0] - 12) + '" y="' + f(q[1]) + '">' + s + '</text>'); B.pts.push([q[0] - 24, q[1]]); B.keep.push([q[0] - 12 - w / 2, q[1] - 6, q[0] - 12 + w / 2, q[1] + 6]); }
+  /* the numbers are 11.5 units (U6, 29 Nov 2026: at 10.5 a 360 px phone drew them at 9.8 px); each is as wide as Lexend draws it, and
+     they stand on every line where the plane at its first size had them on every line (k0, its scale before a narrower drawing) and
+     they still fit, else on every second line, else every fifth */
+  const LXD = [607, 500, 548, 529, 620, 568, 557, 542, 579, 551];                  /* Lexend's digits, thousandths of an em */
+  /* only a question's figure (sc given, from figModel) changes: a Hint's picture keeps its 10.5-unit numbers, their place and their
+     every-1-or-2 rule exactly as published (the lead's help comparison, 29 Nov 2026) */
+  const Q = sc != null, XT = Q ? 15 : 11;
+  const tickW = Q ? s => { let w = 0; for (const ch of String(s)) w += (ch === '−' ? 580 : LXD[+ch] || 620) * 11.5 / 1000; return w + 2; }
+    : s => { let w = 0; for (const ch of String(s)) w += ch === '−' ? 7 : 6.6; return w + 2; };
+  let wid = 13.5; for (let x = x0; x <= x1; x++) wid = Math.max(wid, tickW(minus(String(x))) + 2);      /* across: its width; up: its height */
+  /* the x-axis's numbers 15 units under the plane (were 11), so the corner's two numbers, the lowest y and the first x, never touch
+     (the lead, 29 Nov 2026: 44 such pairs within 2 px over 40 sets at 360 px, as on the published page) */
+  const k0 = k / (sc || 1), step = !Q ? (k >= 19 ? 1 : 2) : k0 >= 19 && k >= wid ? 1 : 2 * k >= wid ? 2 : 5;
+  for (let x = x0; x <= x1; x++) if (x % step === 0) { const q = B.px([x, y0]), s = minus(String(x)), w = tickW(s); B.els.push('<text class="tick" x="' + f(q[0]) + '" y="' + f(q[1] + XT) + '">' + s + '</text>'); B.pts.push([q[0], q[1] + XT + 7]); B.keep.push([q[0] - w / 2, q[1] + XT - 6, q[0] + w / 2, q[1] + XT + 6]); B.ticks.push(B.keep[B.keep.length - 1]); }
+  for (let y = y0; y <= y1; y++) if (y % step === 0) { const q = B.px([x0, y]), s = minus(String(y)), w = tickW(s); B.els.push('<text class="tick" x="' + f(q[0] - 12) + '" y="' + f(q[1]) + '">' + s + '</text>'); B.pts.push([q[0] - 24, q[1]]); B.keep.push([q[0] - 12 - w / 2, q[1] - 6, q[0] - 12 + w / 2, q[1] + 6]); B.ticks.push(B.keep[B.keep.length - 1]); }
   B.step = step;
   return B;
 }
@@ -120,11 +133,11 @@ function plane(x0, x1, y0, y1, maxW, maxH) {
    the right at first, wider until every label finds a clear place (a point's name may hang over the top or right edge, never
    over the axes' numbers below and to the left) */
 const MARGINS = [[1, 2, 1, 2], [2, 2, 1, 2], [1, 3, 1, 2], [2, 3, 2, 2], [2, 3, 2, 3], [3, 3, 2, 3], [3, 4, 3, 3], [4, 4, 3, 4], [5, 4, 3, 4], [6, 4, 3, 4], [7, 4, 4, 4], [8, 5, 4, 5]];
-function onPlane(pts, draw) {
+function onPlane(pts, draw, sc) {
   const xs = pts.map(p => p[0]).concat([0]), ys = pts.map(p => p[1]).concat([0]);
   let B = null;
   for (const [l, r, b, t] of MARGINS) {
-    B = plane(Math.min(...xs) - l, Math.max(...xs) + r, Math.min(...ys) - b, Math.max(...ys) + t, 300, 280);
+    B = plane(Math.min(...xs) - l, Math.max(...xs) + r, Math.min(...ys) - b, Math.max(...ys) + t, 300 * (sc || 1), 280 * (sc || 1), sc);
     draw(B);
     if (!B.labels.some(x => x.forced)) return B;
   }
@@ -138,9 +151,9 @@ function rtriPts(f) {
   const [L1, L2] = f.legs, s = f.flip ? -1 : 1;
   return [[0, 0], [s * L1, 0], [0, L2]].map(p => rot(p, f.turn || 0));
 }
-function rtri(f) {
+function rtri(f, sc) {
   const P = rtriPts(f), xs = P.map(p => p[0]), ys = P.map(p => p[1]), span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  const B = Board([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 190, 150);
+  const B = Board([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 190 * sc, 150 * sc);
   const cen = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
   B.fill(P, 'sh'); B.poly(P);
   B.ra(P[0], [P[1][0] - P[0][0], P[1][1] - P[0][1]], [P[2][0] - P[0][0], P[2][1] - P[0][1]], 9);
@@ -150,22 +163,22 @@ function rtri(f) {
   B.meta = { span };
   return B;
 }
-function grid2(f) {
+function grid2(f, sc) {
   return onPlane(f.pts, B => {
     f.pts.forEach(p => B.dot([p[0], p[1]]));
     f.pts.forEach((p, i) => B.ptLab([p[0], p[1]], ptName(p[0], p[1], p[2]), f.pts[1 - i]));
-  });
+  }, sc);
 }
-function gridTri(f) {
+function gridTri(f, sc) {
   const V = f.pts.map(p => [p[0], p[1]]), cen = [(V[0][0] + V[1][0] + V[2][0]) / 3, (V[0][1] + V[1][1] + V[2][1]) / 3];
   return onPlane(V, B => {
     B.fill(V, 'sh'); B.poly(V); V.forEach(p => B.dot(p, 2.6));
     f.pts.forEach(p => B.ptLab([p[0], p[1]], p[2], cen));
-  });
+  }, sc);
 }
 /* a triangle from its three sides: r along the bottom, p up the left, q up the right */
 function triPts(p, q, r) { const x = (p * p - q * q + r * r) / (2 * r); return [[0, 0], [r, 0], [x, Math.sqrt(Math.max(p * p - x * x, 0))]]; }
-function simPair(f) {
+function simPair(f, sc) {
   const A = triPts(f.a[0], f.a[1], f.a[2]);
   let C = triPts(f.b[0], f.b[1], f.b[2]);
   if (f.turn === '180') C = C.map(p => [-p[0], -p[1]]); else C = C.map(p => [-p[0], p[1]]);
@@ -173,7 +186,7 @@ function simPair(f) {
   const dy = Math.min(...A.map(p => p[1])) - Math.min(...C.map(p => p[1]));
   C = C.map(p => [p[0] - cx0 + ax1 + gap, p[1] + dy]);
   const all = A.concat(C), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
-  const B = Board([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 320, 140);
+  const B = Board([Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], 320 * sc, 140 * sc);
   [A, C].forEach((T, j) => {
     const cen = [(T[0][0] + T[1][0] + T[2][0]) / 3, (T[0][1] + T[1][1] + T[2][1]) / 3], labs = j ? f.lb : f.la, sides = j ? f.b : f.a;
     B.fill(T, 'sh'); B.poly(T);
@@ -190,9 +203,9 @@ function simPair(f) {
   B.meta = { A, C };
   return B;
 }
-function shadow(f) {
+function shadow(f, sc) {
   const { h1, s1, s2, h2 } = f, X2 = s1 + Math.max(s1, s2) * 0.45 + 2, right = X2 + s2;
-  const B = Board([-0.5 - s1 * 0.25, 0], [right + s2 * 0.08, h2], 300, 190);
+  const B = Board([-0.5 - s1 * 0.25, 0], [right + s2 * 0.08, h2], 300 * sc, 190 * sc);
   B.line([-s1 * 0.25 - 0.4, 0], [right + s2 * 0.08, 0], 'ln thin');
   B.fill([[0, 0], [s1, 0], [0, h1]], 'sh'); B.fill([[X2, 0], [X2 + s2, 0], [X2, h2]], 'sh');
   B.line([0, 0], [0, h1]); B.line([X2, 0], [X2, h2]);
@@ -205,9 +218,9 @@ function shadow(f) {
   B.text([0, h1], f.what[0], 'tx mut', -12); B.text([X2, h2], f.what[1], 'tx mut', -12);
   return B;
 }
-function mirror(f) {
+function mirror(f, sc) {
   const { h1, d1, d2, h2 } = f, X2 = d1 + d2;
-  const B = Board([-d1 * 0.35 - 0.5, 0], [X2 + d2 * 0.12 + 0.5, h2], 300, 190);
+  const B = Board([-d1 * 0.35 - 0.5, 0], [X2 + d2 * 0.12 + 0.5, h2], 300 * sc, 190 * sc);
   B.line([-d1 * 0.35 - 0.5, 0], [X2 + d2 * 0.12 + 0.5, 0], 'ln thin');
   B.fill([[0, 0], [d1, 0], [0, h1]], 'sh'); B.fill([[d1, 0], [X2, 0], [X2, h2]], 'sh');
   B.line([0, 0], [0, h1]); B.line([X2, 0], [X2, h2]);
@@ -223,7 +236,15 @@ function mirror(f) {
   return B;
 }
 const FIG = { rtri, grid2, gridTri, simPair, shadow, mirror };
-function figModel(f) { const B = FIG[f.kind](f); B.html = B.svg('q', altOf(f)); return B; }
+/* a question's figure is never wider than CAP units: at 1.2 times its units at most and in a 292 px box at 360 px, its 13-unit labels
+   are 14 px or more and its 11.5-unit numbers 12 px or more on every screen (ruling 36's floors; part Z of the kit's check/page.js).
+   A figure that comes out wider is drawn again smaller, its labels the same size, until it fits (U6, 29 Nov 2026: Q12's pair was
+   361 units, its labels 10.5 px at 360 px) */
+const CAP = 268;
+function figModel(f) {
+  let sc = 1, B = FIG[f.kind](f, sc);
+  for (let i = 0; i < 12 && B.svg('q', '') && B.view[2] > CAP; i++) { sc *= Math.max(0.6, (CAP - 2) / B.view[2]) * (i > 3 ? 0.97 : 1); B = FIG[f.kind](f, sc); }
+  B.html = B.svg('q', altOf(f)); B.sc = sc; return B; }
 /* what a screen reader says for each figure: every length, and which one is unknown */
 function altOf(f) {
   switch (f.kind) {
