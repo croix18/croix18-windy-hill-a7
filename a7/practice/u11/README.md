@@ -227,3 +227,11 @@ and Q10 (2,013) — their lines are drawn from small multipliers to stay readabl
 | `mc_check.js` | 3,000 sets: three wrong answers for every typed part, in the key's shape, never the key, never inside an estimate's tolerance, each a named mistake or (counted) a value one away. |
 | `cards_check.js` | 20,000 sets: every card read back from its printed text with its own polynomial reader: every statement of numbers true (or false where the words say so, after "not" too), every equation, identity and system claim, every Watch out's wrong result really wrong, no ×, "slope" or "intercept"; no card's example (or the equation a Watch out solves) printed by a question on the page; in the card and every Hint over 2,000 sets, no two distribute arrows starting together or crossing. |
 | `show_set.js` | not a check: `node show_set.js 4821` prints one set with all its help, for reading it as a student does. |
+
+## 1 Dec 2026 — the lesson bank, and the page on the kit of 1 Dec
+- `bank/` (Windmill `tools/cadence_bank.py`, Cadence 29.28): each lesson's practice set and its test (the cockpit's Lessons).
+  `not_yet.json` keeps "slope" and "intercept" out of it and leaves MA.8.AR.4.2 out whole until Croix says how those
+  questions should be worded (NOTES.md, 1 December).
+- `fig.js`, `fig.css`: the planes' text at ruling 36's floors on a phone (the plot 212 units, 152 in a part; drawn 1.563 or
+  1.9 times its units on a wide screen; a thinner pen in units). `engine.js`: Q14(b)'s plane says `part: true`.
+- `unit.js`: `start` and `ex` write each side of an equation as its own math, so a help line wraps and never scrolls sideways.

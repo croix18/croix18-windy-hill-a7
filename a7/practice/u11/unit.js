@@ -40,8 +40,12 @@ const Unit = {
     form: p => !typed(p) ? null : p.fam === 'estimate' ? { label: 'each to the nearest tenth', equiv: false } : null,
     opt: (x, k) => x.opts[k],
     key: p => C.keyHtml(p),
-    start: (x, type) => type === 'text' && x.eq && x.fam !== 'box' && x.fam !== 'plans' ? E.M(E.eqH(x.eq)) : x.kind === 'mc' && x.eq ? E.M(E.eqH(x.eq)) : '',
-    ex: (x, ex) => ex == null ? '' : E.M(typeof ex === 'string' ? ex : E.eqH(ex)),
+    /* each side its own math, the "=" between them plain, in one span, so on a phone the line wraps at the "=" and never scrolls
+       sideways (1 Dec 2026; the kit's help_page.js, ruling 18 of A7 Unit 7's review: "−0.4(3k + 18) = 6k + 7.2" was 261 px in a
+       244 px box at 360 px); a story's last line, "After 5 weeks; $80 each", wraps at its semicolon the same way */
+    start: (x, type) => (type === 'text' && x.eq && x.fam !== 'box' && x.fam !== 'plans') || (x.kind === 'mc' && x.eq) ? '<span>' + E.M(E.sideH(x.eq.L)) + ' = ' + E.M(E.sideH(x.eq.R)) + '</span>' : '',
+    ex: (x, ex) => { if (ex == null) return ''; if (typeof ex !== 'string') return E.M(E.sideH(ex.L)) + ' = ' + E.M(E.sideH(ex.R));   /* "−27.5p + 72.5 = −5p + 27.5" was 231 px in 213 */
+      const m = /^(After [^;<&]+ weeks); ([^;<&]+)$/.exec(ex); return m ? E.M(m[1]) + '; ' + E.M(m[2]) : E.M(ex); },
     got: s => E.numStr(s.ans),
     picture: () => '',
     pretty: t => { const h = esc(t).replace(/-/g, '−').replace(/\*/g, '·'); return h !== esc(t) ? h : ''; }

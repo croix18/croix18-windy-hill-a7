@@ -3,7 +3,11 @@
    crosses (the key's crossing is worked out from the equations, never typed). The first line is solid, the second dashed, as
    the lessons' figures are, so the two are told apart without colour; a legend under the plane says which is which. The grid
    has a line every unit (every half, pale, where an estimate is read), the axes' numbers every 1 or 2, and the plane is sized
-   to read at 390 px. The <svg> carries its window and scale (data-win, data-px) so u11_check.js and verify.py can read every
+   so its text reads on a phone (1 Dec 2026, ruling 36's floors, the kit's part Z: an axis number 12 px or more and a label 14 px
+   or more at 360 px, where a card is 292 px wide and a part's own column 223): the plot is 212 units on its longer side (152 in
+   a part), not 300, and drawn 1.563 times its units on a wide screen (a part's, 1.9 times), so a graph is about the size it
+   was on a Chromebook and its numbers are larger beside the grid; the pen is thinner in units (fig.css) and as heavy on the
+   screen as it was. The <svg> carries its window and scale (data-win, data-px) so u11_check.js and verify.py can read every
    line back into the plane's own numbers. Lexend has no italics (ruling 46): the words on a figure are upright. */
 (function (root) {
 'use strict';
@@ -23,7 +27,7 @@ function clip(l, w) {
 }
 function plane(f) {
   const w = f.w, ys = w.ys || 1, nx = w.x1 - w.x0, ny = (w.y1 - w.y0) / ys, story = !!f.xname;
-  const k = Math.min(300 / nx, 300 / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
+  const P = f.part ? 152 : 212, k = Math.min(P / nx, P / ny), PX = x => (x - w.x0) * k, PY = y => (w.y1 - y) / ys * k;
   const el = [], d = [], d2 = [];
   for (let i = 0; i <= nx; i++) d.push('M' + f1(i * k) + ' 0V' + f1(ny * k));
   for (let j = 0; j <= ny; j++) d.push('M0 ' + f1(j * k) + 'H' + f1(nx * k));
@@ -34,7 +38,11 @@ function plane(f) {
   if (ax != null) el.push('<line class="axis" x1="0" y1="' + f1(ax) + '" x2="' + f1(nx * k) + '" y2="' + f1(ax) + '"/>');
   if (ay != null) el.push('<line class="axis" x1="' + f1(ay) + '" y1="0" x2="' + f1(ay) + '" y2="' + f1(ny * k) + '"/>');
   /* the axes' numbers: below the plane and to its left, every 1 or every 2 grid lines */
-  const step = k >= 21 ? 1 : 2, ticks = [];
+  /* a number on every grid line when the widest under the plane fits its square with 3 units to spare, else on every second
+     (an 11-unit Lexend digit is 7.4 units wide, the minus 6.5) */
+  const tw = t => [...String(t)].reduce((a, c) => a + (c === '−' ? 6.5 : 7.4), 0);
+  const widest = Math.max(...Array.from({ length: nx + 1 }, (_, i) => tw(mn(w.x0 + i))));
+  const step = k >= widest + 3 ? 1 : 2, ticks = [];
   for (let i = 0; i <= nx; i++) { const x = w.x0 + i; if (x % step !== 0 || (x === 0 && !story && ay != null && ax != null && false)) continue;
     el.push('<text class="tick" x="' + f1(PX(x)) + '" y="' + f1(ny * k + 12) + '">' + mn(x) + '</text>'); ticks.push(['x', x]); }
   for (let j = 0; j <= ny; j++) { const y = w.y0 + j * ys; if ((j + Math.round(w.y0 / ys)) % step !== 0) continue;
@@ -56,7 +64,7 @@ function plane(f) {
   const vb = [left, top, right - left, bottom - top];
   const alt = 'A coordinate plane from x = ' + w.x0 + ' to ' + w.x1 + ' and y = ' + w.y0 + ' to ' + w.y1 + (w.half ? ', with a pale line every half' : '') + '. ' +
     (f.both ? 'One line is drawn for both equations, ' + f.legend[0].replace(/<[^>]+>/g, '') + '.' : 'A solid line, ' + f.legend[0].replace(/<[^>]+>/g, '') + ', and a dashed line, ' + f.legend[1].replace(/<[^>]+>/g, '') + '.');
-  const svg = '<svg class="fig plane" viewBox="' + vb.map(f1).join(' ') + '" style="max-width:' + Math.ceil(vb[2] * 1.12) + 'px" role="img" aria-label="' + E.esc(alt) + '" data-win="' + [w.x0, w.x1, w.y0, w.y1, ys].join(' ') + '" data-px="' + k.toFixed(4) + '">' + el.join('') + '</svg>';
+  const svg = '<svg class="fig plane" viewBox="' + vb.map(f1).join(' ') + '" style="max-width:' + Math.ceil(vb[2] * (f.part ? 1.9 : 1.563)) + 'px"' + (f.part ? ' data-part="1"' : '') + '  role="img" aria-label="' + E.esc(alt) + '" data-win="' + [w.x0, w.x1, w.y0, w.y1, ys].join(' ') + '" data-px="' + k.toFixed(4) + '">' + el.join('') + '</svg>';
   const key = (i, h) => '<span class="lk"><svg class="lks" viewBox="0 0 34 10" aria-hidden="true"><line class="' + (i ? 'ln2' : 'ln1') + '" x1="1" y1="5" x2="33" y2="5"/></svg><span class="lt">' + h + (f.story ? '' : '') + '</span></span>';
   const lg = f.both ? '<div class="lgd">' + key(0, 'both equations: ' + f.legend[0].split(' and ').map(t => E.M(t)).join(' and ')) + '</div>'
     : '<div class="lgd">' + f.legend.map((h, i) => key(i, (f.story ? E.esc(h) : E.M(h)) + (i ? ' (dashed)' : ' (solid)'))).join('') + '</div>';

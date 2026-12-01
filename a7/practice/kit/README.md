@@ -183,7 +183,8 @@ worksheet, the keys, the test forms and the real paper.
 - **Mathematics never widens the page:** a worked line, a Start line, a key and a long choice scroll sideways inside
   themselves (`overflow-x: auto`), and the choices' grid cannot grow past the sheet. KaTeX stays inlined.
 - **Worked steps one per line,** a thin rule between them (rung 3).
-- **The keypad only on a touch screen** (`pointer: coarse`; a mouse and keyboard get none): the unit's keys for the box's
+- **The keypad only on a touch screen** (`pointer: coarse`; a mouse and keyboard get none — but for ≤ and ≥, which no keyboard
+  has: since 30 Nov 2026 a box whose keys hold either shows < ≤ ≥ > with a mouse too, below): the unit's keys for the box's
   kind, and beside a fraction bar the **fraction template**, which writes `()/()` with the caret in the top (the page reads
   `(3)/(4)` as `3/4` before the coach sees it, and `(4)/(7)^8` as `(4/7)^8`). Keys are 44 px, insert at the caret, are not
   tab stops, and sit above the box in the page's flow, so they never cover it or its Check row. A unit with no `keypad` at
@@ -955,7 +956,8 @@ marks right, results match, only the printout on paper, Close restores the page,
 
 ## Small kit additions from the A7 Unit 4 review (16 Oct 2026)
 - **Keypad by kind:** a keypad entry may carry `kinds: ['sci', 'num', …]`; a box shows only the keys for its part's kind, and
-  no keypad at all when none apply (a "how many significant digits" box gets none). Since 7 Nov 2026 only on a touch screen.
+  no keypad at all when none apply (a "how many significant digits" box gets none). Since 7 Nov 2026 only on a touch screen
+  (and, since 30 Nov 2026, the inequality signs with a mouse where the box has ≤ or ≥).
 - **Hint number boxes** are plain text boxes: a phone's decimal pad has no minus and no slash, and many Hint steps need them.
 - **Print:** a unit may give `notesPrint` (paper is not a keyboard) and `view.blank(part)` (e.g. "___ × 10^__" for
   scientific-notation answers).
@@ -1918,3 +1920,100 @@ grid's lesson of 27 Nov. Ruled: an HTML touch zone over the drawing, as the grid
     - The published Unit 10 (`40ff5ce`): 717 lines.
     - S's Unit 7: none of 282,286.
   - **Locks:** unchanged throughout.
+
+## 30 Nov 2026 — ≤ and ≥ with a mouse and a keyboard (`ui.js`; check `page.js` part H)
+
+Croix, on M7's Unit 10 review day, the class on laptops: *"There is no inequalities symbols on the ch10 practice tests."* The
+keypad had been a touch screen's alone since 7 Nov 2026 (item 7: "a keyboard has these keys") — but no keyboard has ≤ or ≥. The
+page did read `<=` and `>=` as ≤ and ≥, and the start screen said so; a seventh-grader in the middle of question 2 does not go
+back to the start screen.
+
+- **The rule.** With a mouse and a keyboard (`pointer: fine`), a box whose keys hold ≤ or ≥ (`KNOKEY`) shows the inequality
+  signs above it — < ≤ ≥ >, those the box has (`KFINE`), in the keypad's own order, size and place — and nothing else: every
+  other key a keyboard types. A box without ≤ or ≥ shows no keypad, as before. A lesson item's box has the unit's keys, so in a
+  unit with inequalities every lesson item's box shows the four, and a key still never hints at an answer. A touch screen is
+  unchanged.
+- **`check/page.js` part H**, the mouse context: each typed box of set 4821 shows exactly < ≤ ≥ > as the unit's keys for its
+  kind have them, when they hold ≤ or ≥, and otherwise nothing; 44 px keys, no tab stops, never over the box or its Check
+  row, the box not moved when they open, each key in at the caret with the typing left in the box.
+- **On the site the same morning:** the three built M7 Unit 10 pages (practice test, teacher copy, test) had this change put
+  in by hand, on kit b67e97a, so the class had the keys within the hour (mrshaffer-site `09c3291`; its `tools/test_site.mjs`
+  fails a page with ≤ ≥ keys that lacks the rule). **A course that vendors this kit rebuilds its units with inequalities** —
+  M7 Unit 10 first — and every other unit gets the rule at its next build, with nothing to show for it.
+
+## 30 Nov 2026 — no directions on a printed test (`teacher_gen.py`, `teacher.js`, `ui.js`; checks `teacher_check.js`, `page.js`)
+
+Croix, 5:14 pm, of M7 Unit 10's Form B, with the head's "· two class periods" and the paragraph under the name line circled
+("Show your work for problems that require calculations. Each numbered question or lettered part is worth 1 point." and "You
+will have two class periods to complete this test. Stop working when the first class period ends. You will continue where you
+left off during the next class period."): *"Can you remove all of this text from the tests."* This takes back the directions
+of 14 Nov 2026 and ruling 54's "two class periods"; a one-period test has said nothing about its length since 25 Oct 2026.
+
+- **The kit prints none.** `teacher_gen.py` writes `notes` as the unit's π line alone, where it has one (mathematics the
+  student needs: M7 Unit 4's "Use 3.14 for π unless the question says otherwise."), and otherwise `[]`; `two_day` is always
+  empty, and how many periods the test runs is `periods` (a number, printed nowhere). `teacher.js`'s head and `ui.js`'s
+  `testFormHtml` say the unit's name, the form and the points; the directions paragraph is drawn only when there is a note.
+- **The unit's own lines go too.** A unit that gives the scoring line or a two-period line itself (`unit.js`: `PRINT`,
+  `TWO_DAY`, a `notesPrint` that adds one for the teacher copy) takes them out — `PRINT = []`, `notesPrint` returning it — and
+  so its printed practice sheet loses them as well. A unit's note that is mathematics (a rounding rule, how to write an
+  answer on paper) is the unit's to keep.
+- **Checks.** `teacher_check.js`: the fixed paper carries none of the lines, `two_day` is empty and `notes` has no scoring
+  line. `page.js` (the make-ups and the bar's random-set forms): no form prints them, whichever file they came from — so a
+  unit still carrying them fails its build on this kit until its `unit.js` is cleaned.
+
+## 30 Nov 2026 — the teacher copy's way back (`ui.js`; check `page.js` part F)
+
+Croix, 5:17 pm, with a set finished on M7 Unit 10's teacher copy: *"there's no back button or way out of the test when done."*
+The bar's "‹ Unit N" (7 Nov 2026) showed at the student page's address only. At `/teacher/<course>/unit-N/practice/` it shows
+too and goes one up (`../`), to the unit's teacher page; from the start screen through to the end panel. Anywhere else — a
+download, an artifact — it stays hidden, as before. Part F serves the page at the teacher copy's address, reads the link, and
+finishes a set to see it still there.
+
+**On the site the same evening** (mrshaffer-site `d048521`, `1656ac8`): both changes put by hand into the built pages — the
+thirteen teacher copies (the lines out of `notes`, `two_day`, `PRINT`, `TWO_DAY`; the back link's rule) and the practice pages
+(`PRINT`, `TWO_DAY`) — on the kits they were built on. The site's `tools/test_site.mjs` (FT) fails a page without them. The
+course repositories' `unit.js` and `teacher/test.js` files are as they were; the unit packages' own test PDFs (`Assessment/
+Form A`, `Form B`, older units) are the build kit's, not this kit's, and still carry their directions.
+
+## 30 Nov 2026 — a number-line graph says what it still lacks (`nline.js`, `judge.js`, `ui.js`, `exam.js`, `kit.css`)
+
+Croix took a mock M7 Unit 10 test on the site that evening. Question 4(b) came back "Can't read" in Tally: he had placed the
+point and chosen the arrow, and no dot. The page had drawn a dot there all the same (the placed point: a teal disc with a dark
+centre), shaded the ray, counted the part as answered in the bar and the list, and said what was missing only to a screen
+reader. *"I didn't even know that I didn't answer it completely."* Then: *"Build it. And fix whatever else needs to be fixed with
+10. I understand it's the night before the test."*
+
+- **What is missing, in sight** (`nline.js` `lacks`, `need`; the widget's `.nneed`; `ui.js` `nlPaint`). A started graph shows,
+  under its controls, the one thing it lacks next — the point, then the dot, then the arrow — in the judge's own words ("Choose
+  an open or a closed dot."), and rings the control that is not chosen (`data-need` on `.nlw`). Nothing for an empty graph or a
+  whole one, and nothing once the set is done or the part is right. The words are not read out a second time: `.nsay` already
+  tells a screen reader.
+- **The placed point is a question** (`.npq`): a "?" on the disc until Open or Closed is chosen, where a dark centre made it
+  look like a dot of its own.
+- **Answered when it is whole** (`judge.js` `answered`: `NL.complete`, as the circle graph and the grid already were): the
+  bar's "n of N answered", the list's squares and Finish's count no longer take a half-made graph for an answer. What Check
+  and the judge make of one is unchanged ("unread", with the same words).
+- **The test's Finish says how many are not answered** (`exam.js`; `ui.js` hands the test page `answered`): "3 of 24 not
+  answered" beside Finish and Back, when any part is not; nothing when every part is. Two words on the test page's list
+  (`practice/exam/DESIGN.md`).
+- **Checks.** `page.js` part J: after a tap, the words, the ring, the "?", 14 px or more, and nline.js's own account of a point
+  alone. `exam_page.js`: Finish's question against the bar's count; the words' lists; and the reload comparison leaves the
+  keypad out (it sits by the box last typed in, a mouse's too since the morning's ≤ ≥ keys, and is no part of the sheet —
+  the morning's change had made that comparison fail, unseen until this run).
+
+**On the site the same evening** (mrshaffer-site `3e8c14b`): put by hand into M7 Unit 10's practice test, teacher copy and test
+page — the only unit with these graphs. Rebuilt from the unit's sources on kit `b67e97a` with the day's changes, the three
+pages are those pages line for line, but for the leftovers of the two earlier hand changes (code that prints nothing).
+`check/page.js` (the practice page and the teacher copy) and `check/exam_page.js` (the whole test through the stand-in, a
+half-made graph on the test page itself) pass on that build.
+
+## 1 Dec 2026 — a unit's key the page leaves out is not asked to speak (`check/boxes_page.js`); words a unit has not taught (`tools/cadence_bank.py`)
+Croix, 1 Dec: *"Id like to be able to run tests on the unit 11 lessons for a7 but they are not showing up in the cockpit."*
+A7 Unit 11 had no lesson bank, so its bundle listed no lessons. Two things stood between the bank and a build:
+- **Part T** asked every key of the unit's own keypad for its spoken label. A unit with a bank carries `KIT_KEYSET`, and
+  `ui.js` leaves out a key of the unit's own that no answer uses (Unit 11's "/": every answer is a whole number or a
+  decimal). The check now asks only the keys the page has, by `ui.js`'s own rule.
+- **`tools/cadence_bank.py`** reads `<unit>/not_yet.json`: words the unit has not taught (Unit 11 comes before Unit 10:
+  "slope", "intercept") — an item that says one is left out, a figure's spoken label that says one is cut back to the
+  words before it — and benchmarks to leave out whole where the words gut them (MA.8.AR.4.2: Cadence explains the number
+  of solutions by slope; what was left was "infinitely many" nearly every time). A unit without the file is built as before.

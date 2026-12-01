@@ -1,5 +1,45 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 1 December — Unit 11's lesson tests: its lesson bank from Cadence, the page rebuilt on the kit of 1 Dec, published (session_01W9n2X3HyCwWrZkoY5E9xZJ)
+
+Croix, 1 Dec, 11:39 am: *"Id like to be able to run tests on the unit 11 lessons for a7 but they are not showing up in the
+cockpit. The other units lessons are showing up."* The cockpit lists a unit's lessons from its test bundle, and a bundle
+lists them only when the unit has a lesson bank (`bank/`, Windmill `tools/cadence_bank.py`). Unit 11 never had one
+(16 Nov: "Unit 11 has no bank and keeps the unit test only"). Units 7 and 10 (January) have none either.
+
+- **The bank** (`a7/practice/u11/bank/`, Cadence `60f1e7b`, build 29.28): 8 Cadence lessons, 60 items each; the plan's codes
+  11.01, 11.02, 11.03, 11.04, 11.05+06, 11.07, 11.08 → nine lesson choices (11.05 and 11.06 alone too).
+- **"Slope" and "y-intercept" stay off Unit 11's student pages**, so `a7/practice/u11/not_yet.json` names them (a new rule
+  in `cadence_bank.py`, Windmill `55f393e`): an item that says either is left out (296 of the items walked, beside AR.4.2's 880 below); 26 kept items
+  said one only in the figure's spoken label, which is cut back to the words before it.
+- **OPEN — Croix's call: MA.8.AR.4.2, "how many solutions".** Cadence explains it by slope. With those items out, what
+  was left of AR.4.2 was "infinitely many solutions" nearly every time and "no solution" never — a set a student could
+  pass by guessing. So `not_yet.json` leaves the benchmark out whole for now: 11.05, 11.06 and 11.05+06 are "is this point
+  a solution" (AR.4.1), 11.07 is solving and estimating by graphing (AR.4.3). The unit's own test still asks AR.4.2
+  (Q10, Q11). His choices: Cadence's wording as it is, the unit's wording ("the same number multiplying x") written into
+  Cadence, or left out. Then: change `not_yet.json`, `cadence_bank.py --units a7:11`, and this entry's chain again.
+- **The practice page had to be rebuilt** to carry the bank, on the kit as it is now (Windmill `55f393e`, kit
+  `705045efbf23`), so it met the checks of 29 Nov that the notes of 29 Nov said the next republish would carry:
+  - *Figure text (part Z, ruling 36).* On a 360 px phone Q10–Q12's axis numbers were 9–11 px and Q14(b)'s 7 px. `fig.js`:
+    the plot is 212 units on its longer side (152 in a part's own column) in place of 300, drawn 1.563 times its units on a
+    wide screen (1.9 in a part), the pen thinner in units (`fig.css`), the axes' names 13 units. Now 12.2 px numbers and
+    14.4 px names at least, at every size checked; on a Chromebook a graph is the size it was (Q14(b)'s about 15% smaller)
+    with larger numbers. A window 13 or 14 squares on a side numbers every second grid line (it numbered every line).
+    No line, window, key or set moved: the lock's 600 sets are unchanged, `contentVersion` 1.
+  - *Help lines (help_page.js, ruling 18).* 1,433 lines of Hint 3 were wider than their box on a phone (Q3, Q4, Q5,
+    Q14(a)). `unit.js`: the Start line and every worked equation are each side its own math with a plain "=" between,
+    so they wrap at the "="; "After 5 weeks; $80 each" wraps at its semicolon.
+  - *Part T* asked the unit's "/" key to speak; with a bank the page leaves that key out (no answer of the unit uses it).
+    Fixed in the kit's check (Windmill `55f393e`).
+- **Proved:** `run.py` on the page (ALL CHECKS PASSED: 63 of 63 plants, the bank check, parts A–Z) and on the teacher copy;
+  `build_exam.py` (TEST BUILT AND CHECKED: 9 lesson tests, 27 forms drawn and judged, a whole lesson test through the
+  stand-in). The teacher copy is the kit's own build now: 30 Nov's changes (no directions on a printed test, the way
+  back) are in the kit it was built on, no longer put in by hand.
+- **On the site:** the practice page, the teacher copy, the test and its bundle; the calendar's Unit 11 days link their
+  lesson sets (`#lesson-11.02`). The site's commit of this day names this one.
+- **Not done:** `shown.js` is still behind the specs (30 Nov's note); Units 7 and 10 have no bank — they will want
+  `not_yet.json` thought through the same way (Unit 7 is taught before Unit 10 too).
+
 ## 30 November — "combine like terms", never "collect" (Unit 11, and one line of Unit 10's practice page) (session_01W9n2X2na8mCqLxDV8AyfCH)
 
 Croix, 30 Nov, 10:08 pm: *"Unit 11 for a7. You are using the verbage collect like terms. I don't like that. It's combine

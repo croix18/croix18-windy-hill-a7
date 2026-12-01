@@ -313,6 +313,11 @@ body.printing{background:var(--ground)}
 .psec{font:700 16px/1.3 var(--ui);border-bottom:1.5px solid #000;padding-bottom:3px;margin:20px 0 12px}
 .pq{margin:0 0 18px;break-inside:avoid;page-break-inside:avoid}   /* ruling 8: a question is never split across a page — the paper is the price (A7 Unit 6's printed Q11 split, 25 Oct 2026) */
 .pqh{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid} .ppart{break-inside:avoid;page-break-inside:avoid}
+/* a test's paper (29 Nov 2026, the lead's K5; R1 on A7 Unit 7's all-multiple-choice paper: page 1 the head alone, then Q1's stem and
+   (a), then "b. Which graph shows the relationship?" alone, then its graphs): a section's first question carries the name in its
+   head (ui.js pqTest), and only that head — the name, the stem, its figure — keeps together; the question may go on past the page
+   between its parts. A part never splits, and its line stays with its choices or its graphs. */
+.pq.pqfirst{break-inside:auto;page-break-inside:auto} .ppart>.line{break-after:avoid;page-break-after:avoid}
 .pq .qfig{margin-top:8px}
 .ppart{margin:8px 0 0 var(--i1)} .ppart .line{margin-bottom:4px}
 .pans{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:8px 0 0 var(--i2);font:15px/1.3 var(--ui)}
@@ -609,7 +614,7 @@ svg.nlg .nlb{font:500 13px var(--ui);fill:currentColor;text-anchor:middle}
 svg.nlg .nray{stroke:currentColor;stroke-width:4.5;stroke-linecap:butt} svg.nlg .nrh{fill:currentColor}
 svg.nlg .ncl{fill:currentColor;stroke:currentColor;stroke-width:2}
 svg.nlg .nop{fill:var(--paper);stroke:currentColor;stroke-width:2}
-svg.nlg .npend{fill:var(--hot);stroke:var(--ink);stroke-width:1.6} svg.nlg .npend2{fill:var(--ink)}
+svg.nlg .npend{fill:var(--hot);stroke:var(--ink);stroke-width:1.6} svg.nlg .npq{font:700 13px var(--ui);fill:var(--hotInk);text-anchor:middle;pointer-events:none}
 svg.nlg .nzone{fill:transparent;stroke:none}
 svg.nlg .nfoc{fill:none;stroke:var(--focus);stroke-width:1.5;stroke-dasharray:3 2}
 @media (hover:hover){ .nlw:not(.locked) .nlpt:hover svg.nlg .nzone:hover{fill:var(--field)} }
@@ -623,6 +628,10 @@ svg.nlg .nfoc{fill:none;stroke:var(--focus);stroke-width:1.5;stroke-dasharray:3 
 .nsb button[disabled]{opacity:1} .nlw.locked .nsb button:not([aria-checked=true]){opacity:.45}
 .nsb .ng{width:16px;height:16px;flex:none}
 .nsay{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* what a started graph still lacks (30 Nov 2026): the words under the controls, and a ring on the control that is not chosen */
+.nneed{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--hot);color:var(--hotInk);font:600 14.5px/1.35 var(--ui);width:fit-content;max-width:100%} .nneed[hidden]{display:none}
+.nlw[data-need="d"] .nseg:first-child .nsb,.nlw[data-need="a"] .nseg:last-child .nsb{box-shadow:0 0 0 2.5px var(--hot)}
+@media print{ .nneed{display:none!important} }
 .nlp>.ckrow{margin-top:10px}
 .nltk{margin:10px 0 0 var(--i2);padding:8px 10px;border-radius:8px;background:var(--field);max-width:30rem} .nltk .kl{font:600 11.5px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--link)}
 .nlkey{display:inline-block;width:min(100%,19rem);vertical-align:top} .nlkey svg.nlg{margin:2px 0} .nlkw{display:block;font:13px/1.3 var(--ui);color:var(--mut)}
@@ -646,7 +655,7 @@ svg.nlg.nl-small{width:min(100%,14rem)}
    the live tint with a turquoise edge. On paper: the circle alone, 60 mm across; the key draws the graph in ink. */
 .cgp .cgw,.cgp>.ckrow{margin-left:var(--i2)} .cgp.solo .cgw,.cgp.solo>.ckrow{margin-left:0} .xq .cgp .cgw,.xq .cgp>.ckrow{margin-left:0}
 .cgw{margin-top:8px;max-width:28rem;position:relative}
-.cgc{border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cgc{position:relative;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .cgc:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cgw.locked .cgc{cursor:default}
 svg.cgg{display:block;width:100%;height:auto;overflow:visible;color:var(--pen)}
@@ -661,7 +670,12 @@ svg.cgg .cgsel{fill:var(--live);stroke:var(--hot);stroke-width:2.5;stroke-linejo
 svg.cgg .cggh0{stroke:var(--ink);stroke-width:6;stroke-linecap:round} svg.cgg .cggh{stroke:var(--hot);stroke-width:3.4;stroke-linecap:round}
 svg.cgg .cgcur{display:none} svg.cgg .cgcur line{stroke:var(--focus);stroke-width:1.5;stroke-dasharray:4 3} svg.cgg .cgcur circle{fill:none;stroke:var(--focus);stroke-width:2}
 .cgc:focus-visible svg.cgg .cgcur{display:inline}
-svg.cgg .cgring,svg.cgg .cgm{fill:transparent;stroke:none;touch-action:none}
+svg.cgg .cgring,svg.cgg .cgm{fill:transparent;stroke:none;touch-action:none}   /* touch-action on an SVG shape is ignored: .cgtz holds a finger's drag */
+/* the touch zone (cgraph.js zoneHtml; 28 Nov 2026): HTML over the drawing, its shape a clip-path that ends short of every label. Only
+   where a finger may touch (a touch screen): a mouse needs no zone, and the marks keep their hover under a mouse */
+.cgtz{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:none}
+@media (any-pointer:coarse){ .cgtz{display:block} }
+.cgw.locked .cgtz{display:none}
 @media (hover:hover){ .cgw:not(.locked) .cgc:hover svg.cgg .cgm:hover{fill:var(--field2)} }
 .cgrd{position:absolute;top:4px;left:4px;z-index:1;font:700 15px/1 var(--ui);color:var(--hotInk);background:var(--hot);box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:999px;padding:6px 10px;visibility:hidden}
 .cgrd.on{visibility:visible}
@@ -690,6 +704,53 @@ svg.cgg.cg-small{width:min(100%,14rem)}
 #printview svg.cgg{color:#000} #printview .cgkw{color:#333}
 .ptab .kv .cgkey{width:2.9in}
 @media print{ .cgctl,.cgtk,.cgrd,.cghow,.cgw .nsay{display:none!important} svg.cgg{color:#000} .cgc{outline:none!important} }
+/* ==== A line the student graphs on a coordinate grid (27 Nov 2026, lgraph.js; Croix chose "Plot on a grid") ====
+   The grid is the paper's: light grid lines (≥ 3:1 on the paper in light and in dark all the same), the axes in the pen, the
+   numbers along the left and bottom edges, the names. A tap places a point — a filled dot in the pen, 12 units across — and two
+   draw the line in the pen, 2.5 px at every size (non-scaling strokes). While the pointer is down a ghost point (turquoise with
+   the ink's edge, the one live thing) and its row and column follow the nearest intersection, and the readout pill says it, on
+   the side away from the ghost; the keyboard's cursor is a turquoise ring with the ink's edge, shown while the grid has the
+   keyboard's focus. The grid and half a square around it are the touch zone: a touch there plots and does not scroll the page;
+   a touch on the numbers or the names scrolls as usual. On paper: the grid alone, squares of 6 mm or more; the key draws the
+   line in ink with its points. */
+:root{--lgGrid:#8A94A0}
+@media screen and (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--lgGrid:#60676F} }
+@media screen{ :root[data-theme="dark"]{--lgGrid:#60676F} }
+.lgp .lgw,.lgp>.ckrow{margin-left:var(--i2)} .lgp.solo .lgw,.lgp.solo>.ckrow{margin-left:0} .xq .lgp .lgw,.xq .lgp>.ckrow{margin-left:0}
+.lgw{margin-top:8px;max-width:max(var(--lgmin,0px),min(28rem,calc(68vh * var(--lgar,1))));position:relative}   /* about two thirds of the window high, but never under the text's floors (--lgmin, lgraph.js LGMIN; K7, 29 Nov 2026): a taller grid scrolls with the page */
+.lgg{position:relative;border-radius:10px;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.lgg:focus{outline:none} .lgkb .lgg:focus{outline:2px solid var(--focus);outline-offset:3px}
+.lgw.locked .lgg{cursor:default}
+svg.lgsvg{display:block;width:100%;height:auto;overflow:visible;color:var(--pen)}
+svg.lgsvg .lggl{fill:none;stroke:var(--lgGrid);stroke-width:1;vector-effect:non-scaling-stroke}
+svg.lgsvg .lgax{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
+svg.lgsvg .lgn{font:500 13.5px var(--ui);fill:currentColor} svg.lgsvg .lgname{font:600 15px var(--ui);fill:currentColor}   /* lgraph.js FN: 14 px or more at 360 px (K6, 29 Nov 2026) */
+svg.lgsvg .lgln{stroke:currentColor;stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+svg.lgsvg .lgpt{fill:currentColor;stroke:var(--paper);stroke-width:1.5;vector-effect:non-scaling-stroke}
+svg.lgsvg .lgguide{fill:none;stroke:var(--hot);stroke-width:2;vector-effect:non-scaling-stroke}
+svg.lgsvg .lgring0{fill:none;stroke:var(--ink);stroke-width:5.5;vector-effect:non-scaling-stroke} svg.lgsvg .lgring{fill:none;stroke:var(--hot);stroke-width:3;vector-effect:non-scaling-stroke}
+svg.lgsvg .lggh .lgring0{fill:var(--hot);stroke-width:2} svg.lgsvg .lggh .lgring{fill:var(--hot);stroke:none}
+svg.lgsvg .lgcur{display:none} .lgkb .lgg:focus svg.lgsvg .lgcur{display:inline} svg.lgsvg .lgcur .lgguide{stroke-dasharray:4 3}
+.lgtz{position:absolute;touch-action:none} .lgw.locked .lgtz{display:none}   /* the touch zone: HTML, as Chrome honors touch-action there and not on an SVG shape */
+.lgrd{position:absolute;top:4px;left:4px;z-index:1;font:700 15px/1 var(--ui);color:var(--hotInk);background:var(--hot);box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:999px;padding:6px 10px;visibility:hidden;pointer-events:none}
+.lgrd.r{left:auto;right:4px} .lgrd.on{visibility:visible}
+.lghow{margin:4px 0 0;font:13.5px/1.4 var(--ui);color:var(--mut)}
+.lgacts{display:flex;margin-top:6px} .lgclr{min-height:44px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--ink);font:600 14.5px/1 var(--ui);padding:8px 16px}
+.lgclr[disabled]{opacity:.45}
+.lgp>.ckrow{margin-top:10px}
+.lgtk{max-width:28rem}
+.lgkey{display:inline-block;width:min(100%,19rem);vertical-align:top} .lgkey svg.lgsvg{margin:2px 0} .lgkw{display:block;font:13px/1.3 var(--ui);color:var(--mut)}
+svg.lgsvg.lg-small{width:min(100%,14rem)}
+.key:has(.lgkey) .kv{flex:1 1 100%;min-width:0} .key .kv .lgkey,.wfin .lgkey{display:block;width:min(100%,22rem)}
+@media (max-width:480px){ .lgp .lgw,.lgp>.ckrow,.lgtk{margin-left:0} }
+.lgp.solo .nlsolo{margin-top:6px} .lgp.solo .nlsolo .st{font-weight:600}
+/* paper: the grid alone, its width set in mm on the drawing (lgraph.js paperMM); the key and the four graphs in ink, the grid light */
+.plg{margin:4px 0 8px var(--i2)} .plg svg.lgsvg{max-width:100%;color:#000}
+.plgc{display:block} .plgc svg.lgsvg{color:#000} .pchoices.plg4 .pch{break-inside:avoid}
+.pchoices.pmc.plg4{max-width:none;margin-left:0}   /* each graph its own width in mm, its numbers at 9 pt (lgraph.js choiceMM; 28 Nov 2026, ruling 26): two to a row take the page's whole width, no indent (a graph at most 71.1 mm; two, with their boxes and letters, need 177 mm of the 179 mm a Letter page leaves them) */
+#printview svg.lgsvg{color:#000} #printview svg.lgsvg .lggl{stroke:#B5B5B5} #printview .lgkw{color:#333} #printview svg.lgsvg .lgpt{stroke:#fff}
+.ptab .kv .lgkey{width:2.6in}
+@media print{ .lgacts,.lgtk,.lgrd,.lghow,.lgw .nsay{display:none!important} svg.lgsvg{color:#000} svg.lgsvg .lggl{stroke:#B5B5B5} svg.lgsvg .lgcur,svg.lgsvg .lggh{display:none} .lgg{outline:none!important} }
 /* which practice this is (7 Nov 2026, Croix: "It was the switching mechanism that confused me"): a quiet chip under the title */
 .nlp.solo .nlsolo{margin-top:6px} .nlp.solo .nlsolo .st{font-weight:600}
 .scopechip{display:inline-flex;align-items:center;font:normal 600 12.5px/1.2 var(--ui);color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:999px;padding:3px 10px;margin:4px 8px 2px 0;vertical-align:middle}
@@ -767,10 +828,15 @@ body.printing>.kcalc,body.tview>.kcalc{display:none!important}
 .keys .krow>.kgap{margin-left:8px}
 
 /* ==== several boxes in one part (15 Nov 2026): "x = ▢  y = ▢" — the boxes in a row, each with its label, then Check and Hint;
-   on a phone the boxes share one line while they fit (they wrap, never squeeze under 4.5rem), Check and Hint the row under them.
-   A box's label, box and unit never wrap apart ("after ▢ weeks" is one piece); on a phone a box with a unit (.bxu, ui.js) takes a
-   row of its own (15 Nov 2026, evening). A one-box part never carries .boxes, so nothing here touches it. */
-.ans.boxes .bxs{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px;flex:0 1 auto;min-width:0}
+   on a phone Check and Hint the row under them. A box's label, box and unit never wrap apart ("after ▢ weeks" is one piece). The
+   boxes keep one line while they fit (never squeezed under 4.5rem); when they do not, they wrap as even columns — every
+   label-and-box pair the same width, as many to a row as fit (27 Nov 2026, the lead's ruling; ui.js bxFit measures and sets .bxcols
+   and --bxc). A one-box part never carries .boxes, so nothing here touches it. */
+.ans.boxes .bxs{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:8px 16px;flex:0 1 auto;min-width:0}
+.ans.boxes .bxs.bxcols{display:grid;grid-template-columns:repeat(var(--bxc,2),minmax(0,1fr));flex:1 1 100%;width:100%}
+.ans.boxes .bxs.bxcols .bx{min-width:0}
+.ans.boxes .bxs.bxcols > .keys{grid-column:1 / -1}   /* the keypad over a later row of wrapped boxes, a row of its own (ui.js placeKeys, 28 Nov 2026) */
+.ans.boxes .bxs.bxcols .bx input[type=text]{flex:1 1 0;width:4.5rem;min-width:4.5rem;max-width:none}
 .ans.boxes .bx{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:auto}
 .ans.boxes .bx input[type=text]{flex:0 1 7.5rem;width:7.5rem;min-width:4.5rem;max-width:9rem}
 .ans.boxes .bx .pre{white-space:nowrap}
@@ -778,10 +844,14 @@ body.printing>.kcalc,body.tview>.kcalc{display:none!important}
 .ans.boxes .bx .pv{position:absolute;right:0;top:100%;margin-top:2px;font-size:.9em;line-height:1.2;white-space:nowrap} .ans.boxes .bx .pv:empty{display:none}   /* the typed answer's preview under its box, never moving the row */
 .ans.boxes:has(.pv:not(:empty)){padding-bottom:1.4em}
 .ans.boxes .bx .unit{white-space:nowrap}
+/* a box in a one-line row may shrink to its label, its unit and a 4.5rem input: what bxFit counts as fitting (28 Nov 2026, the lead's
+   ruling after A7 Unit 7: min-width:auto held each box at its 7.5rem input, so Q1(a)'s three "… pounds: $" boxes, one line by
+   bxFit's count, ran 122 px past their card at 1280). Not on a phone (≤ 480 px, below): there each input is 4.5rem and grows, and
+   min-width:auto is what keeps a box from going under its label and 4.5rem */
+@media (min-width:481px){ .ans.boxes .bxs:not(.bxcols) .bx{min-width:0} }
 @media (max-width:480px){
   .ans.boxes .bxs{flex:1 1 100%}
   .ans.boxes .bx{flex:1 1 0;min-width:auto}
-  .ans.boxes .bx.bxu{flex:1 1 100%}
   .ans.boxes .bx input[type=text]{flex:1 1 0;width:4.5rem;min-width:4.5rem;max-width:none}
 }
 .pans.pboxes .pbx{display:inline-flex;align-items:baseline;gap:6px;margin-right:18px}
@@ -1085,9 +1155,15 @@ svg.fig .gridln{fill:none;stroke:var(--mut);stroke-opacity:.34;stroke-width:.8}
 svg.fig .gridln2{fill:none;stroke:var(--mut);stroke-opacity:.3;stroke-width:.7;stroke-dasharray:3 2}
 svg.fig .axis{stroke:var(--ink);stroke-width:1.3}
 svg.fig .tick{font:500 11px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
-svg.fig .axn{font:600 12px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg.fig .axn{font:600 13px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 svg .ln1{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
 svg .ln2{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-dasharray:7 5;stroke-linecap:butt}
+/* 1 Dec 2026: a plane is drawn 1.1 to 1.9 times its units (fig.js), so its pen is thinner in units: the lines about 2 px on a
+   phone and 2.7 on a wide screen, as they were (a part's plane, drawn 1.9 times on a wide screen, thinner again) */
+svg.fig.plane .ln1{stroke-width:1.75} svg.fig.plane .ln2{stroke-width:1.75;stroke-dasharray:5 3.6}
+svg.fig.plane .gridln{stroke-width:.6} svg.fig.plane .gridln2{stroke-width:.5;stroke-dasharray:2.2 1.5} svg.fig.plane .axis{stroke-width:.95}
+svg.fig.plane[data-part] .ln1{stroke-width:1.45} svg.fig.plane[data-part] .ln2{stroke-width:1.45;stroke-dasharray:4.2 3}
+svg.fig.plane[data-part] .gridln{stroke-width:.5} svg.fig.plane[data-part] .gridln2{stroke-width:.42;stroke-dasharray:1.8 1.2} svg.fig.plane[data-part] .axis{stroke-width:.8}
 .qfig .fcap{font:600 14px/1.4 var(--ui);letter-spacing:.02em;margin:4px 0 2px}
 .qfig .lgd{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 8px;font:15px/1.5 var(--ui)}
 .qfig .lk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1308,6 +1384,7 @@ const neg = q => q.n < 0n;
 const LEGACY_TIMES = ['a7u3', 'a7u4', 'a7u5', 'a7u6', 'm7u4', 'm7u8', 'm7u9', 'm7u10'];
 let UNIT_SEEN = null;
 const XS = () => UNIT_SEEN && LEGACY_TIMES.indexOf(UNIT_SEEN) >= 0 ? ' × ' : ' · ';
+const LEGACY = () => !!UNIT_SEEN && LEGACY_TIMES.indexOf(UNIT_SEEN) >= 0;   /* a unit built before the rule keeps its hints word for word (K4) */
 const TM = (a, b) => S(a) + XS() + S(b);
 const ASK = (b, a) => 'Think: ' + S(b) + XS() + '? = ' + S(a) + '.';
 const signSay = (a, b, what) => ' Then the sign: ' + (neg(a) && neg(b) ? 'both numbers are negative, so the ' + what + ' is positive.' : 'one number is negative, so the ' + what + ' is negative.');
@@ -1321,10 +1398,14 @@ function hintMul(a, b) {
     if (c.n <= 5n) return TM(a, b) + ' = ' + Array(Number(c.n)).fill(S(o)).join(' + ') + '.';
     return TM(a, b) + ' = ' + TM(o, Q(c.n - 1n)) + ' + ' + S(o) + ' = ' + S(qmul(o, Q(c.n - 1n))) + ' + ' + S(o) + '.';
   }
-  /* a round number: 20 × 6 → 2 × 6, then the zeros */
+  /* a round number: 20 × 6 → 2 × 6, then the zeros. Times 10, 100, …: write the other number, then the zeros (29 Nov 2026, the
+     lead's K4: "To find 75 · 10, work out 1 · 75, then …" read oddly), in words first, as Units 10 and 7 need (no sentence starts
+     with a numeral; their coaches put "To find" only before "work out") */
   for (const [r, o] of [[a, b], [b, a]]) {
     if (isInt(r) && isInt(o) && r.n >= 10n) { let k = r.n, z = 0; while (k % 10n === 0n) { k /= 10n; z++; }
-      if (z > 0 && k < 10n) return TM(a, b) + ': work out ' + TM(Q(k), o) + ', then put ' + (z === 1 ? 'one 0' : z + ' zeros') + ' on the end.'; }
+      const zeros = ', then put ' + (z === 1 ? 'one 0' : z + ' zeros') + ' on the end.';
+      if (z > 0 && k === 1n && !LEGACY()) return 'To find ' + TM(a, b) + ', write ' + S(o) + zeros;
+      if (z > 0 && k < 10n) return TM(a, b) + ': work out ' + TM(Q(k), o) + zeros; }
   }
   /* split the decimal factor if there is one, else the bigger one */
   let which = !isInt(a) && isInt(b) ? 0 : !isInt(b) && isInt(a) ? 1 : (big(a).n * big(b).d >= big(b).n * big(a).d ? 0 : 1);
@@ -1358,9 +1439,19 @@ function hintAdd(a, b) {
   if (isInt(a) && isInt(b)) { const p = split(b); if (p.length < 2) return 'Count on from ' + S(a) + ' by ' + S(b) + '.'; return S(a) + ' + ' + S(b) + ' = ' + S(a) + ' + ' + p.map(S).join(' + ') + ' = ' + S(qadd(a, p[0])) + ' + ' + S(p[1]) + '.'; }
   return 'Line up the decimal points, then add.';
 }
+/* taking away tens, hundreds, …: a step in that place (29 Nov 2026, the lead's K4: "Count back from 750 by 700." read oddly) —
+   "Think in hundreds: take 7 hundreds from the 7 hundreds in 750." It never says what is left. */
+const PLACE = ['', 'ten', 'hundred', 'thousand', 'ten thousand', 'hundred thousand', 'million'];
+function placeStep(a, b) {
+  if (b.n <= 0n) return null;
+  let d = b.n, z = 0; while (d % 10n === 0n) { d /= 10n; z++; }
+  if (z < 1 || z >= PLACE.length || d > 9n || a.n < b.n) return null;
+  const A = a.n / 10n ** BigInt(z), nm = c => S(Q(c)) + ' ' + PLACE[z] + (c === 1n ? '' : 's');   /* "the 1,250 hundreds": its comma */
+  return 'Think in ' + PLACE[z] + 's: take ' + nm(d) + ' from the ' + nm(A) + ' in ' + S(a) + '.';
+}
 function hintSub(a, b) {
   if (neg(b)) return 'Taking away ' + S(b) + ' is adding ' + S(big(b)) + '. ' + hintAdd(a, big(b));
-  if (isInt(a) && isInt(b)) { const p = split(b); if (p.length < 2) return 'Count back from ' + S(a) + ' by ' + S(b) + '.'; return S(a) + ' − ' + S(b) + ' = ' + S(a) + ' − ' + p.map(S).join(' − ') + ' = ' + S(qsub(a, p[0])) + ' − ' + S(p[1]) + '.'; }
+  if (isInt(a) && isInt(b)) { const p = split(b); if (p.length < 2) return (!LEGACY() && placeStep(a, b)) || 'Count back from ' + S(a) + ' by ' + S(b) + '.'; return S(a) + ' − ' + S(b) + ' = ' + S(a) + ' − ' + p.map(S).join(' − ') + ' = ' + S(qsub(a, p[0])) + ' − ' + S(p[1]) + '.'; }
   return 'Line up the decimal points, then subtract.';
 }
 function hintSq(a) { const two = a.n === 2n * a.d; return S(a) + '² means ' + TM(a, a) + (two ? '' : ' (not ' + TM(a, Q(2)) + ')') + '. ' + hintMul(a, a); }
@@ -1677,6 +1768,12 @@ function norm(a) {
 function graphOf(p) { return norm(p.graph || p.ans || {}); }
 const empty = a => { const g = norm(a); return g.c == null && g.closed == null && g.dir == null; };
 const complete = a => { const g = norm(a); return g.c != null && g.closed != null && g.dir != null; };
+/* what a started answer still lacks — the point, the dot, the arrow, in that order — and the words for it, which are the judge's
+   own; nothing for an empty answer or a whole one (30 Nov 2026; Croix, of a graph with its point and arrow and no dot, which the
+   page drew as if it were done and the site's test then could not read: "I didn't even know that I didn't answer it completely") */
+const NEED = { c: 'Tap the number line to place the point.', d: 'Choose an open or a closed dot.', a: 'Choose which way the arrow points.' };
+const lacks = a => { const g = norm(a); return g.c == null && g.closed == null && g.dir == null ? '' : g.c == null ? 'c' : g.closed == null ? 'd' : g.dir == null ? 'a' : ''; };
+const need = a => NEED[lacks(a)] || '';
 
 /* ---------------------------------------------------------------- the picture
    o: {mode: 'live' (the student's widget), 'key' (the answer drawn), 'blank' (paper: the line alone), pending: a point placed with
@@ -1706,7 +1803,7 @@ function svg(p, g, o) {
     if (m.ray) { const tip = m.ray.to, back = tip - m.ray.dir * 13;
       els.push('<line class="nray" x1="' + f1(m.ray.from) + '" y1="' + Y + '" x2="' + f1(back) + '" y2="' + Y + '"/>');
       els.push('<path class="nrh" d="M' + f1(tip) + ' ' + Y + 'L' + f1(back) + ' ' + (Y - 8) + 'L' + f1(back) + ' ' + (Y + 8) + 'z"/>'); }
-    if (m.dot) els.push(m.dot.closed == null ? '<circle class="npend" cx="' + f1(m.dot.x) + '" cy="' + Y + '" r="' + (R + 1) + '"/><circle class="npend2" cx="' + f1(m.dot.x) + '" cy="' + Y + '" r="2.6"/>'
+    if (m.dot) els.push(m.dot.closed == null ? '<circle class="npend" cx="' + f1(m.dot.x) + '" cy="' + Y + '" r="' + (R + 1) + '"/><text class="npq" x="' + f1(m.dot.x) + '" y="' + (Y + 4.6) + '">?</text>'
       : '<circle class="' + (m.dot.closed ? 'ncl' : 'nop') + '" cx="' + f1(m.dot.x) + '" cy="' + Y + '" r="' + R + '"/>');
   }
   /* the tap zones: one per tick, the line's full height (≥ 44 px on a phone), for the pointer and the checks */
@@ -1738,9 +1835,10 @@ function controls(id, g) {
 }
 function widget(id, p, a, o) {
   o = o || {}; const S = spec(p), g = norm(a), i = g.c == null ? -1 : idx(S, g.c);
-  return '<div class="nlw" data-nlw="' + id + '"><div class="nlpt" id="nlp' + id + '" role="slider" tabindex="0" data-nl="' + id + '" aria-label="' + esc(o.label || 'Boundary point on the number line') + '" aria-valuemin="' + kstr(S.lo) + '" aria-valuemax="' + kstr(S.hi) + '"' +
+  return '<div class="nlw" data-nlw="' + id + '"' + (o.quiet || !lacks(g) ? '' : ' data-need="' + lacks(g) + '"') + '><div class="nlpt" id="nlp' + id + '" role="slider" tabindex="0" data-nl="' + id + '" aria-label="' + esc(o.label || 'Boundary point on the number line') + '" aria-valuemin="' + kstr(S.lo) + '" aria-valuemax="' + kstr(S.hi) + '"' +
     (i >= 0 ? ' aria-valuenow="' + kstr(g.c) + '" aria-valuetext="' + esc(fmt(g.c)) + '"' : ' aria-valuetext="No point yet"') + (o.describedby ? ' aria-describedby="' + o.describedby + '"' : '') + '>' + svg(p, g, { mode: 'live', focus: o.focus }) + '</div>' +
-    '<div class="nctl">' + controls(id, g) + '</div><div class="nsay" id="nls' + id + '" aria-live="polite">' + esc(say(p, g)) + '</div></div>';
+    '<div class="nctl">' + controls(id, g) + '</div><div class="nneed" id="nln' + id + '" aria-hidden="true"' + (o.quiet || !need(g) ? ' hidden' : '') + '>' + (o.quiet ? '' : esc(need(g))) + '</div>' +
+    '<div class="nsay" id="nls' + id + '" aria-live="polite">' + esc(say(p, g)) + '</div></div>';   /* .nneed: what is still missing, in sight (30 Nov 2026); a reader hears it in .nsay */
 }
 /* the tick nearest a point of the line: x in the svg's own units */
 function tickAt(p, x) { const S = spec(p); return Math.max(0, Math.min(S.n, Math.round((x - X0) / ((X1 - X0) / S.n)))); }
@@ -1763,9 +1861,7 @@ function defaultLine(p, which, a, ctx) {
 function judge(p, a, ctx, lines) {
   const g = norm(a), k = graphOf(p);
   if (empty(g)) return { v: 'blank', what: [] };
-  if (g.c == null) return { v: 'unread', what: ['Tap the number line to place the point.'] };
-  if (g.closed == null) return { v: 'unread', what: ['Choose an open or a closed dot.'] };
-  if (g.dir == null) return { v: 'unread', what: ['Choose which way the arrow points.'] };
+  if (lacks(g)) return { v: 'unread', what: [need(g)] };
   const which = Math.abs(num(g.c) - num(k.c)) > 1e-9 ? 'boundary' : g.closed !== k.closed ? 'dot' : g.dir !== k.dir ? 'arrow' : null;
   if (!which) return { v: 'right', what: [] };
   let w = ''; try { w = lines ? lines(p, which, g, ctx || {}) || '' : ''; } catch (e) { w = ''; }
@@ -1778,7 +1874,7 @@ function rungs(p) {
     steps: [{ say: defaultLine(p, 'boundary'), ex: null }, { say: defaultLine(p, 'dot'), ex: null }, { say: defaultLine(p, 'arrow'), ex: null }] };
 }
 
-const api = { W, H, X0, X1, A0, A1, Y, R, spec, val, idx, px, fmt, kstr, norm, graphOf, empty, complete, model, say, svg, keyHtml, keyText, widget, controls, tickAt, blankHtml, INSTR, judge, rungs, defaultLine };
+const api = { W, H, X0, X1, A0, A1, Y, R, spec, val, idx, px, fmt, kstr, norm, graphOf, empty, complete, lacks, need, model, say, svg, keyHtml, keyText, widget, controls, tickAt, blankHtml, INSTR, judge, rungs, defaultLine };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else { const K = root.Kit = root.Kit || {}; K.NL = api; }
 })(this);
@@ -1934,18 +2030,53 @@ function svg(p, a, o) {
   L.forEach(d => { const e = pt(d, R); els.push('<line class="' + (d === 0 ? 'cgz' : 'cgl') + '" data-d="' + d + '" x1="' + CX + '" y1="' + CY + '" x2="' + f1(e[0]) + '" y2="' + f1(e[1]) + '"/>'); });
   if (mode === 'live' && o.ghost != null) { const e = pt(o.ghost, R + 4); els.push('<line class="cggh0" x1="' + CX + '" y1="' + CY + '" x2="' + f1(e[0]) + '" y2="' + f1(e[1]) + '"/><line class="cggh" x1="' + CX + '" y1="' + CY + '" x2="' + f1(e[0]) + '" y2="' + f1(e[1]) + '"/>'); }
   els.push('<circle class="cgc0" cx="' + CX + '" cy="' + CY + '" r="2.6"/>');
-  if (mode !== 'blank') layout(secs, mode === 'key' && o.degs !== false).forEach(lb => {
+  const lbs = mode !== 'blank' ? layout(secs, mode === 'key' && o.degs !== false) : [];
+  lbs.forEach(lb => {
     if (!lb.inside) els.push('<line class="cgld" x1="' + f1(lb.e[0]) + '" y1="' + f1(lb.e[1]) + '" x2="' + f1(lb.l[0]) + '" y2="' + f1(lb.l[1]) + '"/>');
     els.push(textEl(lb)); });
   if (mode === 'live') {
-    /* the lines' ring (a touch there draws, so it does not scroll the page) and a handle on every mark, for the pointer and the checks */
+    /* the lines' ring and a handle on every mark, for the pointer and the checks (a finger's drag is held by the HTML zone below,
+       zoneHtml: Chrome ignores touch-action on an SVG shape) */
     const ring = (r0, r1) => 'M' + CX + ' ' + f1(CY - r1) + 'A' + r1 + ' ' + r1 + ' 0 1 1 ' + CX + ' ' + f1(CY + r1) + 'A' + r1 + ' ' + r1 + ' 0 1 1 ' + CX + ' ' + f1(CY - r1) + 'z' +
       'M' + CX + ' ' + f1(CY - r0) + 'A' + r0 + ' ' + r0 + ' 0 1 0 ' + CX + ' ' + f1(CY + r0) + 'A' + r0 + ' ' + r0 + ' 0 1 0 ' + CX + ' ' + f1(CY - r0) + 'z';
     els.push('<path class="cgring" d="' + ring(RING0, RING1) + '"/>');
     for (let d = 0; d < 360; d += S.step) { const c = pt(d, R); els.push('<circle class="cgm" data-d="' + d + '" cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="8"/>'); }
   }
   const alt = mode === 'blank' ? 'A blank circle marked every ' + S.step + '°, numbered every 30°, with a line from the center to 0°.' : list.length ? 'Circle graph: ' + listWords(list.map(s => ({ name: s.name || 'no name', deg: s.deg }))) + '.' : say(p, list);
-  return '<svg class="cgg cg-' + mode + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + W + ' ' + H + '"' + (mode === 'live' ? ' aria-hidden="true" focusable="false"' : ' role="img" aria-label="' + esc(alt) + '"') + '>' + els.join('') + '</svg>';
+  return '<svg class="cgg cg-' + mode + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + W + ' ' + H + '"' + (mode === 'live' ? ' aria-hidden="true" focusable="false"' : ' role="img" aria-label="' + esc(alt) + '"') + '>' + els.join('') + '</svg>' + (mode === 'live' ? zoneHtml(lbs) : '');
+}
+/* the touch zone, live only (28 Nov 2026, the lead's ruling after M7 Unit 7: a finger dragging a line scrolled the page 179 px and
+   the line stayed; taps worked): where a finger draws and drags the lines and the page does not scroll — an HTML box laid over the
+   drawing, as the grid's (lgraph.js zoneHtml), because Chrome honors touch-action on HTML and not on an SVG shape (the ring and the
+   handles had touch-action:none, which a finger's drag ignored). Its shape (clip-path, which Chrome's touch-action honors too) is the
+   ring from RING0 out to ZOUT, a little past the circle, ending ZGAP short of every label a swipe should scroll: the numbers round
+   the circle and the names, inside it or beside it — so near a number's corner the zone ends at the rim, and a line is dragged by
+   its outer part. A finger inside the circle, on a number or on a name scrolls; a tap works anywhere, as before. */
+const ZOUT = R + 14, ZGAP = 2, ZSTEP = 3;
+function zoneHtml(lbs) {
+  const boxes = [];
+  for (let d = 0; d < 360; d += 30) { const c = pt(d, RN), w = tw(d + '°', FN); boxes.push([c[0] - w / 2, c[1] - FN * 0.62, w, FN * 1.15]); }   /* as layout() boxes the numbers */
+  (lbs || []).forEach(o => boxes.push([o.anchor === 'start' ? o.x : o.anchor === 'end' ? o.x - o.w : o.x - o.w / 2, o.y - o.h / 2, o.w, o.h]));
+  /* where a ray from the center at angle a meets a box (grown by ZGAP): [in, out] along it, or null */
+  const span = (b, sx, sy) => { let lo = -Infinity, hi = Infinity;
+    for (const [s, a0, a1] of [[sx, b[0] - ZGAP - CX, b[0] + b[2] + ZGAP - CX], [sy, b[1] - ZGAP - CY, b[1] + b[3] + ZGAP - CY]]) {
+      if (Math.abs(s) < 1e-9) { if (a0 > 0 || a1 < 0) return null; } else { const t0 = a0 / s, t1 = a1 / s; lo = Math.max(lo, Math.min(t0, t1)); hi = Math.min(hi, Math.max(t0, t1)); } }
+    return hi >= Math.max(lo, 0) ? [lo, hi] : null; };
+  /* a degree at a time: the zone along each ray, pushed out past a label inside the circle and in before one outside it */
+  const rin = [], rout = [];
+  for (let a = 0; a < 360; a++) { const sx = Math.sin(rad(a)), sy = -Math.cos(rad(a)); let i = RING0, u = ZOUT;
+    boxes.forEach(b => { const t = span(b, sx, sy); if (!t) return;
+      if (Math.hypot(b[0] + b[2] / 2 - CX, b[1] + b[3] / 2 - CY) < R) i = Math.max(i, t[1]); else u = Math.min(u, Math.max(t[0], 0)); });
+    rin.push(i); rout.push(u); }
+  /* the outline every ZSTEP degrees, each corner the tightest of the degrees its edges span, so no edge cuts into a label; the ring
+     as one polygon, the outer edge clockwise and the inner one back, the even-odd rule making the hole */
+  const tight = (arr, a, f) => { let v = arr[a]; for (let k = -ZSTEP; k <= ZSTEP; k++) v = f(v, arr[(a + k + 360) % 360]); return v; };
+  const out = [], inn = [];
+  for (let a = 0; a < 360; a += ZSTEP) { let u = tight(rout, a, Math.min), i = tight(rin, a, Math.max); if (u < i) u = i = (u + i) / 2;   /* a label across the ring: none there */
+    out.push(pt(a, u)); inn.push(pt(a, i)); }
+  const pc = q => (Math.round(q[0] / W * 10000) / 100) + '% ' + (Math.round(q[1] / H * 10000) / 100) + '%';
+  const ring = out.concat([out[0], inn[0]]).concat(inn.slice(1).reverse()).concat([inn[0]]).map(pc).join(',');
+  return '<div class="cgtz" aria-hidden="true" style="clip-path:polygon(evenodd,' + ring + ')"></div>';
 }
 /* the key, drawn, with its words under it (the teacher reads both; a screen reader the label) */
 function keyHtml(p) { return '<span class="cgkey">' + svg(p, graphOf(p), { mode: 'key' }) + '<span class="cgkw">' + esc(keyWords(p)) + '</span></span>'; }
@@ -2037,17 +2168,470 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else { const K = root.Kit = root.Kit || {}; K.CG = api; }
 })(this);
 </script>
+<script>/* Practice-test kit — a line the student graphs on a coordinate grid (27 Nov 2026).
+
+   Croix, 27 Nov 2026, 4:11 pm: "Build the practice test" (A7 Unit 10, Linear Relationships); asked how a student answers "Graph
+   the line", he chose "Plot on a grid": the student places points on the grid and the line is drawn through them. A part of
+   kind 'lgraph' asks for that graph, built, not chosen. The authoring shape (practice PLAN.md, "The contract"):
+
+       {kind: 'lgraph',
+        grid: {x: [lo, hi], y: [lo, hi], xs: 1, ys: 1, xn: 1, yn: 1, xname: 'x', yname: 'y'},   // the window, a grid line every
+                                         // xs (ys), a number on every xn-th (yn-th) grid line counted from the origin, the names
+        line: {m: '-3/4', b: '2'},       // the key: y = m·x + b, exact strings (an integer, a decimal or p/q)
+        domain: [x0, x1]?,               // a story's graph: the key is the part of the line from x0 to x1
+        title?: '…'}
+
+   check() says what is wrong with a part ('' when nothing); a unit's checks call it on every part they make. The student's answer
+   is the points placed, on grid intersections, as exact strings in the order placed — [['0', '2'], ['4', '-1']] — at most 3 (two
+   make the line, a third is the check), [] when nothing is placed. It is right when the points are distinct, all on the key's
+   line and, for a domain, all inside it. When it is not, the coach names one thing: three points not on one line, then the
+   start (the y-intercept, or a domain's first end), then the slope, then the domain.
+
+   Everything here is pure — strings in, strings out — so a unit's Node checks run it; ui.js wires the events. No ×: a product
+   is a dot. */
+(function (root) {
+'use strict';
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+const f1 = v => (Math.round(v * 10) / 10).toString();
+
+/* ---------------------------------------------------------------- exact numbers: BigInt rationals {n, d}, d > 0 */
+const B0 = BigInt(0), B1 = BigInt(1), B10 = BigInt(10);
+function gcd(a, b) { a = a < B0 ? -a : a; b = b < B0 ? -b : b; while (b) { const t = a % b; a = b; b = t; } return a; }
+function Q(n, d) { n = BigInt(n); d = d === undefined ? B1 : BigInt(d); if (d === B0) return null; if (d < B0) { n = -n; d = -d; } const g = gcd(n, d) || B1; return { n: n / g, d: d / g }; }
+/* a number as authored or saved: an integer, a decimal, or p/q, as a string (a Unicode minus too) or an integer number */
+function num(v) {
+  if (v && typeof v === 'object' && typeof v.n === 'bigint') return v;
+  if (typeof v === 'number') { if (!isFinite(v)) return null; v = Number.isInteger(v) ? String(v) : String(v); if (/e/i.test(v)) return null; }
+  if (typeof v !== 'string') return null;
+  const s = v.trim().replace(/−/g, '-');
+  let m = /^([+-]?)(\d+)\/(\d+)$/.exec(s);
+  if (m) { const q = Q((m[1] === '-' ? '-' : '') + m[2], m[3]); return q; }
+  m = /^([+-]?)(\d*)(?:\.(\d+))?$/.exec(s);
+  if (!m || (m[2] === '' && m[3] == null)) return null;
+  const fr = m[3] || '', n = BigInt((m[2] || '0') + fr) * (m[1] === '-' ? -B1 : B1);
+  return Q(n, B10 ** BigInt(fr.length));
+}
+const add = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d), sub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+const mul = (a, b) => Q(a.n * b.n, a.d * b.d), div = (a, b) => b.n === B0 ? null : Q(a.n * b.d, a.d * b.n);
+const eq = (a, b) => !!a && !!b && a.n === b.n && a.d === b.d, cmp = (a, b) => { const x = a.n * b.d - b.n * a.d; return x < B0 ? -1 : x > B0 ? 1 : 0; };
+const isInt = a => a.d === B1, neg = a => Q(-a.n, a.d), ZERO = Q(0), ONE = Q(1);
+const toNum = a => Number(a.n) / Number(a.d);
+/* the exact string of data ("1.5", "-2", "1/3"): an integer, a terminating decimal, else p/q */
+function kstr(a) {
+  if (a.d === B1) return a.n.toString();
+  let d = a.d, two = 0, five = 0; while (d % BigInt(2) === B0) { d /= BigInt(2); two++; } while (d % BigInt(5) === B0) { d /= BigInt(5); five++; }
+  if (d !== B1) return a.n.toString() + '/' + a.d.toString();
+  const k = Math.max(two, five), sc = B10 ** BigInt(k), n = a.n * sc / a.d, ng = n < B0, s = (ng ? -n : n).toString().padStart(k + 1, '0');
+  return (ng ? '-' : '') + (s.slice(0, s.length - k) + '.' + s.slice(s.length - k)).replace(/0+$/, '').replace(/\.$/, '');
+}
+/* a thousands comma from 1,000 up, as the rest of the page writes numbers (28 Nov 2026, ruling 51: "1000, 1200" on an axis, "(8, 1400)"
+   in the live line) — in every number the graph shows or speaks; never in kstr, so keyText and the saved points stay plain */
+const grp = t => t.replace(/\d+/g, (d, i, all) => all[i - 1] === '.' || d.length < 4 ? d : d.replace(/\B(?=(\d{3})+$)/g, ','));
+const fmt = a => grp(kstr(a)).replace(/-/g, '−');            /* as a student reads it: −1.5, −3/4, 1,200 */
+/* a slope as the part writes its own: a fraction stays a fraction (−3/4, not −0.75) when the part's m is written as one */
+const fq = (a, frac) => frac && !isInt(a) ? (a.n < B0 ? '−' : '') + grp((a.n < B0 ? -a.n : a.n).toString()) + '/' + grp(a.d.toString()) : fmt(a);
+const ptw = (x, y) => '(' + fmt(x) + ', ' + fmt(y) + ')';         /* "(4, −1)" */
+
+/* ---------------------------------------------------------------- the part */
+const SHORT = s => String(s).length <= 2;                           /* x, y: set at the axis's end; a longer name as the paper sets it */
+function spec(p) {
+  const G = (p && p.grid) || {}, X = Array.isArray(G.x) ? G.x : [-6, 6], Y = Array.isArray(G.y) ? G.y : [-6, 6];
+  const S = { x0: num(X[0]), x1: num(X[1]), y0: num(Y[0]), y1: num(Y[1]), xs: num(G.xs == null ? 1 : G.xs), ys: num(G.ys == null ? 1 : G.ys),
+    xn: G.xn == null ? 1 : +G.xn, yn: G.yn == null ? 1 : +G.yn, xname: G.xname == null ? 'x' : String(G.xname), yname: G.yname == null ? 'y' : String(G.yname) };
+  const ok = ['x0', 'x1', 'y0', 'y1', 'xs', 'ys'].every(k => S[k]) && cmp(S.xs, ZERO) > 0 && cmp(S.ys, ZERO) > 0 && cmp(S.x0, S.x1) < 0 && cmp(S.y0, S.y1) < 0;
+  if (!ok) { S.bad = true; Object.assign(S, { x0: Q(-6), x1: Q(6), y0: Q(-6), y1: Q(6), xs: ONE, ys: ONE }); }
+  const nx = div(sub(S.x1, S.x0), S.xs), ny = div(sub(S.y1, S.y0), S.ys);
+  S.nx = isInt(nx) ? Number(nx.n) : Math.floor(toNum(nx)); S.ny = isInt(ny) ? Number(ny.n) : Math.floor(toNum(ny)); S.whole = isInt(nx) && isInt(ny);
+  if (!(S.xn >= 1) || !Number.isInteger(S.xn)) S.xn = 1; if (!(S.yn >= 1) || !Number.isInteger(S.yn)) S.yn = 1;
+  const L = (p && p.line) || null;
+  S.m = L ? num(L.m) : null; S.b = L ? num(L.b) : null; S.frac = !!L && /\//.test(String(L.m));
+  S.dom = p && Array.isArray(p.domain) && p.domain.length === 2 ? [num(p.domain[0]), num(p.domain[1])] : null;
+  if (S.dom && !(S.dom[0] && S.dom[1])) S.dom = null;
+  return S;
+}
+/* a grid line's value, and the line a value is on (or −1) */
+const gx = (S, i) => add(S.x0, mul(Q(i), S.xs)), gy = (S, j) => add(S.y0, mul(Q(j), S.ys));
+function ix(S, x) { const t = div(sub(x, S.x0), S.xs); return t && isInt(t) && t.n >= B0 && Number(t.n) <= S.nx ? Number(t.n) : -1; }
+function jy(S, y) { const t = div(sub(y, S.y0), S.ys); return t && isInt(t) && t.n >= B0 && Number(t.n) <= S.ny ? Number(t.n) : -1; }
+const keyY = (S, x) => add(mul(S.m, x), S.b);
+const inDom = (S, x) => !S.dom || (cmp(x, S.dom[0]) >= 0 && cmp(x, S.dom[1]) <= 0);
+const inWin = (S, x, y) => cmp(x, S.x0) >= 0 && cmp(x, S.x1) <= 0 && cmp(y, S.y0) >= 0 && cmp(y, S.y1) <= 0;
+/* every point of the key on a grid intersection inside the window (and the domain), left to right */
+function keyGrid(p) {
+  const S = spec(p), out = []; if (!S.m || !S.b) return out;
+  for (let i = 0; i <= S.nx; i++) { const x = gx(S, i); if (!inDom(S, x)) continue; const y = keyY(S, x), j = jy(S, y); if (j >= 0) out.push({ x, y, i, j }); }
+  return out;
+}
+/* the start: the y-intercept (0, b), or for a domain that does not start at x = 0 its first end */
+function startOf(S) { const x = S.dom && !eq(S.dom[0], ZERO) ? S.dom[0] : ZERO; return { x, y: keyY(S, x) }; }
+/* the key's two points the keys and the checks use: a domain's two ends when both are on grid intersections; else the start
+   (when it is one) and the next grid point of the key, to its right if there is one */
+function two(p) {
+  const S = spec(p), all = keyGrid(p); if (all.length < 2) return all;
+  if (S.dom) { const a = all.find(q => eq(q.x, S.dom[0])), b = all.find(q => eq(q.x, S.dom[1])); if (a && b) return [a, b]; }
+  const st = startOf(S), s = all.find(q => eq(q.x, st.x)) || all[0], k = all.indexOf(s);
+  return [s, all[k + 1] || all[k - 1]];
+}
+/* what is wrong with a part as authored ('' when nothing): a unit's checks call it on every part they make */
+function check(p) {
+  const bad = [], G = (p && p.grid) || {}, S = spec(p);
+  if (!p || p.kind !== 'lgraph') bad.push('not an lgraph part');
+  if (!Array.isArray(G.x) || !Array.isArray(G.y) || G.x.length !== 2 || G.y.length !== 2) bad.push('grid.x and grid.y are each [lo, hi]');
+  if (S.bad) bad.push('the window or its steps cannot be read (lo < hi, steps > 0, numbers written exactly)');
+  else {
+    if (!S.whole) bad.push('the window is not a whole number of grid steps');
+    if (S.nx < 2 || S.ny < 2 || S.nx > 30 || S.ny > 30) bad.push(S.nx + ' by ' + S.ny + ' squares (2 to 30 each way)');
+    if (cmp(S.x0, ZERO) > 0 || cmp(S.x1, ZERO) < 0 || cmp(S.y0, ZERO) > 0 || cmp(S.y1, ZERO) < 0) bad.push('the window does not hold the origin');
+    else if (ix(S, ZERO) < 0 || jy(S, ZERO) < 0) bad.push('the axes are not on grid lines (lo is not a multiple of the step)');
+    if (S.dom && (!eq(S.x0, ZERO) || !eq(S.y0, ZERO))) bad.push('a story\'s window has the origin as its corner (x and y from 0)');
+  }
+  ['xs', 'ys'].forEach(k => { if (G[k] != null && !(typeof G[k] === 'number' || typeof G[k] === 'string')) bad.push(k + ' is not a number'); });
+  if (G.xn != null && !(Number.isInteger(+G.xn) && +G.xn >= 1)) bad.push('xn is not a whole number of lines');
+  if (G.yn != null && !(Number.isInteger(+G.yn) && +G.yn >= 1)) bad.push('yn is not a whole number of lines');
+  ['xname', 'yname'].forEach(k => { if (G[k] != null && (typeof G[k] !== 'string' || !G[k].trim() || G[k].length > 40)) bad.push(k + ' is not a short name'); });
+  const L = p && p.line;
+  if (!L) bad.push('no line (the key)');
+  else ['m', 'b'].forEach(k => { const v = L[k]; if (!(typeof v === 'string' || (typeof v === 'number' && Number.isInteger(v))) || !num(v)) bad.push(k + ' = ' + JSON.stringify(v) + ' is not exact (an integer, a decimal or p/q, as a string)'); });
+  if (p && p.domain != null) {
+    if (!S.dom) bad.push('the domain is not [x0, x1] in exact numbers');
+    else if (cmp(S.dom[0], S.dom[1]) >= 0) bad.push('the domain\'s ends are not in order');
+    else if (S.m && S.b) S.dom.forEach((x, k) => { const y = keyY(S, x); if (!inWin(S, x, y)) bad.push('the domain\'s ' + (k ? 'second' : 'first') + ' end ' + ptw(x, y) + ' is outside the window'); });
+  }
+  if (!bad.length && keyGrid(p).length < 2) bad.push('fewer than two points of the key on grid intersections inside the window' + (S.dom ? ' and the domain' : ''));
+  return bad.join('; ');
+}
+
+/* ---------------------------------------------------------------- the answer */
+/* the points placed, normalised: each a pair of exact strings on a grid intersection inside the window, distinct, in the order
+   placed, at most three ([] when nothing is placed) */
+function norm(p, a) {
+  const S = spec(p), out = [], seen = {}; if (!Array.isArray(a)) return out;
+  for (const q of a) {
+    if (!Array.isArray(q) || q.length !== 2) continue;
+    const x = num(q[0]), y = num(q[1]); if (!x || !y || ix(S, x) < 0 || jy(S, y) < 0) continue;
+    const k = kstr(x) + ',' + kstr(y); if (seen[k]) continue; seen[k] = 1; out.push([kstr(x), kstr(y)]); if (out.length === 3) break;
+  }
+  return out;
+}
+const ptsOf = (p, a) => { const S = spec(p); return norm(p, a).map(q => { const x = num(q[0]), y = num(q[1]); return { x, y, i: ix(S, x), j: jy(S, y) }; }); };
+const empty = (p, a) => norm(p, a).length === 0;
+/* answered, for the pager's map and Finish: two points make a line */
+const done = (p, a) => norm(p, a).length >= 2;
+const idxOf = (p, a, i, j) => ptsOf(p, a).findIndex(q => q.i === i && q.j === j);
+/* the edits ui.js makes: a point placed or taken away at an intersection (never a fourth), a point moved, all cleared */
+function toggle(p, a, i, j) {
+  const S = spec(p), P = norm(p, a), k = idxOf(p, P, i, j);
+  if (i < 0 || j < 0 || i > S.nx || j > S.ny) return P;
+  if (k >= 0) { P.splice(k, 1); return P; }
+  if (P.length >= 3) return P;
+  P.push([kstr(gx(S, i)), kstr(gy(S, j))]); return P;
+}
+function move(p, a, from, to) {
+  const S = spec(p), P = norm(p, a), k = idxOf(p, P, from.i, from.j);
+  if (k < 0 || to.i < 0 || to.j < 0 || to.i > S.nx || to.j > S.ny || idxOf(p, P, to.i, to.j) >= 0) return P;
+  P[k] = [kstr(gx(S, to.i)), kstr(gy(S, to.j))]; return P;
+}
+/* the line through two points: {v: true, x} for a vertical one, else {m, b} */
+function lineThrough(A, Bp) {
+  if (eq(A.x, Bp.x)) return { v: true, x: A.x };
+  const m = div(sub(Bp.y, A.y), sub(Bp.x, A.x)); return { m, b: sub(A.y, mul(m, A.x)) };
+}
+const onLine = (L, q) => L.v ? eq(q.x, L.x) : eq(q.y, add(mul(L.m, q.x), L.b));
+const collinear = P => P.length < 3 || onLine(lineThrough(P[0], P[1]), P[2]);
+
+/* ---------------------------------------------------------------- words */
+const eqWords = (m, b, frac) => {                                   /* "y = −3/4 x + 2", "y = −x", "y = 3" */
+  let s = 'y = '; const mt = eq(m, ONE) ? 'x' : eq(m, neg(ONE)) ? '−x' : fq(m, frac) + (isInt(m) ? 'x' : ' x');
+  if (m.n === B0) return s + fmt(b);
+  return s + mt + (b.n === B0 ? '' : b.n < B0 ? ' − ' + fmt(neg(b)) : ' + ' + fmt(b));
+};
+function gridWords(S) {
+  const name = (n, lo, hi) => (SHORT(n) ? n : n) + ' from ' + fmt(lo) + ' to ' + fmt(hi);
+  return 'A coordinate grid, ' + name(S.xname, S.x0, S.x1) + ', ' + name(S.yname, S.y0, S.y1);
+}
+const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+/* the live line: "2 points: (0, 2) and (4, −1). The line through them is drawn." */
+function say(p, a) {
+  const S = spec(p), P = ptsOf(p, a), w = P.map(q => ptw(q.x, q.y)), what = 'line';   /* the student's line crosses the window (ruling 20) */
+  if (!P.length) return gridWords(S) + '. No points yet.';
+  if (P.length === 1) return '1 point: ' + w[0] + '. Place a second point.';
+  const head = P.length + ' points: ' + list(w) + '. ';
+  if (P.length === 2) return head + 'The ' + what + ' through them is drawn.';
+  return collinear(P) ? head + 'They are on one line, and the ' + what + ' is drawn.' : head + 'The ' + what + ' is drawn through the first two; ' + w[2] + ' is not on it.';
+}
+/* the key's words: "The line through (0, 2) and (4, −1)." / "The segment from (0, 12) to (8, 0)." */
+function keyWords(p) {
+  const S = spec(p);
+  if (S.dom && S.m && S.b) return 'The segment from ' + ptw(S.dom[0], keyY(S, S.dom[0])) + ' to ' + ptw(S.dom[1], keyY(S, S.dom[1])) + '.';
+  const t = two(p); return t.length === 2 ? 'The line through ' + ptw(t[0].x, t[0].y) + ' and ' + ptw(t[1].x, t[1].y) + '.' : '';
+}
+const keyText = p => 'lgraph:' + two(p).map(q => kstr(q.x) + ',' + kstr(q.y)).join('|');
+/* for the checks and the pool's proof: the key as the page saves it, and a wrong answer — the second point a row off the line */
+const keyAns = p => two(p).map(q => [kstr(q.x), kstr(q.y)]);
+function wrongAns(p) { const S = spec(p), t = two(p); if (t.length < 2) return []; const q = t[1], j = q.j < S.ny ? q.j + 1 : q.j - 1; return [[kstr(t[0].x), kstr(t[0].y)], [kstr(q.x), kstr(gy(S, j))]]; }
+/* a line as words, for a choice graph's label: "The line y = 3/4 x + 2." or "The segment of y = … from x = 0 to x = 8." */
+function lineWords(S, l) { return l.dom ? 'The segment of ' + eqWords(l.m, l.b, S.frac) + ' from x = ' + fmt(l.dom[0]) + ' to x = ' + fmt(l.dom[1]) + '.' : 'The line ' + eqWords(l.m, l.b, S.frac) + '.'; }
+
+/* ---------------------------------------------------------------- the drawing
+   The grid is the paper's (the practice paper's Q8 and Q9 figures): light grid lines, the axes darker, the numbers along the left
+   and the bottom edges (every yn-th and xn-th line, counted from the origin), a short axis name (x, y) at the axis's end, a long
+   one ("time in hours") under the x numbers or over the y-axis. Drawn about 300 units wide, so on a 360 px phone a unit is
+   about a pixel and every number reads at 13 px or more; the squares are square. An axis's name is a label a student reads:
+   15 units, so 14 px or more at 360 px (29 Nov 2026, the lead's K6: ruling 36's floors at every width; at 14 units it read 13.6). */
+const FS = 13.5, FN = 15, PR = 6, WT = 300;
+/* the least scale a grid is drawn at on the page: its numbers 12 px and its names 14 px at least, ruling 36's floors (29 Nov 2026, the
+   lead's K7: the widget was held to two thirds of the window's height, so on a 1366 × 650 Chromebook window A7 Unit 10's Q9(b) drew
+   its numbers at 9.2 px). A grid taller than the window is drawn at this scale, and the page scrolls. */
+const LGMIN = Math.max(12 / FS, 14 / FN) + 0.005;
+const tw = (s, fs) => String(s).length * fs * 0.6 + 2;               /* a label's width, near enough for Lexend at that size */
+/* fit (a height in units, the all-multiple-choice paper's four graphs): a grid taller than that is drawn with smaller squares, still
+   square, to that height — its numbers the same size, on every second numbered line (every fourth …) where they would crowd
+   (29 Nov 2026, the lead's K5: R1 found A7 Unit 7's four graphs taking a page; "numbers on every second line rather than smaller") */
+const FIT_C = 11;                                                     /* the smallest square a fitted grid is drawn with: 2.6 mm at 9 pt, as engineering paper's 1/10 in */
+function geom(p, fit) {
+  const S = spec(p), xl = [], yl = []; let xn = S.xn, yn = S.yn;
+  const i0 = ix(S, ZERO) >= 0 ? ix(S, ZERO) : 0, j0 = jy(S, ZERO) >= 0 ? jy(S, ZERO) : 0;
+  const number = () => { xl.length = 0; yl.length = 0;
+    for (let i = 0; i <= S.nx; i++) if ((i - i0) % xn === 0) xl.push({ i, t: fmt(gx(S, i)) });
+    for (let j = 0; j <= S.ny; j++) if ((j - j0) % yn === 0) yl.push({ j, t: fmt(gy(S, j)) }); };
+  number();
+  const xs = SHORT(S.xname), ys = SHORT(S.yname);
+  let mL, mR;
+  const sides = () => { mL = Math.max(14, Math.max.apply(null, yl.map(l => tw(l.t, FS)).concat([0])) + 11, xl.length && xl[0].i === 0 ? tw(xl[0].t, FS) / 2 + 2 : 0);   /* a dot on the y-axis clears its number */
+    const lastX = xl.length && xl[xl.length - 1].i === S.nx ? tw(xl[xl.length - 1].t, FS) / 2 + 2 : 4;
+    mR = Math.max(10, lastX, xs ? tw(S.xname, FN) + 10 : 0); };
+  sides();
+  const mT = Math.max(FS * 0.6 + 4, ys ? FN + 10 : FN + 12);
+  const mB = FS + 13 + (xs ? 0 : FN + 8);
+  let C = Math.min(40, (WT - mL - mR) / S.nx);
+  if (fit && mT + S.ny * C + mB > fit) {
+    C = Math.min(C, Math.max(FIT_C, (fit - mT - mB) / S.ny));       /* never larger than it was */
+    const widest = () => Math.max.apply(null, xl.map(l => tw(l.t, FS)).concat([0]));
+    while (C * yn < 1.5 * FS && yn < S.ny) { yn *= 2; number(); }
+    while (C * xn < widest() + 0.5 * FS && xn < S.nx) { xn *= 2; number(); }
+    sides();
+  }
+  const W = mL + S.nx * C + mR, H = mT + S.ny * C + mB;
+  return { S, mL, mR, mT, mB, C, W, H, nx: S.nx, ny: S.ny, i0, j0, xl, yl, xs, ys, xn, yn };
+}
+const X = (g, i) => g.mL + i * g.C, Yd = (g, j) => g.mT + (g.ny - j) * g.C;
+const Xv = (g, x) => g.mL + toNum(div(sub(x, g.S.x0), g.S.xs)) * g.C, Yv = (g, y) => g.mT + (g.ny - toNum(div(sub(y, g.S.y0), g.S.ys))) * g.C;
+/* the touch zone's margin past the grid's edge lines: 0.6 of a square, but never into the axis numbers, which end 10 units from
+   the grid (28 Nov 2026, ruling 19: on a story grid, whose squares are 31–45 units, 0.6 of a square covered the numbers, and a thumb
+   swiping up on the "4" placed a point instead of scrolling) — so 8 units at most */
+const ZM = g => Math.min(0.6 * g.C, 8);
+/* a point of the drawing (its own units) → the nearest intersection {i, j, zone}: zone, the grid and its margin around it */
+function hit(p, u, v) {
+  const g = geom(p), fi = (u - g.mL) / g.C, fj = g.ny - (v - g.mT) / g.C, m = ZM(g) / g.C;
+  return { i: Math.max(0, Math.min(g.nx, Math.round(fi))), j: Math.max(0, Math.min(g.ny, Math.round(fj))), zone: fi >= -m && fi <= g.nx + m && fj >= -m && fj <= g.ny + m };
+}
+/* a line {m, b} (or vertical {v, x}) from x = lo to x = hi, clipped to the window: the two ends in the drawing's units, or null */
+function seg(g, L, dom) {
+  const S = g.S, x0 = toNum(S.x0), x1 = toNum(S.x1), y0 = toNum(S.y0), y1 = toNum(S.y1);
+  if (L.v) { const x = toNum(L.x); if (x < x0 - 1e-9 || x > x1 + 1e-9) return null; return [[Xv(g, L.x), Yd(g, 0)], [Xv(g, L.x), Yd(g, g.ny)]]; }
+  const m = toNum(L.m), b = toNum(L.b);
+  let lo = Math.max(x0, dom ? toNum(dom[0]) : x0), hi = Math.min(x1, dom ? toNum(dom[1]) : x1);
+  if (m !== 0) { const ya = (y0 - b) / m, yb = (y1 - b) / m; lo = Math.max(lo, Math.min(ya, yb)); hi = Math.min(hi, Math.max(ya, yb)); }
+  else if (b < y0 - 1e-9 || b > y1 + 1e-9) return null;
+  if (hi - lo < 1e-9) return null;
+  const P = x => [g.mL + (x - x0) / toNum(S.xs) * g.C, g.mT + (g.ny - (m * x + b - y0) / toNum(S.ys)) * g.C];
+  return [P(lo), P(hi)];
+}
+/* o: {mode: 'live' (the student's widget) | 'key' (a graph drawn: the key, an answer, a choice) | 'blank' (paper: the grid alone),
+   line: a line to draw ({m, b, dom?}, exact) in place of the one the points make, dots: false to leave the points off,
+   cur: the intersection the keyboard is on {i, j}, ghost: the one a pointer is at, cls, paper: the width in mm on paper} */
+function svg(p, a, o) {
+  o = o || {}; const g = geom(p, o.fit), S = g.S, mode = o.mode || 'key', els = [], P = mode === 'blank' ? [] : ptsOf(p, a);
+  /* the grid: light lines, then the axes in the pen */
+  let gl = '';
+  for (let i = 0; i <= g.nx; i++) if (i !== g.i0) gl += 'M' + f1(X(g, i)) + ' ' + f1(Yd(g, g.ny)) + 'V' + f1(Yd(g, 0));
+  for (let j = 0; j <= g.ny; j++) if (j !== g.j0) gl += 'M' + f1(X(g, 0)) + ' ' + f1(Yd(g, j)) + 'H' + f1(X(g, g.nx));
+  els.push('<path class="lggl" d="' + gl + '"/>');
+  els.push('<path class="lgax" d="M' + f1(X(g, 0)) + ' ' + f1(Yd(g, g.j0)) + 'H' + f1(X(g, g.nx)) + 'M' + f1(X(g, g.i0)) + ' ' + f1(Yd(g, g.ny)) + 'V' + f1(Yd(g, 0)) + '"/>');
+  /* the numbers: y along the left edge, x along the bottom */
+  g.yl.forEach(l => els.push('<text class="lgn lgny" x="' + f1(g.mL - 10) + '" y="' + f1(Yd(g, l.j) + FS * 0.36) + '" text-anchor="end">' + esc(l.t) + '</text>'));
+  g.xl.forEach(l => els.push('<text class="lgn lgnx" x="' + f1(X(g, l.i)) + '" y="' + f1(Yd(g, 0) + FS + 8) + '" text-anchor="middle">' + esc(l.t) + '</text>'));
+  /* the names: x at the right end of its axis, y over the top of its axis; a long name under the x numbers, over the y-axis */
+  if (g.xs) els.push('<text class="lgname" x="' + f1(X(g, g.nx) + 7) + '" y="' + f1(Yd(g, g.j0) + FN * 0.36) + '">' + esc(S.xname) + '</text>');
+  else els.push('<text class="lgname" x="' + f1(X(g, g.nx / 2)) + '" y="' + f1(Yd(g, 0) + FS + FN + 15) + '" text-anchor="middle">' + esc(S.xname) + '</text>');
+  if (g.ys) els.push('<text class="lgname" x="' + f1(X(g, g.i0)) + '" y="' + f1(g.mT - 7) + '" text-anchor="middle">' + esc(S.yname) + '</text>');
+  else { const w = tw(S.yname, FN), cx = X(g, g.i0), x = g.i0 === 0 ? Math.max(2, cx - g.mL + 2) : Math.max(2, Math.min(g.W - w - 2, cx - w / 2));
+    els.push('<text class="lgname" x="' + f1(x) + '" y="' + f1(g.mT - 9) + '">' + esc(S.yname) + '</text>'); }
+  /* the live things: the cursor (shown while the grid has the keyboard's focus) and the ghost a pointer moves, each with its row and column */
+  const live = (q, cls, r) => { const cx = X(g, q.i), cy = Yd(g, q.j);
+    return '<g class="' + cls + '"><path class="lgguide" d="M' + f1(X(g, 0)) + ' ' + f1(cy) + 'H' + f1(X(g, g.nx)) + 'M' + f1(cx) + ' ' + f1(Yd(g, g.ny)) + 'V' + f1(Yd(g, 0)) + '"/>' +
+      '<circle class="lgring0" cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + r + '"/><circle class="lgring" cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + r + '"/></g>'; };
+  if (mode === 'live' && o.cur) els.push(live(o.cur, 'lgcur', 10));
+  /* the line: the one asked for, or through the first two points — across the window, or for a domain between its ends */
+  /* the student's own line crosses the window, clipped to it (28 Nov 2026, ruling 20: cut where the key's domain ends, a wrong
+     line told the student where the graph ends); a domain is for judging and for drawing the key — the line asked for (o.line)
+     takes the part's domain unless it gives its own (null: across the window) */
+  let L = null, dom = null;
+  if (o.line) { L = { m: num(o.line.m), b: num(o.line.b) }; dom = o.line.dom === undefined ? S.dom : Array.isArray(o.line.dom) && num(o.line.dom[0]) && num(o.line.dom[1]) ? [num(o.line.dom[0]), num(o.line.dom[1])] : null; if (!L.m || !L.b) L = null; }
+  else if (P.length >= 2) L = lineThrough(P[0], P[1]);
+  if (L) { const s = seg(g, L, dom); if (s) els.push('<line class="lgln" x1="' + f1(s[0][0]) + '" y1="' + f1(s[0][1]) + '" x2="' + f1(s[1][0]) + '" y2="' + f1(s[1][1]) + '"/>'); }
+  if (o.dots !== false) P.forEach(q => els.push('<circle class="lgpt" data-x="' + kstr(q.x) + '" data-y="' + kstr(q.y) + '" cx="' + f1(X(g, q.i)) + '" cy="' + f1(Yd(g, q.j)) + '" r="' + PR + '"/>'));
+  if (mode === 'live' && o.ghost) els.push(live(o.ghost, 'lggh', 9));
+  const alt = mode === 'blank' ? 'A blank ' + gridWords(S).replace(/^A /, '') + '.' : o.line && L ? lineWords(S, { m: L.m, b: L.b, dom }) : P.length ? say(p, norm(p, a)) : gridWords(S) + '.';
+  const style = o.paper ? ' style="width:' + o.paper + 'mm"' : '';
+  return '<svg class="lgsvg lg-' + mode + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + f1(g.W) + ' ' + f1(g.H) + '"' + style + (mode === 'live' ? ' aria-hidden="true" focusable="false"' : ' role="img" aria-label="' + esc(alt) + '"') + '>' + els.join('') + '</svg>' + (mode === 'live' ? zoneHtml(g) : '');
+}
+/* the touch zone, live only: the grid and its margin (ZM: 0.6 of a square, 8 units at most, never the numbers), where a finger plots and drags and the page
+   does not scroll — an HTML box laid over the drawing, because Chrome honors touch-action on HTML and not on an SVG shape (27 Nov
+   2026: a rect in the drawing let a finger's drag scroll the page and cancel the drag). A finger on the numbers or the names scrolls. */
+function zoneHtml(g) {
+  const pc = (v, of) => Math.round(v / of * 100000) / 1000 + '%';
+  const m = ZM(g) / g.C, x0 = Math.max(0, X(g, -m)), x1 = Math.min(g.W, X(g, g.nx + m)), y0 = Math.max(0, Yd(g, g.ny + m)), y1 = Math.min(g.H, Yd(g, -m));
+  return '<div class="lgtz" aria-hidden="true" style="left:' + pc(x0, g.W) + ';top:' + pc(y0, g.H) + ';width:' + pc(x1 - x0, g.W) + ';height:' + pc(y1 - y0, g.H) + '"></div>';
+}
+/* on paper the squares are at least 5 mm (6 mm, more when the drawing's numbers would print under about 9 pt) */
+const paperMM = p => { const g = geom(p), sq = Math.max(6, 3.25 * g.C / FS); return Math.round(g.W / g.C * sq * 10) / 10; };
+/* a graph of the all-multiple-choice paper: its numbers at 9 pt or more, as the blank grid's (28 Nov 2026, ruling 26: they printed at
+   7.9 pt, the drawing shrunk to its column): its width in mm, the numbers FS units of it. At most CHOICE_H units tall — 58 mm at
+   that size, so the four, two by two, take about half a page (29 Nov 2026, the lead's K5): drawn with svg(p, …, {fit: CHOICE_H}) */
+const CHOICE_H = Math.floor(58 / (3.2 / FS));
+const choiceMM = p => { const g = geom(p, CHOICE_H); return Math.ceil(3.2 * g.W / FS * 10) / 10; };
+/* the key, drawn, with its words under it (the teacher reads both; a screen reader the label) */
+function keyHtml(p) { const S = spec(p), t = two(p); return '<span class="lgkey">' + svg(p, t.map(q => [kstr(q.x), kstr(q.y)]), { mode: 'key', line: S.m && S.b ? { m: kstr(S.m), b: kstr(S.b) } : null }) + '<span class="lgkw">' + esc(keyWords(p)) + '</span></span>'; }
+
+/* ---------------------------------------------------------------- the widget (ui.js draws it, wires it and repaints it) */
+const HOW = 'Tap two points on the line. The line is drawn through them.';
+const FULL = 'Three points at most. Tap a point to take it away.';
+function widget(id, p, a, o) {
+  o = o || {}; const g = geom(p);
+  return '<div class="lgw" data-lgw="' + id + '" style="--lgar:' + (Math.round(g.W / g.H * 1000) / 1000) + ';--lgmin:' + Math.ceil(g.W * LGMIN) + 'px"><div class="lgrd" id="lgr' + id + '" aria-hidden="true"></div>' +
+    '<div class="lgg" id="lgg' + id + '" role="application" tabindex="0" data-lg="' + id + '" aria-roledescription="coordinate grid" aria-label="' + esc(o.label || 'Coordinate grid') + '. Arrow keys move one grid line. Space places or takes away a point." aria-describedby="lgy' + id + '">' +
+    svg(p, a, { mode: 'live', cur: o.cur || null }) + '</div>' +
+    '<p class="lghow" id="lgh' + id + '" aria-hidden="true">' + HOW + '</p>' +
+    '<div class="lgacts"><button type="button" class="lgclr" data-lg="' + id + '" data-lgclr="1">Start over</button></div>' +
+    '<div class="nsay" id="lgy' + id + '" aria-live="polite">' + esc(say(p, a)) + '</div><div class="nsay" id="lgk' + id + '" aria-live="polite"></div></div>';
+}
+/* where the keyboard's cursor starts, and where Home takes it: the origin; a domain part, its first end's column on the x-axis */
+function home(p) { const S = spec(p), g = geom(p), i = S.dom ? Math.max(0, Math.min(S.nx, Math.round(toNum(div(sub(S.dom[0], S.x0), S.xs))))) : g.i0; return { i, j: g.j0 }; }
+function at(p, i, j) { const S = spec(p); return ptw(gx(S, i), gy(S, j)); }
+/* a point's intersection {i, j} (−1 when it is not on one), and an intersection's point as exact strings */
+function idx(p, x, y) { const S = spec(p), qx = num(x), qy = num(y); return { i: qx ? ix(S, qx) : -1, j: qy ? jy(S, qy) : -1 }; }
+function pointAt(p, i, j) { const S = spec(p); return [kstr(gx(S, i)), kstr(gy(S, j))]; }
+/* the cursor in words, for a screen reader as it moves: "(2, −1)", "(0, 2), a point" */
+function cursorWords(p, a, i, j) { return at(p, i, j) + (idxOf(p, a, i, j) >= 0 ? ', a point' : ''); }
+
+/* ---------------------------------------------------------------- paper */
+const INSTR = 'Graph the line on the grid.';
+const MC_LINE = 'Which graph shows the line?';
+function blankHtml(p) { return '<div class="plg">' + svg(p, null, { mode: 'blank', cls: 'lg-paper', paper: paperMM(p) }) + '</div>'; }
+
+/* ---------------------------------------------------------------- the four graphs of an all-multiple-choice paper
+   the key and three wrong lines: the unit's (lines {m, b, domain?}, each a named mistake, the likeliest first), then the kit's —
+   the slope's sign flipped; rise and run swapped (m → 1/m); b negated; then, if one of those is the key or another choice, or
+   shows nothing on the window, m + 1, b + 1, b − 1. A choice keeps the part's domain unless it gives its own. Each differs from
+   the key and the others, and shows at least a square of line on the part's own window. */
+function asLine(S, l) {
+  if (!l || typeof l !== 'object') return null; const src = l.line && typeof l.line === 'object' ? l.line : l;
+  const m = num(src.m), b = num(src.b); if (!m || !b) return null;
+  const d = l.domain !== undefined ? l.domain : src.domain, dom = d === undefined ? S.dom : Array.isArray(d) && d.length === 2 && num(d[0]) && num(d[1]) ? [num(d[0]), num(d[1])] : null;
+  return { m, b, dom };
+}
+/* the four graphs are drawn alike, each line across the window (28 Nov 2026, ruling 20: a choice drawn as a shorter segment, the
+   key's among them, gave it away) — so two choices are the same when their lines are, whatever domains they were given */
+const canonLine = l => kstr(l.m) + '|' + kstr(l.b);
+function shows(p, l) { const g = geom(p), s = seg(g, l, null); return !!s && Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]) >= g.C * 0.99; }
+function defaults(p) {
+  const S = spec(p), m = S.m, b = S.b, out = [], L = (mm, bb) => ({ m: mm, b: bb, dom: S.dom });
+  out.push(L(neg(m), b)); if (m.n !== B0) out.push(L(div(ONE, m), b)); if (b.n !== B0) out.push(L(m, neg(b)));
+  out.push(L(add(m, ONE), b), L(m, add(b, ONE)), L(m, sub(b, ONE)));
+  return out;
+}
+function choices(p, unitLines) {
+  const S = spec(p); if (!S.m || !S.b) return null;
+  const key = { m: S.m, b: S.b, dom: S.dom }, seen = [canonLine(key)], wrong = [];
+  (unitLines || []).map(l => asLine(S, l)).concat(defaults(p)).forEach(l => {
+    if (wrong.length >= 3 || !l || !shows(p, l)) return; const c = canonLine(l); if (seen.indexOf(c) >= 0) return; seen.push(c); wrong.push(l); });
+  const out = l => ({ m: kstr(l.m), b: kstr(l.b), dom: null });   /* drawn across the window, the key's too */
+  return wrong.length === 3 ? [out(key)].concat(wrong.map(out)) : null;
+}
+/* a choice graph's words (its label), as choices() gives it */
+const choiceWords = (p, l) => { const S = spec(p), L = asLine(S, { m: l.m, b: l.b, domain: l.dom === null ? null : l.dom }); return L ? lineWords(S, L) : ''; };
+
+/* ---------------------------------------------------------------- judging
+   → {v: right | wrong | unread | blank, what, which: 'points' | 'start' | 'slope' | 'domain' | null, rule}
+   lines(part, which, answer, ctx) may give the unit's own words for the one thing that is off; else the kit's */
+const ONE_PT = 'Place a second point. Two points make a line.', SAME = 'Your two points are the same point. Place the second one somewhere else on the line.';
+function slopeMove(m) {                                             /* "go down 3 and right 4" */
+  if (m.n === B0) return 'stay at the same height';
+  const up = m.n > B0 ? 'go up ' : 'go down ', r = (m.n < B0 ? -m.n : m.n).toString();
+  return up + r + ' and right ' + m.d.toString();
+}
+function defaultLine(p, which) {
+  const S = spec(p), st = startOf(S), fromZero = !S.dom || eq(S.dom[0], ZERO);
+  if (which === 'points') return 'These three points are not on one line. Check each one: put its x into the equation and see if you get its y.';
+  if (which === 'start') return fromZero ? 'Your line misses the y-intercept, ' + ptw(st.x, st.y) + '. Plot the point where x is 0 first.'
+    : 'Your graph misses its first point, where x is ' + fmt(st.x) + '. Find y there, and plot that point first.';
+  if (which === 'slope') return S.m.n === B0 ? 'Your line goes through the start, but it is not flat. A slope of 0 keeps y the same for every x.'
+    : 'Your line goes through the start, but its slope is not ' + fq(S.m, S.frac) + '. From the start, ' + slopeMove(S.m) + '.';
+  return 'That is the right line, but a point is outside the graph, which runs from x = ' + fmt(S.dom[0]) + ' to x = ' + fmt(S.dom[1]) + '. Place your points there.';
+}
+function judge(p, a, ctx, lines) {
+  const S = spec(p), P = ptsOf(p, a), raw = Array.isArray(a) ? a.filter(q => Array.isArray(q) && q.length === 2 && num(q[0]) && num(q[1])) : [];
+  if (!P.length) return { v: 'blank', what: [] };
+  if (P.length === 1) return { v: 'unread', what: [raw.length >= 2 ? SAME : ONE_PT] };
+  if (!S.m || !S.b) return { v: 'unread', what: ['This graph has no key.'] };
+  const K = { m: S.m, b: S.b }, st = startOf(S), L = lineThrough(P[0], P[1]);
+  let which = null;
+  if (!collinear(P)) which = 'points';
+  else if (P.every(q => onLine(K, q))) which = P.every(q => inDom(S, q.x)) ? null : 'domain';
+  else if (!onLine(L, st)) which = 'start';
+  else which = 'slope';
+  if (!which) return { v: 'right', what: [] };
+  let w = ''; try { w = lines ? lines(p, which, norm(p, a), ctx || {}) || '' : ''; } catch (e) { w = ''; }
+  return { v: 'wrong', what: [w || defaultLine(p, which)], which, rule: rungs(p).notice };
+}
+/* the three rungs a part without its own: the start point, one move with the slope, the line — Hint 3 ends with a check, and then
+   the line drawn with its words (ui.js draws the key under the last line) */
+function rungs(p) {
+  const S = spec(p), all = keyGrid(p), st = startOf(S);
+  const s = all.find(q => eq(q.x, st.x) && eq(q.y, st.y)) || all[0] || { x: st.x, y: st.y }, k = all.indexOf(s), n = all[k + 1] || all[k - 1] || s;
+  const isStart = eq(s.x, st.x), fromZero = !S.dom || eq(S.dom[0], ZERO);
+  const prod = (m, x) => fq(m, S.frac) + ' · ' + (x.n < B0 ? '(' + fmt(x) + ')' : fmt(x)), plus = b => b.n < B0 ? ' − ' + fmt(neg(b)) : ' + ' + fmt(b);
+  const rise = sub(n.y, s.y), run = sub(n.x, s.x), r = rise.n < B0 ? neg(rise) : rise, u = run.n < B0 ? neg(run) : run;
+  const mv = (rise.n === B0 ? 'stay level' : (rise.n > B0 ? 'go up ' : 'go down ') + fmt(r)) + ' and ' + (run.n > B0 ? 'right ' : 'left ') + fmt(u);
+  const startSay = isStart && fromZero ? 'Plot the y-intercept, ' + ptw(s.x, s.y) + '. Why: the y-intercept is the point of the line where x is 0.'
+    : 'Plot the point where x is ' + fmt(s.x) + ': ' + ptw(s.x, s.y) + '. Why: when x is ' + fmt(s.x) + ', y = ' + prod(S.m, s.x) + plus(S.b) + ' = ' + fmt(s.y) + '.';
+  const notice = fromZero ? 'Start with the y-intercept, the point where x is 0. Then move with the slope, the rise over the run, to a second point.'
+    : 'Start with the graph\'s first point, where x is ' + fmt(S.dom[0]) + '. Then move with the slope, the rise over the run, to a second point.';
+  const draw = S.dom ? 'Draw the segment from ' + ptw(S.dom[0], keyY(S, S.dom[0])) + ' to ' + ptw(S.dom[1], keyY(S, S.dom[1])) + '.' : 'Draw the line through ' + ptw(s.x, s.y) + ' and ' + ptw(n.x, n.y) + '.';
+  const chk = 'Check: when x is ' + fmt(n.x) + ', y = ' + prod(S.m, n.x) + plus(S.b) + ' = ' + fmt(n.y) + '. The point ' + ptw(n.x, n.y) + ' is on the line.';
+  return { notice, first: { say: startSay, ex: null },
+    steps: [{ say: startSay, ex: null }, { say: 'Move with the slope, ' + fq(S.m, S.frac) + ': ' + mv + ', to ' + ptw(n.x, n.y) + '. Why: the slope is the rise over the run.', ex: null },
+      { say: draw, ex: null }, { say: chk, ex: null }] };
+}
+/* an answer as text, back to points (the test as drawn: Tally's readable text) — "lgraph:0,2|4,-1", "(0, 2), (4, −1)" or JSON pairs */
+function parseAnswer(p, t) {
+  if (Array.isArray(t)) return norm(p, t);
+  let s = String(t == null ? '' : t).trim().replace(/−/g, '-'); if (!s) return [];
+  if (/^\[/.test(s)) { try { return norm(p, JSON.parse(s)); } catch (e) { return []; } }
+  s = s.replace(/^lgraph:/, '');
+  const pairs = /\(/.test(s) ? (s.match(/\(\s*[^()]+?\s*\)/g) || []).map(x => x.replace(/[()]/g, '').split(',')) : s.split('|').map(x => x.split(','));
+  return norm(p, pairs.map(q => q.map(v => String(v).trim())));
+}
+
+const api = { spec, check, num, kstr, fmt, ptw, norm, ptsOf, empty, done, toggle, move, keyGrid, two, startOf, say, keyWords, keyText, keyAns, wrongAns, eqWords, svg, geom, hit, home, at, idx, pointAt, cursorWords,
+  keyHtml, widget, HOW, FULL, blankHtml, paperMM, choiceMM, CHOICE_H, INSTR, MC_LINE, choices, defaults, choiceWords, judge, rungs, defaultLine, parseAnswer, FS, PR, WT };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else { const K = root.Kit = root.Kit || {}; K.LG = api; }
+})(this);
+</script>
 <script>/* Practice-test kit: the judge (15 Nov 2026). What ui.js did to judge an answer, moved here unchanged so the practice page and
    the site's side of a test (exam/server.js) judge with one source and can never disagree on an answer: a part's boxes, a
    blank, "can't read this yet", the unit's own judge, equivalent forms (core.js Kit.Ans), and what Finish does to a part in
    "Like the real test". Pure: no DOM, no page state — the context (ui.js ctxOf) is passed in by whoever calls it.
-     var J = Kit.Judge({U: window.Unit, V: Unit.view, K: Kit, NL: Kit.NL, CG: Kit.CG});
-     J.answered(it, a)              is the part answered (every box filled; a point placed; a circle graph done)
+     var J = Kit.Judge({U: window.Unit, V: Unit.view, K: Kit, NL: Kit.NL, CG: Kit.CG, LG: Kit.LG});
+     J.answered(it, a)              is the part answered (every box filled; a point placed; a circle graph done; two points on a grid)
      J.judge(it, a, ctx, tries)     → {v: right|form|wrong|unread|blank, what, …}   (ui.js judgeAns)
      J.atFinish(it, a, ctx, tries)  → {v: right|wrong|blank|unread, f, msg?}   what Finish makes of it on "Like the real test":
                                       a blank or unreadable answer is marked wrong with msg as its note; an "Almost" is not right
-   it: {type: 'text'|'mc'|'multi'|'nline'|'cgraph', x: the part (or the item, for mc and multi)}; a: the answer as the page keeps it.
-   A browser script (Kit.Judge, after core.js, nline.js and cgraph.js; before ui.js) and a Node module ({Judge, plainText}). */
+   it: {type: 'text'|'mc'|'multi'|'nline'|'cgraph'|'lgraph', x: the part (or the item, for mc and multi)}; a: the answer as the page keeps it.
+   A browser script (Kit.Judge, after core.js, nline.js, cgraph.js and lgraph.js; before ui.js) and a Node module ({Judge, plainText}).
+   A caller that gives no LG (a line on a grid, 27 Nov 2026) gets the kit's own, required beside this file under Node. */
 (function (root) {
 'use strict';
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -2062,11 +2646,11 @@ function plainText(h){
     return Object.prototype.hasOwnProperty.call(NAMED, e) ? NAMED[e] : m; }).replace(/&(amp|lt|gt|quot|nbsp)(?![A-Za-z0-9;])/g, function(m, e){ return NAMED[e]; });   /* the old ones a parser reads without their ";" */
 }
 function Judge(o){
-var U = o.U, V = o.V || U.view, K = o.K, NL = o.NL || K.NL, CG = o.CG || K.CG;
+var U = o.U, V = o.V || U.view, K = o.K, NL = o.NL || K.NL, CG = o.CG || K.CG, LG = o.LG || K.LG || lgNode();
 /* ---- several boxes in one part (ui.js, 15 Nov 2026): view.boxes(part), two or more; fewer is the one box of before */
 var BOXES = typeof WeakMap === 'function' ? new WeakMap() : null;
 function boxesOf(p){
-  if (!p || p.kind === 'mc' || p.kind === 'nline' || p.kind === 'cgraph') return null;
+  if (!p || p.kind === 'mc' || p.kind === 'nline' || p.kind === 'cgraph' || p.kind === 'lgraph') return null;
   if (BOXES && BOXES.has(p)) return BOXES.get(p);
   var b = null; try { b = V.boxes ? V.boxes(p) : null; } catch(e){ b = null; }
   if (!b && Array.isArray(p.boxes)) b = p.boxes;
@@ -2079,10 +2663,11 @@ function boxAns(p, a){                                     /* a part's answer as
 }
 function boxSay(bx, k){ var s = bx.say || plainText(bx.pre || '').replace(/\s*=\s*$/, '').trim() || plainText(bx.unit || '').trim(); return s || 'box ' + (k + 1); }
 function answered(it, a){ if (it.type === 'text' && boxesOf(it.x)) return boxAns(it.x, a).every(function(v){ return v.trim() !== ''; });   /* several boxes: every one filled */
-  return it.type === 'multi' ? !!(a && a.length) : it.type === 'nline' ? !NL.empty(a) : it.type === 'cgraph' ? CG.done(it.x, a) : a != null && String(a).trim() !== ''; }
+  return it.type === 'multi' ? !!(a && a.length) : it.type === 'nline' ? NL.complete(a) : it.type === 'cgraph' ? CG.done(it.x, a) : it.type === 'lgraph' ? LG.done(it.x, a) : a != null && String(a).trim() !== ''; }
 function judge(it, a, ctx, tries){
   if (it.type === 'nline'){ try { return NL.judge(it.x, a, ctx, U.judge.nline); } catch(e){ return {v: 'unread', what: ['Place the point, then choose a dot and an arrow.']}; } }
   if (it.type === 'cgraph'){ try { return CG.judge(it.x, a, ctx, U.judge.cgraph); } catch(e){ return {v: 'unread', what: ['Draw the lines, then name every sector.']}; } }
+  if (it.type === 'lgraph'){ try { return LG.judge(it.x, a, ctx, U.judge.lgraph); } catch(e){ return {v: 'unread', what: ['Place two points on the grid.']}; } }
   var B = it.type === 'text' ? boxesOf(it.x) : null;
   if (B){                                                   /* several boxes: all blank is blank; some blank is not a try yet */
     var bs = boxAns(it.x, a), empty = bs.map(function(v){ return v.trim() === ''; });
@@ -2152,11 +2737,14 @@ function equivBoxes(it, a, f){
 }
 return {boxesOf: boxesOf, boxAns: boxAns, boxSay: boxSay, answered: answered, judge: judge, atFinish: atFinish, formOf: formOf, tidy: tidy, equivUp: equivUp, boxForm: boxForm, boxKeys: boxKeys, equivBoxes: equivBoxes, plainText: plainText};
 }
+/* under Node a caller written before lgraph.js (27 Nov 2026) passes no LG: the kit's own, beside this file; in a page Kit.LG is there */
+function lgNode(){ try { return typeof module !== 'undefined' && module.exports && typeof require === 'function' ? require('./lgraph.js') : null; } catch(e){ return null; } }
 Judge.plainText = plainText;
 if (typeof module !== 'undefined' && module.exports) module.exports = {Judge: Judge, plainText: plainText};
 else { var Kt = root.Kit = root.Kit || {}; Kt.Judge = Judge; }
 })(this);
 </script>
+<script>window.KIT_KEYSET=["−","."];</script>
 <script type="text/x-kit-held" data-kit="pager.js">/* Practice-test kit: one question at a time, as on the FAST (pager.js, 14 Nov 2026).
    Croix, 14 Nov 2026: "Can you change my practice tests to be same style that the fast practice on my page is. So one question
    per page in the same style as the actual fast test." — and the lesson sets too: the whole practice test, a section, My misses
@@ -2871,7 +3459,7 @@ K.Scratch = function(host){
 /* approvals (approvals.js, 8 Nov 2026): on the site the page waits for the list of disapproved questions (at most a moment) before it draws */
 if (window.Kit && window.Kit.Approvals && window.Kit.Approvals.hold(kitPage)) return;
 var U = window.Unit, K = window.Kit, V = U.view, AP = K.Approvals || null;
-var J = K.Judge({U: U, V: V, K: K, NL: K.NL, CG: K.CG});   /* the judge (judge.js, 15 Nov 2026): one source for the page and the site */
+var J = K.Judge({U: U, V: V, K: K, NL: K.NL, CG: K.CG, LG: K.LG});   /* the judge (judge.js, 15 Nov 2026): one source for the page and the site */
 /* the test (15 Nov 2026; practice/exam/DESIGN.md): window.KIT_EXAM is set only by the test page (exam.js), whose unit is the stub
    (exam_unit.js). Then the set is the test, nothing is judged here, and Finish hands the answers to exam.js */
 var EXAM = window.KIT_EXAM || null; if (EXAM && K.ExamUnit) J = K.ExamUnit.judge(J);
@@ -3028,6 +3616,35 @@ function boxesHtml(p, id, lab, B){
   return flabHtml(p, id) + '<div class="ans boxes" role="group" aria-label="Answer to question ' + esc(lab) + ', ' + B.length + ' boxes"><span class="bxs">' + row + '</span>' +
     '<span class="acts"><button type="button" class="chk go" data-check="' + id + '" aria-label="Check ' + lab + '">Check</button><span class="hslot" id="hs' + id + '"></span></span><span class="rd" id="rd' + id + '" aria-live="polite"></span></div>';
 }
+/* ---- the boxes' line (27 Nov 2026, the lead's ruling after A7 Unit 10's Q9(a), four labeled boxes on a 360 px phone): a part's
+   boxes keep one line while they fit; when they do not, they wrap as even columns — every label-and-box pair the same width, as
+   many to a row as fit, each label on its box's row. A pair at its narrowest is its label, its unit and its box at its least width
+   (kit.css: 4.5rem), with the gaps between. A row that fits is left exactly as drawn (one line, kit.css); one that does not gets
+   .bxcols and --bxc, its number of columns. Fitted when a part is drawn, when a row's width changes (a turn of the phone, the pager
+   showing the question) or a label's does (its math typeset, the fonts arriving): a ResizeObserver, the change made on the next
+   frame. */
+function bxFit(a){
+  var r = a && a.querySelector('.bxs'); if (!r) return;
+  var cs = getComputedStyle(a), A = a.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); if (!(A > 0)) return;
+  var gap = parseFloat(getComputedStyle(r).columnGap) || 0, ws = [];
+  Array.prototype.forEach.call(r.children, function(bx){ if (!bx.classList.contains('bx')) return; var g = parseFloat(getComputedStyle(bx).columnGap) || 0, w = 0, n = 0;
+    Array.prototype.forEach.call(bx.children, function(c){ if (c.classList.contains('pv')) return; n++; w += c.tagName === 'INPUT' ? (parseFloat(getComputedStyle(c).minWidth) || 0) : c.getBoundingClientRect().width; });
+    ws.push(w + g * Math.max(0, n - 1)); });
+  if (ws.length < 2) return;
+  var one = ws.reduce(function(s, w){ return s + w; }, 0) + gap * (ws.length - 1);
+  var cols = one <= A + 0.5 ? 0 : Math.max(1, Math.min(ws.length - 1, Math.floor((A + gap + 0.5) / (Math.max.apply(null, ws) + gap))));
+  var was = r.className + '|' + r.style.getPropertyValue('--bxc');
+  if (cols){ if (!r.classList.contains('bxcols')) r.classList.add('bxcols'); if (r.style.getPropertyValue('--bxc') !== String(cols)) r.style.setProperty('--bxc', String(cols)); }
+  else if (r.classList.contains('bxcols')){ r.classList.remove('bxcols'); r.style.removeProperty('--bxc'); if (!r.getAttribute('style')) r.removeAttribute('style'); }
+  if (was !== r.className + '|' + r.style.getPropertyValue('--bxc') && typeof keysRefit === 'function') keysRefit(a);   /* the keypad follows its box's row */
+}
+var BXW = typeof WeakMap === 'function' ? new WeakMap() : null, BXQ = null;
+var BXRO = typeof ResizeObserver === 'function' ? new ResizeObserver(function(es){
+  es.forEach(function(e){ var w = Math.round(e.contentRect.width), a = e.target.closest ? e.target.closest('.ans.boxes') : null; if (!a || (BXW && BXW.get(e.target) === w)) return; if (BXW) BXW.set(e.target, w);
+    if (!BXQ){ BXQ = []; requestAnimationFrame(function(){ var q = BXQ; BXQ = null; q.forEach(bxFit); }); } if (BXQ.indexOf(a) < 0) BXQ.push(a); }); }) : null;
+function bxWatch(root){ if (!root) return; Array.prototype.forEach.call(root.querySelectorAll('.ans.boxes'), function(a){ bxFit(a);
+  if (BXRO){ BXRO.observe(a); Array.prototype.forEach.call(a.querySelectorAll('.bx .pre, .bx .unit'), function(l){ BXRO.observe(l); }); } }); }
+if (!BXRO) window.addEventListener('resize', function(){ bxWatch(document); });
 function inputHtml(p, id, lab){
   var B = boxesOf(p); if (B) return boxesHtml(p, id, lab, B);
   var pre = V.pre(p), unit = V.unit(p), ph = V.placeholder(p), fl = formOf(p).label;
@@ -3051,13 +3668,15 @@ function partHtml(p, id, solo, lab, lone){
   /* a lone graph to build (a Cadence item with one part) still says what to do: its line, without a second "1 pt" */
   if (solo && p.kind === 'nline') return '<div class="prt nlp solo" data-host="' + id + '"><div class="line nlsolo"><span class="st">' + V.line(p) + '</span></div>' + nlHtml(p, id, lab) + '</div>';
   if (solo && p.kind === 'cgraph') return '<div class="prt cgp solo" data-host="' + id + '"><div class="line nlsolo"><span class="st">' + V.line(p) + '</span></div>' + cgHtml(p, id, lab) + '</div>';
-  var line = solo ? '' : '<div class="line" id="ln' + id + '">' + (p.label && !lone ? '<b class="lab">' + p.label + '.</b>' : '<b class="lab" aria-hidden="true"></b>') + '<span class="st">' + V.line(p) + '</span>' + (p.label ? '<span class="pt">1 pt</span>' : '') + '</div>';
+  if (solo && p.kind === 'lgraph') return '<div class="prt lgp solo" data-host="' + id + '"><div class="line nlsolo"><span class="st">' + lgLine(p) + '</span></div>' + lgHtml(p, id, lab) + '</div>';
+  var line = solo ? '' : '<div class="line" id="ln' + id + '">' + (p.label && !lone ? '<b class="lab">' + p.label + '.</b>' : '<b class="lab" aria-hidden="true"></b>') + '<span class="st">' + (p.kind === 'lgraph' ? lgLine(p) : V.line(p)) + '</span>' + (p.label ? '<span class="pt">1 pt</span>' : '') + '</div>';
   if (p.kind === 'mc') return '<div class="prt mcp" data-host="' + id + '">' + line + choicesHtml(p, id, lab, false) + '</div>';
   if (p.kind === 'nline') return '<div class="prt nlp' + (solo ? ' solo' : '') + '" data-host="' + id + '">' + line + nlHtml(p, id, lab) + '</div>';
   if (p.kind === 'cgraph') return '<div class="prt cgp' + (solo ? ' solo' : '') + '" data-host="' + id + '">' + line + cgHtml(p, id, lab) + '</div>';
+  if (p.kind === 'lgraph') return '<div class="prt lgp' + (solo ? ' solo' : '') + '" data-host="' + id + '">' + line + lgHtml(p, id, lab) + '</div>';
   return '<div class="prt' + (solo ? ' solo' : '') + '" data-host="' + id + '">' + line + inputHtml(p, id, lab) + tailHtml(id) + '</div>';
 }
-function textType(p){ return p.kind === 'mc' ? 'mc' : p.kind === 'nline' ? 'nline' : p.kind === 'cgraph' ? 'cgraph' : 'text'; }
+function textType(p){ return p.kind === 'mc' ? 'mc' : p.kind === 'nline' ? 'nline' : p.kind === 'cgraph' ? 'cgraph' : p.kind === 'lgraph' ? 'lgraph' : 'text'; }
 /* ---- a number-line graph the student builds (kind 'nline', kit/nline.js; 7 Nov 2026, Croix: "make them graph inequalities with
    an open or closed dot and an arrow instead of just describing them"): the line with a tap zone per tick (or drag, or ← → on
    the keyboard), then Dot · Open | Closed and Arrow · Left | Right; the ray draws as soon as a point and a direction exist. No
@@ -3066,7 +3685,7 @@ function textType(p){ return p.kind === 'mc' ? 'mc' : p.kind === 'nline' ? 'nlin
 var NL = K.NL;
 function nlHtml(p, id, lab){
   var tk = teacherPage() ? '<div class="nltk" translate="no"><span class="kl">Key</span>' + NL.keyHtml(p) + '</div>' : '';
-  return NL.widget(id, p, S && S.ans[id], {label: 'Boundary point, question ' + lab}) + '<div class="ckrow"><button type="button" class="chk go" data-check="' + id + '" aria-label="Check ' + lab + '">Check</button><span class="hslot" id="hs' + id + '"></span></div>' + tk + tailHtml(id);
+  return NL.widget(id, p, S && S.ans[id], {label: 'Boundary point, question ' + lab, quiet: !!(S && S.done)}) + '<div class="ckrow"><button type="button" class="chk go" data-check="' + id + '" aria-label="Check ' + lab + '">Check</button><span class="hslot" id="hs' + id + '"></span></div>' + tk + tailHtml(id);
 }
 function nlPaint(it){
   var w = document.querySelector('[data-nlw="' + it.id + '"]'); if (!w) return;
@@ -3079,6 +3698,10 @@ function nlPaint(it){
     Array.prototype.forEach.call(bs, function(b){ var on = b.getAttribute('data-nl' + k) === cur[k]; any = any || on; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.disabled = lock; });
     if (!any && bs[0]) bs[0].tabIndex = 0; });
   var sy = $('nls' + it.id); if (sy) sy.textContent = NL.say(it.x, g);
+  /* what the graph still lacks, in sight under its controls, and the control it is ringed (30 Nov 2026): never once the set is done */
+  var lk = S.done || lock ? '' : NL.lacks(g), nd = $('nln' + it.id);
+  if (lk) w.setAttribute('data-need', lk); else w.removeAttribute('data-need');
+  if (nd){ nd.textContent = lk ? NL.need(g) : ''; nd.hidden = !lk; }
 }
 function nlSet(id, patch){
   var it = byId(id); if (!it || it.type !== 'nline') return;
@@ -3222,8 +3845,113 @@ document.addEventListener('keydown', function(e){
      take a name off a sector already named — a graph could not be named in order with the keys (15 Nov 2026, M7 Unit 7's review) */
   if (to < 0 || grp[to].disabled) return; e.preventDefault(); grp[to].focus();
 });
+/* ---- a line the student graphs on a coordinate grid (kind 'lgraph', kit/lgraph.js; 27 Nov 2026 — asked how a student answers
+   "Graph the line", Croix chose "Plot on a grid"). The grid is one Tab stop (role=application: ← → ↑ ↓ move a cursor one grid line,
+   Home to the origin — a domain part's, its first end's column — and Space or Enter places or takes away a point at the cursor); a
+   tap or a click snaps to the nearest intersection and places a point there on release, the same on a point takes it away, a
+   drag moves one, and while the pointer is down a ghost point and its row and column follow the nearest intersection with the
+   readout. Two points draw the line (a domain part: between the domain's ends); a third is the check; never a fourth. Start
+   over clears it. No typing, so no keypad. The answer is the points placed, [[x, y], …] as exact strings in the order placed;
+   Check and the ladder are the kit's. */
+var LG = K.LG, LGUI = {};
+/* the hand's state on a grid (the cursor, the ghost, the line under it): per part, and afresh when the part's grid is another (a new
+   set can put a smaller story grid under the same question, and a cursor from the last one would sit off it) */
+function lgSig(p){ return JSON.stringify([p && p.grid || null, p && p.domain || null]); }
+function lgUi(id, p){
+  if (p && LGUI[id] && LGUI[id].sig !== lgSig(p)) delete LGUI[id];
+  if (!LGUI[id]){ var it = p ? null : byId(id), q = p || (it && it.x) || {}; LGUI[id] = {cur: LG.home(q), ghost: null, note: '', sig: lgSig(q)}; }
+  return LGUI[id];
+}
+function lgLine(p){ var l = V.line(p); return l || LG.INSTR; }      /* "Graph the line on the grid." when the unit gives no line */
+function lgHtml(p, id, lab){
+  var tk = teacherPage() ? '<div class="nltk lgtk" translate="no"><span class="kl">Key</span>' + LG.keyHtml(p) + '</div>' : '', u = lgUi(id, p);
+  return LG.widget(id, p, S && S.ans[id], {label: 'Coordinate grid, question ' + lab, cur: u.cur}) + '<div class="ckrow"><button type="button" class="chk go" data-check="' + id + '" aria-label="Check ' + lab + '">Check</button><span class="hslot" id="hs' + id + '"></span></div>' + tk + tailHtml(id);
+}
+function lgLock(it){ var R = S.res[it.id]; return !!(R && R.v === 'right') || !!(EXAM && S.done); }
+function lgPaint(it, svgOnly){
+  var w = document.querySelector('[data-lgw="' + it.id + '"]'); if (!w) return;
+  var a = LG.norm(it.x, S.ans[it.id]), lock = lgLock(it), u = lgUi(it.id, it.x), c = $('lgg' + it.id), gm = LG.geom(it.x);
+  u.cur = {i: Math.max(0, Math.min(gm.nx, u.cur.i)), j: Math.max(0, Math.min(gm.ny, u.cur.j))};
+  c.innerHTML = LG.svg(it.x, a, {mode: 'live', cur: u.cur, ghost: u.ghost}); c.setAttribute('aria-disabled', String(lock)); w.classList.toggle('locked', lock);
+  var rd = $('lgr' + it.id), g = u.ghost; if (rd){ rd.textContent = g ? LG.at(it.x, g.i, g.j) : ''; rd.classList.toggle('on', !!g); rd.classList.toggle('r', !!g && g.i < gm.nx / 2); }   /* the readout on the side away from the ghost */
+  if (svgOnly) return;
+  var hw = $('lgh' + it.id); if (hw) hw.textContent = u.note || LG.HOW;
+  var cl = w.querySelector('.lgclr'); if (cl) cl.disabled = lock || !a.length;
+  var sy = $('lgy' + it.id); if (sy) sy.textContent = (u.note ? u.note + ' ' : '') + LG.say(it.x, a);
+}
+function lgSet(id, a2, note){
+  var it = byId(id); if (!it || it.type !== 'lgraph' || lgLock(it)) return;
+  var u = lgUi(id, it.x), a = LG.norm(it.x, a2); u.note = note || '';
+  if (sameAns(LG.norm(it.x, S.ans[id]), a) && S.ans[id]) { lgPaint(it); return; }
+  S.ans[id] = a;
+  if (!S.running && !S.done && !it.extra) start();
+  if (FLASH[id]){ delete FLASH[id]; paintItem(it); }
+  lgPaint(it); save(); paintProgress(); paintScore(true);
+}
+function lgHas(it, q){ return LG.ptsOf(it.x, S.ans[it.id]).some(function(p){ return p.i === q.i && p.j === q.j; }); }
+function lgPlace(it, q){                                   /* a point placed or taken away at an intersection; never a fourth */
+  var a = LG.norm(it.x, S.ans[it.id]);
+  if (!lgHas(it, q) && a.length >= 3){ lgSet(it.id, a, LG.FULL); return; }
+  lgSet(it.id, LG.toggle(it.x, a, q.i, q.j));
+}
+var LGDRAG = null, LGPTR = false;
+/* the keyboard's cursor and the focus ring show while the keyboard is in use on a grid (a Tab to it, an arrow, Space), never after
+   a tap — Chrome counts the focus a tap gives as the keyboard's, and a ring would sit on the point just placed. The mark is a class
+   on <html> (lgkb), so a question's own markup is the same however it was answered */
+function lgKb(on){ document.documentElement.classList.toggle('lgkb', !!on); }
+document.addEventListener('focusin', function(e){ var t = e.target; if (t && t.classList && t.classList.contains('lgg') && !LGPTR) lgKb(true); });
+function lgHit(c, ev){ var it = byId(c.dataset.lg), svg = c.querySelector('svg'); if (!it || !svg) return null; var r = svg.getBoundingClientRect(); if (!r.width) return null; var g = LG.geom(it.x);
+  return {it: it, h: LG.hit(it.x, (ev.clientX - r.left) / r.width * g.W, (ev.clientY - r.top) / r.height * g.H)}; }
+document.addEventListener('pointerdown', function(e){
+  var c = e.target && e.target.closest && e.target.closest('.lgg'); if (!c || c.getAttribute('aria-disabled') === 'true') return;
+  if (e.button != null && e.button > 0) return;
+  var q = lgHit(c, e); if (!q || !q.h.zone) return;                                  /* the numbers and the names: a touch there scrolls */
+  var it = q.it, u = lgUi(it.id, it.x), at = {i: q.h.i, j: q.h.j};
+  e.preventDefault(); lgKb(false); LGPTR = true; c.focus({preventScroll: true}); LGPTR = false;   /* a tap is not the keyboard: no cursor, no ring */
+  LGDRAG = {c: c, id: it.id, pid: e.pointerId, from: lgHas(it, at) ? at : null, at: at}; u.ghost = at; u.cur = at;
+  try { c.setPointerCapture(e.pointerId); } catch(x){}
+  lgPaint(it, true);
+});
+document.addEventListener('pointermove', function(e){
+  if (!LGDRAG || e.pointerId !== LGDRAG.pid) return; var q = lgHit(LGDRAG.c, e); if (!q) return;
+  var at = {i: q.h.i, j: q.h.j}; if (at.i === LGDRAG.at.i && at.j === LGDRAG.at.j) return;
+  LGDRAG.at = at; var u = lgUi(LGDRAG.id); u.ghost = at; u.cur = at; lgPaint(q.it, true);
+});
+document.addEventListener('pointerup', function(e){
+  if (!LGDRAG || e.pointerId !== LGDRAG.pid) return; var d = LGDRAG; LGDRAG = null;
+  var it = byId(d.id); if (!it) return; var u = lgUi(d.id, it.x), a = LG.norm(it.x, S.ans[it.id]), busy = lgHas(it, d.at); u.ghost = null; u.cur = d.at;
+  if (d.from == null){ if (!busy) lgPlace(it, d.at); else lgPaint(it); }              /* released on a point it did not start on: nothing */
+  else if (d.at.i === d.from.i && d.at.j === d.from.j) lgSet(it.id, LG.toggle(it.x, a, d.at.i, d.at.j));
+  else if (!busy) lgSet(it.id, LG.move(it.x, a, d.from, d.at));
+  else lgPaint(it);
+});
+document.addEventListener('pointercancel', function(){ if (!LGDRAG) return; var it = byId(LGDRAG.id); lgUi(LGDRAG.id).ghost = null; LGDRAG = null; if (it) lgPaint(it); });
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest && e.target.closest('[data-lgclr]'); if (!b || b.disabled) return;
+  var id = b.dataset.lg, it = byId(id); if (!it) return; var u = lgUi(id, it.x); u.cur = LG.home(it.x); u.ghost = null;
+  lgSet(id, []); var c0 = $('lgg' + id); if (c0) c0.focus({preventScroll: true});
+});
+document.addEventListener('keydown', function(e){
+  var t = e.target; if (!t || !t.classList || !t.classList.contains('lgg')) return;
+  var it = byId(t.dataset.lg); if (!it || t.getAttribute('aria-disabled') === 'true') return;
+  var u = lgUi(it.id, it.x), g = LG.geom(it.x), c = u.cur, n = null;
+  if (e.key === 'ArrowRight') n = {i: Math.min(g.nx, c.i + 1), j: c.j}; else if (e.key === 'ArrowLeft') n = {i: Math.max(0, c.i - 1), j: c.j};
+  else if (e.key === 'ArrowUp') n = {i: c.i, j: Math.min(g.ny, c.j + 1)}; else if (e.key === 'ArrowDown') n = {i: c.i, j: Math.max(0, c.j - 1)};
+  else if (e.key === 'Home') n = LG.home(it.x);
+  if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); lgKb(true); lgPlace(it, c); return; }
+  if (!n) return; e.preventDefault(); lgKb(true); u.cur = n; lgPaint(it, true); lgSeen(it);
+  var k = $('lgk' + it.id); if (k) k.textContent = LG.cursorWords(it.x, S.ans[it.id], n.i, n.j);
+});
+/* a grid taller than the window (29 Nov 2026, the lead's K7: drawn no smaller than its text's floors, it can be): the keyboard's
+   cursor is kept on the screen, below the stopwatch's bar, the page scrolling with it as the arrow keys move it */
+function lgSeen(it){
+  var r0 = document.querySelector('#lgg' + it.id + ' .lgcur .lgring'); if (!r0) return;
+  var r = r0.getBoundingClientRect(); if (!r.width && !r.height) return;
+  var w = document.querySelector('.watch'), top = (w && w.offsetParent && getComputedStyle(w).position === 'sticky' ? Math.max(0, w.getBoundingClientRect().bottom) : 0) + 12, bot = window.innerHeight - 12;
+  if (r.top < top) window.scrollBy(0, r.top - top); else if (r.bottom > bot) window.scrollBy(0, r.bottom - bot);
+}
 /* the place a student is sent to in a question: its box, its first choice, or its number line */
-function fieldOf(host, id){ return $('a' + id) || host.querySelector('.ch input') || host.querySelector('.nlpt') || host.querySelector('.cgc'); }
+function fieldOf(host, id){ return $('a' + id) || host.querySelector('.ch input') || host.querySelector('.nlpt') || host.querySelector('.cgc') || host.querySelector('.lgg'); }
 function render(){
   DS = build(); ITEMS = []; EX = {}; RULES = {};
   var h = [], qn = 0;
@@ -3253,7 +3981,7 @@ function render(){
     sec.pts = pts;
     h.push('<section class="part" id="sec' + di + '"><div class="sechead"><h2>' + sec.title + '</h2><span class="pts" id="sp' + di + '">' + pts + ' point' + (pts === 1 ? '' : 's') + '</span></div>' + body + '</section>');
   });
-  $('paper').innerHTML = h.join('');
+  $('paper').innerHTML = h.join(''); bxWatch($('paper'));   /* the boxes' line: one line while they fit, else even columns (27 Nov 2026) */
   $('setno').textContent = seed; $('setin').value = seed;
   /* a teacher copy shows the open set's check code beside "Set number", to hold against a printed key (14 Nov 2026) */
   if (teacherPage()){ var sc0 = $('setchk'); if (!sc0){ sc0 = document.createElement('p'); sc0.id = 'setchk'; sc0.className = 'setchk'; sc0.setAttribute('translate', 'no'); $('mMenu').appendChild(sc0); } sc0.textContent = scope === 'all' ? 'Set ' + seed + ' · version ' + U.contentVersion + ' · check ' + setCheck() : ''; sc0.hidden = scope !== 'all'; }   /* its own line at the foot of the ⋯ menu, never translated */
@@ -3312,7 +4040,7 @@ function mountExtra(base){
   if (it.type === 'parts') h = head + partHtml(Object.assign({}, a.x, {label: ''}), id, false, EX[id].lab, true) + '</div>';
   else if (it.type === 'solo') h = head + partHtml(a.x, id, true, EX[id].lab) + '</div>';
   else h = head + '<div class="mcp" data-host="' + id + '">' + choicesHtml(it, id, EX[id].lab, it.type === 'multi') + '</div></div>';
-  var box = $('ag' + base.id); box.innerHTML = h; box.hidden = false;
+  var box = $('ag' + base.id); box.innerHTML = h; box.hidden = false; bxWatch(box);
   restoreOne(EX[id]); paintItem(EX[id]);
 }
 /* "Try a similar one" never brings a disapproved kind (approvals.js, 8 Nov 2026). A question of a disapproved kind can still be on
@@ -3344,20 +4072,20 @@ function another(baseId){
     if (!nb) return;
     M0.n++; M0.bank = nb; seenB.push(nb); if (seenB.length > 40) seenB.shift(); save();
     mountExtra(b0); paintItem(b0);
-    var nidB = baseId + 'x' + M0.n, inpB = $('a' + nidB) || document.querySelector('input[name="q' + nidB + '"]') || $('nlp' + nidB) || $('cgc' + nidB), elB = $('ag' + baseId);
+    var nidB = baseId + 'x' + M0.n, inpB = $('a' + nidB) || document.querySelector('input[name="q' + nidB + '"]') || $('nlp' + nidB) || $('cgc' + nidB) || $('lgg' + nidB), elB = $('ag' + baseId);
     if (elB && elB.scrollIntoView) elB.scrollIntoView({block: 'nearest'}); if (inpB) inpB.focus({preventScroll: true});
     return;
   }
   M0.n++; var s, was = M0.seed ? U.key(atPos(U.generate(M0.seed), b0.pos).x) : null, base = U.key(b0.x), tries = 0, k;
   var seen = M0.seen || (M0.seen = []); if (was && seen.indexOf(was) < 0) seen.push(was);          /* never numbers served before (7 Nov 2026, item 2) */
-  var ansOf = function(x){ try { return x && x.kind === 'nline' ? NL.keyText(NL.graphOf(x)) : x && x.kind === 'cgraph' ? CG.keyText(CG.graphOf(x)) : U.keyText && x && x.kind !== 'mc' ? String(U.keyText(x)) : null; } catch(e){ return null; } }, baseAns = ansOf(b0.x), k2, a2;
+  var ansOf = function(x){ try { return x && x.kind === 'nline' ? NL.keyText(NL.graphOf(x)) : x && x.kind === 'cgraph' ? CG.keyText(CG.graphOf(x)) : x && x.kind === 'lgraph' ? LG.keyText(x) : U.keyText && x && x.kind !== 'mc' ? String(U.keyText(x)) : null; } catch(e){ return null; } }, baseAns = ansOf(b0.x), k2, a2;
   /* never a disapproved kind (approvals.js, 8 Nov 2026): the draw goes on until the kind is approved (similarOk said one is) */
   do { s = randomSeed(); tries++; a2 = atPos(U.generate(s), b0.pos); k2 = a2.x; k = U.key(k2); } while ((famOff(a2.item) && tries < 400) || ((s === seed || k === base || k === was || (seen.indexOf(k) >= 0 && tries < 40) || (baseAns != null && ansOf(k2) === baseAns)) && tries < 60));
   if (famOff(a2.item)){ M0.n--; if (!M0.n && !M0.seed) delete S.more[baseId]; return; }
   seen.push(k); if (seen.length > 40) seen.shift();   /* never the same question again — nor the same answer (30 Oct 2026: a Hint that ended "5 tanks" was followed by a fresh one whose answer was 5) */
   M0.seed = s; save();
   mountExtra(b0); paintItem(b0);
-  var nid = baseId + 'x' + M0.n, inp = $('a' + nid) || document.querySelector('input[name="q' + nid + '"]') || $('nlp' + nid) || $('cgc' + nid);
+  var nid = baseId + 'x' + M0.n, inp = $('a' + nid) || document.querySelector('input[name="q' + nid + '"]') || $('nlp' + nid) || $('cgc' + nid) || $('lgg' + nid);
   var el = $('ag' + baseId); if (el && el.scrollIntoView) el.scrollIntoView({block: 'nearest'});
   if (inp) inp.focus({preventScroll: true});                                           /* [R1-2] */
 }
@@ -3426,7 +4154,7 @@ function check(id){
 var TAG = {right: '<span class="tag ok">✓ Correct</span>', form: '<span class="tag fm">Almost</span>', wrong: '<span class="tag no">✗ Not yet</span>', unread: '<span class="tag fm">Not counted yet</span>'};
 function flash(it, f){
   FLASH[it.id] = 1;
-  $('fb' + it.id).innerHTML = f.v === 'blank' ? '<div class="fbx"><p>' + (it.type === 'text' ? 'Type an answer first.' : it.type === 'nline' ? 'Tap the number line to place the point first.' : it.type === 'cgraph' ? 'Tap a mark on the circle to draw a line first.' : 'Pick an answer first.') + '</p></div>'
+  $('fb' + it.id).innerHTML = f.v === 'blank' ? '<div class="fbx"><p>' + (it.type === 'text' ? 'Type an answer first.' : it.type === 'nline' ? 'Tap the number line to place the point first.' : it.type === 'cgraph' ? 'Tap a mark on the circle to draw a line first.' : it.type === 'lgraph' ? 'Tap a point on the grid to start.' : 'Pick an answer first.') + '</p></div>'
     : '<div class="fbx"><p>' + TAG.unread + ' ' + (f.what[0] || '') + '</p></div>';
 }
 /* a choice's named misconception (7 Nov 2026, item 4; the survey after Diagnostic Questions: every distractor exposes one
@@ -3466,11 +4194,12 @@ function cardHtml(it, R, f){
 function keyHtml(it){
   if (it.type === 'nline') return NL.keyHtml(it.x);
   if (it.type === 'cgraph') return CG.keyHtml(it.x);
+  if (it.type === 'lgraph') return LG.keyHtml(it.x);
   if (it.type === 'mc') return '<b>' + LET[it.x.correct] + '.</b> ' + vOpt(it.x, it.x.correct);
   if (it.type === 'multi') return it.x.correct.map(function(k){ return '<b>' + LET[k] + '.</b> ' + vOpt(it.x, k); }).join('&nbsp;&nbsp; ');
   return it.x && it.x._ekey != null ? it.x._ekey : V.key(it.x);      /* a pinned test's tweaked key (teacher.js) */
 }
-function graphRungs(it){ return it.type === 'nline' ? NL.rungs(it.x) : it.type === 'cgraph' ? CG.rungs(it.x) : null; }   /* a graph to build: the kit's own rungs when the unit gives none */
+function graphRungs(it){ return it.type === 'nline' ? NL.rungs(it.x) : it.type === 'cgraph' ? CG.rungs(it.x) : it.type === 'lgraph' ? LG.rungs(it.x) : null; }   /* a graph to build: the kit's own rungs when the unit gives none */
 function solOf(it){ try { var a = authored(it); return a && a.steps ? a.steps : U.solution(it.x, it.type, ctxOf(it)) || (graphRungs(it) || {}).steps || null; } catch(e){ return (graphRungs(it) || {}).steps || null; } }
 function authored(it){ try { var a = U.rungs ? U.rungs(it.x, it.type, ctxOf(it)) || null : null; return a || graphRungs(it); } catch(e){ return graphRungs(it); } }
 function picOf(it){ try { return V.picture(it.x, it.type) || ''; } catch(e){ return ''; } }
@@ -3504,7 +4233,7 @@ function ruleOf(it){                                       /* the coach's rule f
   try {
     var probe = function(a){ var f = U.judge.text(it.x, a, ctxOf(it)); return f && f.rule || ''; };
     if (it.type === 'text'){ var nb = boxesOf(it.x), pr = function(v){ return nb ? nb.map(function(){ return v; }) : v; }; r = probe(pr('987654')) || probe(pr('-987654')) || probe(pr('0')); }
-    else if (it.type === 'nline' || it.type === 'cgraph') r = '';
+    else if (it.type === 'nline' || it.type === 'cgraph' || it.type === 'lgraph') r = '';
     else if (it.type === 'mc'){ for (var k = 0; k < it.x.opts.length && !r; k++) if (k !== it.x.correct){ var f = U.judge.mc(it.x, k); r = f && f.rule || ''; } }
     else { var g = U.judge.multi(it.x, [], 1); r = g && g.rule || ''; }
   } catch(e){}
@@ -3539,10 +4268,26 @@ function openRung(it, to){
     R.rung = to;
     if (R.v !== 'right'){ R.hinted = true; if (to >= 3){ R.shown = true; if (R.first === null) R.first = false; } }   /* help before the point: the point then comes from one on your own */
     if (to >= 3){ var sol = solOf(it); R.steps = sol ? sol.length : 1; S.walkOpen[it.id] = false; }
+    helpAcross(it, to);                                                                /* and on its question's other parts not yet right (ruling 32) */
     if (!S.running && !S.done && !it.extra) start();
     save(); paintItem(it); paintScore();
   }
   var el = $('rg' + it.id + '-' + to); if (el){ el.focus({preventScroll: true}); if (el.scrollIntoView) el.scrollIntoView({block: 'nearest'}); }
+}
+/* help on one part is help on every part of its question not yet right (28 Nov 2026, ruling 32: A7 Unit 10's Q9(b) Hint 3 draws the
+   line, which gives Q9(a)'s table away, and (a) then still earned "Correct on the first try"). Any rung (the worked solution after
+   a right answer too) and the walkthrough count on each of those parts exactly as if opened there — R.hinted, and with the worked
+   solution R.shown and a first try that is not first — so the scoring, the saved record and My results are those of help on that
+   part; R.via keeps the parts whose help counted. Their own ladders stay shut (nothing of theirs is shown). A part already right
+   keeps its record; a fresh one ("Try a similar one") has numbers of its own, so help on it counts on it alone. */
+function helpAcross(it, to){
+  if (!it || it.extra || !it.item) return;
+  ITEMS.forEach(function(o){
+    if (o === it || o.item !== it.item) return; var R = res(o); if (R.v === 'right') return;
+    R.hinted = true; if (to >= 3){ R.shown = true; if (R.first === null) R.first = false; }
+    R.via = R.via || []; if (R.via.indexOf(it.id) < 0) R.via.push(it.id);
+    paintItem(o);
+  });
 }
 function lastFeedback(it){ var R = S.res[it.id]; return R && R.v ? judgeAns(it, R.lastAns, R.tries - 1) : null; }   /* [W-6] recomputed, never stored */
 function hostOf(it){ return document.querySelector('[data-host="' + it.id + '"]'); }
@@ -3593,7 +4338,7 @@ function paintItem(it){
     btn.classList.toggle('go', R.v !== 'right' && !mo.querySelector('button.go')); }
   /* a right answer locks this question's own choices — not the "Try another" mounted inside its box (23 Oct 2026: a
      student who got a select-all right on her second try asked for another; it opened locked, and she could not touch it) */
-  if (it.type !== 'text' && it.type !== 'nline' && it.type !== 'cgraph') Array.prototype.forEach.call(host.querySelectorAll('.ch input'), function(x){ if (x.closest('[data-host]') === host) x.disabled = R.v === 'right'; });
+  if (it.type !== 'text' && it.type !== 'nline' && it.type !== 'cgraph' && it.type !== 'lgraph') Array.prototype.forEach.call(host.querySelectorAll('.ch input'), function(x){ if (x.closest('[data-host]') === host) x.disabled = R.v === 'right'; });
 }
 /* the test after Finish (exam.js): the site's verdicts, painted as Finish paints a part on "Like the real test" — right or not
    on the question's box, every box locked — and nothing more: no card, no key, no help */
@@ -3621,7 +4366,8 @@ function examDraw(seeds, fn, before){
 function paintChoices(it, R){
   if (it.type === 'nline') nlPaint(it);
   if (it.type === 'cgraph') cgPaint(it);
-  if (it.type === 'text' || it.type === 'nline' || it.type === 'cgraph') return;
+  if (it.type === 'lgraph') lgPaint(it);
+  if (it.type === 'text' || it.type === 'nline' || it.type === 'cgraph' || it.type === 'lgraph') return;
   it.x.opts.forEach(function(o, k){
     var ch = $('ch' + it.id + LET[k]); if (!ch) return; ch.classList.remove('picked-no', 'is-key');
     if (!R) return;
@@ -3687,7 +4433,7 @@ function walkFocus(it){
   var t = wl.querySelector('li.cur .wopt:not([disabled])') || wl.querySelector('#wn' + it.id) || wl.querySelector('.wclose');
   if (t) t.focus({preventScroll: true});
 }
-function walkStart(it){ var R = res(it); if (R.v !== 'right') R.hinted = true;                  /* help before the point: the point then comes from one on your own */ S.walkOpen[it.id] = true; wstate(it); if (!S.running && !S.done && !it.extra) start(); save(); paintItem(it); paintScore(); walkFocus(it); }
+function walkStart(it){ var R = res(it); if (R.v !== 'right') R.hinted = true;                  /* help before the point: the point then comes from one on your own */ helpAcross(it, 2); S.walkOpen[it.id] = true; wstate(it); if (!S.running && !S.done && !it.extra) start(); save(); paintItem(it); paintScore(); walkFocus(it); }
 function walkPick(id, k, j){ var it = byId(id), st = walkOf(it), W = wstate(it), s = st[k]; if (k !== W.i) return;
   if (s.opts[j].ok){ W.i++; delete W.bad[k]; } else { W.wrong[k + '.' + j] = 1; W.bad[k] = j; }
   save(); paintItem(it); walkFocus(it); }
@@ -3750,10 +4496,11 @@ var KORDER = ['−', '×', '× 10^', '/', 'a/b', '^', 'xⁿ', '√', 'π', '.', 
 function krank(k){ var i = KORDER.indexOf(k.label); return i < 0 ? KREL - 0.5 : i; }
 KEYPAD = KEYPAD.map(function(k, i){ return [k, i]; }).sort(function(a, b){ return krank(a[0]) - krank(b[0]) || a[1] - b[1]; }).map(function(x){ return x[0]; });
 function coarse(){ try { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch(e){ return false; } }
+var KNOKEY = ['≤', '≥'], KFINE = ['<', '≤', '≥', '>'];             /* the keys no keyboard has; the keys a mouse-and-keyboard box shows with them (30 Nov 2026, below) */
 var keys = document.createElement('div'); keys.className = 'keys'; keys.hidden = true;
 /* times is a dot (15 Nov 2026; Croix: x is always a variable): the key named × (it types *) shows ·, its name kept for the unit's keys */
 var KSHOW = {'×': '·'};
-var KEYBTNS = KEYPAD.map(function(k){ var b = document.createElement('button'); b.type = 'button'; if (k.tpl) { b.className = 'ktpl'; b.innerHTML = '<span class="kfr" aria-hidden="true"><i></i><i></i></span>'; } else { b.textContent = KSHOW[k.label] || k.label; if (k.label.length > 2) b.className = 'kwide'; } if (k.kinds) b.dataset.kinds = k.kinds.join(' '); b.tabIndex = -1; b.setAttribute('aria-label', 'Insert ' + (k.say || k.label)); b.dataset.k = k.label; b.dataset.g = krank(k) < KREL ? 'op' : 'rel'; keys.appendChild(b); return b; });   /* [R1-9] not a tab stop */
+var KEYBTNS = KEYPAD.map(function(k){ var b = document.createElement('button'); b.type = 'button'; if (k.tpl) { b.className = 'ktpl'; b.innerHTML = '<span class="kfr" aria-hidden="true"><i></i><i></i></span>'; } else { b.textContent = KSHOW[k.label] || k.label; if (k.label.length > 2) b.className = 'kwide'; } if (k.kinds) b.dataset.kinds = k.kinds.join(' '); b.tabIndex = -1; b.setAttribute('aria-label', k.set ? k.label : 'Insert ' + (k.say || k.label));   /* a key that sets the box is spoken by its label, "Yes" (28 Nov 2026, ruling 27) */ b.dataset.k = k.label; b.dataset.g = krank(k) < KREL ? 'op' : 'rel'; keys.appendChild(b); return b; });   /* [R1-9] not a tab stop */
 /* the rows: the keys this box shows, in as few rows as fit between the box's left edge and the row's right edge, split evenly */
 var KGAP = 6, KGROUP = 14;
 function px(v){ return parseFloat(v) || 0; }
@@ -3785,6 +4532,7 @@ keys.addEventListener('pointerdown', function(e){ var kb = e.target.closest && e
 keys.addEventListener('click', function(e){
   var kb = e.target.closest && e.target.closest('[data-k]'), lab = kb && kb.dataset.k, el = keys.target; if (!lab || !el || el.readOnly) return;
   var k = KEYPAD.filter(function(x){ return x.label === lab; })[0], ins = k.tpl ? '()/()' : k.ins ? k.ins(el.dataset.kind) : lab, at = k.tpl ? 1 : ins.length, a = el.selectionStart, b = el.selectionEnd;
+  if (k.set){ a = 0; b = el.value.length; }   /* a key that says set: true writes its text over the box's whole value (27 Nov 2026: Yes writes "yes", whatever was there) */
   if (a == null){ a = b = el.value.length; }
   el.value = el.value.slice(0, a) + ins + el.value.slice(b); el.focus(); try { el.setSelectionRange(a + at, a + at); } catch(x){}
   el.dispatchEvent(new Event('input', {bubbles: true}));
@@ -3797,19 +4545,36 @@ function setPreview(el){ if (EXAM){ if (EXAM.preview) EXAM.preview(el); return; 
 document.addEventListener('focusin', function(e){
   var t = e.target;
   if (!(t.matches && t.matches('#paper input[type=text]') && !t.readOnly && !(t.id && t.id.indexOf('wn') === 0) && KEYPAD.length)) return;
-  if (!coarse()){ hideKeys(); keys.target = null; return; }                               /* a mouse and a keyboard: no keypad (item 7) */
   if (keys.target === t && !keys.hidden) return;
   /* only the keys this kind of answer uses (a unit's keypad entry may name its kinds); none → no keypad */
   var kind = t.dataset.kind || '', shown = 0;
-  KEYBTNS.forEach(function(b){ var ks = b.dataset.kinds; b.hidden = kind === 'bank' ? !(ks && ks.split(' ').indexOf('bank') >= 0) : !!ks && ks.split(' ').indexOf(kind) < 0; if (!b.hidden) shown++; });
+  KEYBTNS.forEach(function(b){ var ks = b.dataset.kinds; b.hidden = kind === 'bank' ? !(ks && ks.split(' ').indexOf('bank') >= 0) : !!ks && ks.split(' ').indexOf(kind) < 0; });
+  /* a mouse and a keyboard (item 7: no keypad, a keyboard has these keys) — but no keyboard has ≤ or ≥ (30 Nov 2026; Croix, of
+     the M7 Unit 10 practice test on the class's laptops: "There is no inequalities symbols"): a box whose keys hold ≤ or ≥
+     shows the inequality signs there too, < ≤ ≥ > as the box has them, and nothing else; any other box, as before, none */
+  if (!coarse()){ var need = KEYBTNS.some(function(b){ return !b.hidden && KNOKEY.indexOf(b.dataset.k) >= 0; });
+    KEYBTNS.forEach(function(b){ if (!need || KFINE.indexOf(b.dataset.k) < 0) b.hidden = true; }); }
+  KEYBTNS.forEach(function(b){ if (!b.hidden) shown++; });
   if (!shown){ hideKeys(); keys.target = null; return; }
   var y0 = t.getBoundingClientRect().top;
-  var row = t.closest('.ans') || t.parentNode; keys.target = t; row.parentNode.insertBefore(keys, row); keys.hidden = false;
+  keys.target = t; placeKeys(t); keys.hidden = false;
   layoutKeys(t);
   var dy = t.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy);
 });
+/* where the keypad goes: over the box's own row (28 Nov 2026, ruling 27: when a part's boxes wrap as columns, a keypad over the whole
+   row sat over the boxes of the rows above the box being typed in — at 360 px the Yes and No keys over the y box). A box in a
+   later row of wrapped boxes (.bxcols): the keypad goes into the boxes' grid, a row of its own, just before that row's first box;
+   any other box, as before: just before its answer row. */
+function placeKeys(t){
+  var row = t.closest('.ans') || t.parentNode, r = t.closest('.bxs.bxcols'), bx = t.closest('.bx'), cols = r ? parseInt(r.style.getPropertyValue('--bxc'), 10) || 0 : 0;
+  if (r && bx && cols > 0){ var bxs = Array.prototype.filter.call(r.children, function(e){ return e.classList.contains('bx'); }), k = bxs.indexOf(bx), at = k - k % cols;
+    if (k >= cols && bxs[at]){ if (keys.parentNode !== r || keys.nextSibling !== bxs[at]) r.insertBefore(keys, bxs[at]); return; } }
+  if (keys.parentNode !== row.parentNode || keys.nextSibling !== row) row.parentNode.insertBefore(keys, row);
+}
 /* a turned phone or a resized window: the same keys, laid out again for the new width, the box kept where it was */
 window.addEventListener('resize', function(){ var t = keys.target; if (keys.hidden || !t || !document.body.contains(t)) return; var y0 = t.getBoundingClientRect().top; layoutKeys(t); var dy = t.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy); });
+/* a row of boxes fitted again (bxFit: a turned phone) with the keypad at one of its boxes: the keypad goes where that box's row now is */
+function keysRefit(a){ if (!keys) return; var t = keys.target; if (keys.hidden || !t || !a.contains(t)) return; var y0 = t.getBoundingClientRect().top; placeKeys(t); layoutKeys(t); var dy = t.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy); }
 function hideKeys(){ if (keys.hidden) return; var a = document.activeElement, y0 = a && a.getBoundingClientRect ? a.getBoundingClientRect().top : null; keys.hidden = true; if (y0 != null){ var dy = a.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy); } }
 document.addEventListener('input', function(e){
   var t = e.target;
@@ -4014,6 +4779,7 @@ function restoreOne(it){
   else if (it.type === 'text'){ var el = $('a' + it.id); if (el){ el.value = a; setPreview(el); } }
   else if (it.type === 'nline') nlPaint(it);
   else if (it.type === 'cgraph') cgPaint(it);
+  else if (it.type === 'lgraph') lgPaint(it);
   else (it.type === 'mc' ? [a] : a).forEach(function(v){ var x = document.querySelector('input[name="q' + it.id + '"][value="' + v + '"]'); if (x) x.checked = true; });
 }
 function restore(){ ITEMS.forEach(restoreOne); }
@@ -4072,13 +4838,13 @@ document.addEventListener('visibilitychange', function(){ if (document.hidden &&
    page marks with), shown first as a preview with its own Print button. With Português on, its lines print too. */
 function pq(d, qn){
   var it = d.it, h = '<div class="pq"><div class="pqh">' + qidHtml(qidOf(d.si, d.ii, it), 'pqid') + '<div class="stem"><b class="num">' + qn + '.</b><span class="st">' + V.stem(it) + '</span></div>' + fig(it) + '</div>';   /* the stem and its figure stay together; parts may go to the next page */
-  var line = function(p, lab){ return '<div class="line">' + (lab ? '<b class="lab">' + lab + '.</b>' : '') + '<span class="st">' + V.line(p) + '</span></div>'; };
+  var line = function(p, lab){ return '<div class="line">' + (lab ? '<b class="lab">' + lab + '.</b>' : '') + '<span class="st">' + (p.kind === 'lgraph' ? lgLine(p) : V.line(p)) + '</span></div>'; };
   var blank = function(p){ var u = V.unit(p), pre = V.pre(p), B = boxesOf(p);
     if (B) return '<div class="pans pboxes"><span class="pal bt">Answer:</span> ' + B.map(function(x){ return '<span class="pbx">' + (x.pre ? '<span class="pre">' + x.pre + '</span>' : '') + '<span class="pblank"></span>' + (x.unit ? ' <span class="unit">' + x.unit + '</span>' : '') + '</span>'; }).join(' ') + '</div><div class="pwork"></div>';   /* a blank per box, each with its label */
     return '<div class="pans"><span class="pal bt">Answer:</span> ' + (pre ? '<span class="pre">' + pre + '</span>' : '') + (V.blank ? V.blank(p) || '<span class="pblank"></span>' : '<span class="pblank"></span>') + (u ? ' <span class="unit">' + esc(u) + '</span>' : '') + '</div><div class="pwork"></div>'; };
   var choices = function(x){ return '<div class="pchoices">' + x.opts.map(function(o, k){ return '<div class="pch"><span class="pbox' + (it.type === 'multi' ? ' sq' : '') + '"></span><span class="cl">' + LET[k] + '.</span><span class="cv">' + V.opt(x, k) + '</span></div>'; }).join('') + '</div>'; };
-  if (it.type === 'parts') it.parts.forEach(function(p, pi){ if (d.keep && !d.keep[pi]) return; h += '<div class="ppart">' + line(p, p.label) + (p.kind === 'mc' ? choices(p) : p.kind === 'nline' ? NL.blankHtml(p) : p.kind === 'cgraph' ? CG.blankHtml(p) : blank(p)) + '</div>'; });
-  else if (it.type === 'solo') h += '<div class="ppart">' + (it.part.kind === 'nline' ? line(it.part, '') + NL.blankHtml(it.part) : it.part.kind === 'cgraph' ? line(it.part, '') + CG.blankHtml(it.part) : blank(it.part)) + '</div>';
+  if (it.type === 'parts') it.parts.forEach(function(p, pi){ if (d.keep && !d.keep[pi]) return; h += '<div class="ppart">' + line(p, p.label) + (p.kind === 'mc' ? choices(p) : p.kind === 'nline' ? NL.blankHtml(p) : p.kind === 'cgraph' ? CG.blankHtml(p) : p.kind === 'lgraph' ? LG.blankHtml(p) : blank(p)) + '</div>'; });
+  else if (it.type === 'solo') h += '<div class="ppart">' + (it.part.kind === 'nline' ? line(it.part, '') + NL.blankHtml(it.part) : it.part.kind === 'cgraph' ? line(it.part, '') + CG.blankHtml(it.part) : it.part.kind === 'lgraph' ? line(it.part, '') + LG.blankHtml(it.part) : blank(it.part)) + '</div>';
   else h += '<div class="ppart">' + choices(it) + '</div>';
   return h + '</div>';
 }
@@ -4105,6 +4871,7 @@ function yourAnswer(it){
   if (it.type === 'text') return a == null || String(a).trim() === '' ? '' : esc(a);
   if (it.type === 'nline') return NL.empty(a) ? '' : NL.svg(it.x, a, {mode: 'key', cls: 'nl-small'}) + '<span class="nlkw">' + esc(NL.say(it.x, a)) + '</span>';
   if (it.type === 'cgraph') return CG.empty(it.x, a) ? '' : '<span class="cgkey">' + CG.svg(it.x, a, {mode: 'key', degs: false, cls: 'cg-small'}) + '<span class="cgkw">' + esc(CG.say(it.x, a)) + '</span></span>';
+  if (it.type === 'lgraph') return LG.empty(it.x, a) ? '' : '<span class="lgkey">' + LG.svg(it.x, a, {mode: 'key', cls: 'lg-small'}) + '<span class="lgkw">' + esc(LG.say(it.x, a)) + '</span></span>';   /* the student's own points and line */
   if (it.type === 'mc') return a == null ? '' : '<b>' + LET[+a] + '.</b> ' + V.opt(it.x, +a);
   return (a || []).map(function(k){ return '<b>' + LET[+k] + '.</b> ' + V.opt(it.x, +k); }).join('; ');
 }
@@ -4162,7 +4929,7 @@ function collect(){                                        /* the items of DS, a
    (_est), a part's line (_eln), a part's key (_ekey), a choice's words (_eopt); teacher.js has cleaned them to the kit's own markup.
    Everything else is the unit's. Only the items of a pinned form ever carry them. */
 function vStem(it){ return it && it._est != null ? it._est : V.stem(it); }
-function vLine(p){ return p && p._eln != null ? p._eln : V.line(p); }
+function vLine(p){ if (p && p._eln != null) return p._eln; var l = V.line(p); return p && p.kind === 'lgraph' && !l ? LG.INSTR : l; }
 function vOpt(x, k){ return x && x._eopt && x._eopt[k] != null ? x._eopt[k] : V.opt(x, k); }
 /* ---- a set number is a promise (Croix, 14 Nov 2026: "ensure all the test codes are valid and accurate. Harden that system
    across the whole project" — the set numbers on the keys, which reopen a test's exact questions and answers).
@@ -4180,7 +4947,7 @@ function checkCode(s){ var n = K.fnv1a(s), o = ''; for (var i = 0; i < 5; i++){ 
 function setCheck(){
   return checkCode(U.id + '#' + U.contentVersion + '#' + ITEMS.map(function(it){
     var x = it.x, a;
-    try { a = it.type === 'nline' ? NL.keyText(NL.graphOf(x)) : it.type === 'cgraph' ? CG.keyText(CG.graphOf(x)) : it.type === 'mc' ? 'c:' + vOpt(x, x.correct) : it.type === 'multi' ? 'm:' + x.correct.map(function(k){ return vOpt(x, k); }).join('|') : x._ekey != null ? x._ekey : V.key(x); }
+    try { a = it.type === 'nline' ? NL.keyText(NL.graphOf(x)) : it.type === 'cgraph' ? CG.keyText(CG.graphOf(x)) : it.type === 'lgraph' ? LG.keyText(x) : it.type === 'mc' ? 'c:' + vOpt(x, x.correct) : it.type === 'multi' ? 'm:' + x.correct.map(function(k){ return vOpt(x, k); }).join('|') : x._ekey != null ? x._ekey : V.key(x); }
     catch(e){ a = '?'; }
     return U.key(x) + '=' + a + (it.item && it.item._est != null ? '~' + it.item._est : '') + (x._eln != null ? '~' + x._eln : '');
   }).join(';'));
@@ -4223,6 +4990,10 @@ function mcOf(p){
       var gs = CG.choices(p, U.choices(p) || []); if (!gs) return null;
       all = gs.map(function(x){ return '<span class="pcgc">' + CG.svg(p, x, {mode: 'key', degs: false}) + '</span>'; });
       tag = CG.keyText(CG.graphOf(p));
+    } else if (p.kind === 'lgraph'){                         /* a line to graph (27 Nov 2026): four graphs — the key, the unit's named mistakes, else the kit's — each a line alone */
+      var ls = LG.choices(p, U.choices(p) || []); if (!ls) return null;
+      all = ls.map(function(l){ return '<span class="plgc">' + LG.svg(p, null, {mode: 'key', line: l, cls: 'lg-choice', paper: LG.choiceMM(p), fit: LG.CHOICE_H}) + '</span>'; });   /* numbers at 9 pt (ruling 26); the four in about half a page (K5) */
+      tag = LG.keyText(p);
     } else {
       var key = p._ekey != null ? p._ekey : V.key(p), seen = [mcSame(key)], wrong = [];
       (U.choices(p) || []).forEach(function(h){ var t = typeof h === 'string' ? mcSame(h) : ''; if (!t || seen.indexOf(t) >= 0 || wrong.length >= 3) return; seen.push(t); wrong.push(h); });
@@ -4231,43 +5002,44 @@ function mcOf(p){
     }
   } catch(e){ return null; }
   var ord = mcOrder(4, String(U.key(p)) + '|' + (p.label || '') + '|' + tag);
-  return {opts: ord.map(function(k){ return all[k]; }), correct: ord.indexOf(0), nline: p.kind === 'nline' || p.kind === 'cgraph', cgraph: p.kind === 'cgraph'};
+  return {opts: ord.map(function(k){ return all[k]; }), correct: ord.indexOf(0), nline: p.kind === 'nline' || p.kind === 'cgraph' || p.kind === 'lgraph', cgraph: p.kind === 'cgraph', lgraph: p.kind === 'lgraph'};
 }
 function mcChoices(p){                                      /* a part's four choices on the paper, or '' when it stays as written */
   var m = ALLMC ? mcOf(p) : null; if (!m) return '';
-  return (m.nline ? '' : '<div class="pwork pwmc"></div>') + '<div class="pchoices pmc ' + (m.nline ? 'pgr' + (m.cgraph ? ' pcg4' : '') : 'p2') + '">' + m.opts.map(function(o, k){ return '<div class="pch"><span class="pbox"></span><span class="cl">' + LET[k] + '.</span><span class="cv">' + o + '</span></div>'; }).join('') + '</div>';
+  return (m.nline ? '' : '<div class="pwork pwmc"></div>') + '<div class="pchoices pmc ' + (m.nline ? 'pgr' + (m.cgraph ? ' pcg4' : m.lgraph ? ' plg4' : '') : 'p2') + '">' + m.opts.map(function(o, k){ return '<div class="pch"><span class="pbox"></span><span class="cl">' + LET[k] + '.</span><span class="cv">' + o + '</span></div>'; }).join('') + '</div>';
 }
 /* a number line to graph that prints as four graphs asks for a choice, not a drawing (Croix, 14 Nov 2026: on the all-multiple-
    choice paper "Graph the solution" is wrong where the student is choosing); a line the teacher edited on a pinned form is his */
 var MC_GRAPH_LINE = 'Which graph shows the solution?';
-function mcLine(p){ return p && (p.kind === 'nline' || p.kind === 'cgraph') && p._eln == null && mcChoices(p) ? (V.mcLine ? V.mcLine(p) : p.kind === 'cgraph' ? CG.MC_LINE : MC_GRAPH_LINE) : vLine(p); }
+function mcLine(p){ return p && (p.kind === 'nline' || p.kind === 'cgraph' || p.kind === 'lgraph') && p._eln == null && mcChoices(p) ? (V.mcLine ? V.mcLine(p) : p.kind === 'cgraph' ? CG.MC_LINE : p.kind === 'lgraph' ? LG.MC_LINE : MC_GRAPH_LINE) : vLine(p); }
 function mcKey(it){                                         /* its row on the key: the letter, then the answer */
-  var m = ALLMC && (it.type === 'text' || it.type === 'nline' || it.type === 'cgraph') ? mcOf(it.x) : null;
-  return m ? '<b>' + LET[m.correct] + '.</b> ' + (m.cgraph ? CG.keyHtml(it.x) : m.nline ? NL.keyHtml(it.x) : m.opts[m.correct]) : '';
+  var m = ALLMC && (it.type === 'text' || it.type === 'nline' || it.type === 'cgraph' || it.type === 'lgraph') ? mcOf(it.x) : null;
+  return m ? '<b>' + LET[m.correct] + '.</b> ' + (m.cgraph ? CG.keyHtml(it.x) : m.lgraph ? LG.keyHtml(it.x) : m.nline ? NL.keyHtml(it.x) : m.opts[m.correct]) : '';
 }
 /* A printed test form — a ruling-49 test or a make-up — has the paper's shape (A7 Unit 6's review, 25 Oct 2026): the points
    on the head, on every section and on every part; the show-your-work and follow-through lines the paper prints (from the
    teacher copy's TEACHER_TEST); work space and no answer line (house rule 2). The student's sheet carries NO set number: the
    student page opens any set with its worked answers (#set-N), so a set number on a test is its answer key. The number is on
    the teacher's key, with a score tracker by benchmark. */
-function pqTest(d, qn){
+function pqTest(d, qn, name){
   var it = d.it, one = '<span class="pt">1 pt</span>';
-  var h = '<div class="pq"' + (d.k != null ? ' data-k="' + d.k + '"' : '') + '><div class="pqh">' + qidHtml(qidOf(d.si, d.ii, it), 'pqid') + '<div class="stem"><b class="num">' + qn + '.</b><span class="st">' + vStem(it) + '</span>' + (it.type === 'parts' ? '' : one) + '</div>' + fig(it) + '</div>';
+  /* a section's first question carries the section's name in its head (29 Nov 2026, the lead's K5): only the stem keeps with the
+     name — the name, the stem and its figure one unbreakable block — and the question may go on past the page between its parts */
+  var h = '<div class="pq' + (name ? ' pqfirst' : '') + '"' + (d.k != null ? ' data-k="' + d.k + '"' : '') + '><div class="pqh">' + (name || '') + qidHtml(qidOf(d.si, d.ii, it), 'pqid') + '<div class="stem"><b class="num">' + qn + '.</b><span class="st">' + vStem(it) + '</span>' + (it.type === 'parts' ? '' : one) + '</div>' + fig(it) + '</div>';
   var line = function(p, lab){ return '<div class="line">' + (lab ? '<b class="lab">' + lab + '.</b>' : '') + '<span class="st">' + mcLine(p) + '</span>' + one + '</div>'; };
   var choices = function(x){ return '<div class="pchoices">' + x.opts.map(function(o, k){ return '<div class="pch"><span class="pbox' + (it.type === 'multi' ? ' sq' : '') + '"></span><span class="cl">' + LET[k] + '.</span><span class="cv">' + vOpt(x, k) + '</span></div>'; }).join('') + '</div>'; };
-  if (it.type === 'parts') it.parts.forEach(function(p, pi){ if (d.keep && !d.keep[pi]) return; h += '<div class="ppart" data-p="' + pi + '">' + line(p, p.label) + (p.kind === 'mc' ? choices(p) : mcChoices(p) || (p.kind === 'nline' ? NL.blankHtml(p) : p.kind === 'cgraph' ? CG.blankHtml(p) : '<div class="pwork"></div>')) + '</div>'; });
-  else if (it.type === 'solo') h += '<div class="ppart" data-p="0">' + (it.part.kind === 'nline' ? '<div class="line"><span class="st">' + mcLine(it.part) + '</span></div>' + (mcChoices(it.part) || NL.blankHtml(it.part)) : it.part.kind === 'cgraph' ? '<div class="line"><span class="st">' + mcLine(it.part) + '</span></div>' + (mcChoices(it.part) || CG.blankHtml(it.part)) : mcChoices(it.part) || '<div class="pwork"></div>') + '</div>';
+  if (it.type === 'parts') it.parts.forEach(function(p, pi){ if (d.keep && !d.keep[pi]) return; h += '<div class="ppart" data-p="' + pi + '">' + line(p, p.label) + (p.kind === 'mc' ? choices(p) : mcChoices(p) || (p.kind === 'nline' ? NL.blankHtml(p) : p.kind === 'cgraph' ? CG.blankHtml(p) : p.kind === 'lgraph' ? LG.blankHtml(p) : '<div class="pwork"></div>')) + '</div>'; });
+  else if (it.type === 'solo') h += '<div class="ppart" data-p="0">' + (it.part.kind === 'nline' ? '<div class="line"><span class="st">' + mcLine(it.part) + '</span></div>' + (mcChoices(it.part) || NL.blankHtml(it.part)) : it.part.kind === 'cgraph' ? '<div class="line"><span class="st">' + mcLine(it.part) + '</span></div>' + (mcChoices(it.part) || CG.blankHtml(it.part)) : it.part.kind === 'lgraph' ? '<div class="line"><span class="st">' + mcLine(it.part) + '</span></div>' + (mcChoices(it.part) || LG.blankHtml(it.part)) : mcChoices(it.part) || '<div class="pwork"></div>') + '</div>';
   else h += '<div class="ppart" data-p="0">' + choices(it) + '</div>';
   return h + '</div>';
 }
 function testFormHtml(label, form){
   var T = window.TEACHER_TEST || {}, h = [], qn = 0, total = ITEMS.length;
   /* ruling 54 (25 Oct 2026): the title says what it is ("A7 Unit 6 Test", "… Make-up Test"); the line under it, the unit's
-     name, the form and the points — and "two class periods" for a two-period test; a one-period test says nothing about
-     its length (Croix, 25 Oct 2026: "I don't need that text at all") — as the paper's head and teacher.js's */
-  var when = T.two_day ? 'two class periods' : '';
+     name, the form and the points — and nothing about its length (Croix, 30 Nov 2026, of "two class periods" and the
+     directions circled on M7 Unit 10's Form B: "Can you remove all of this text from the tests") — as teacher.js's head */
   h.push('<div class="phead"><div class="pt1 ptest"><span class="bt">' + esc(U.title).replace(/\s*Practice Test\b/i, label === 'Test' ? ' Test' : ' ' + label + ' Test') + '</span></div>' +
-    '<div class="pt2"><span class="bt">' + [plainText(U.h1 || ''), 'Form ' + form, total + ' points', when].filter(Boolean).map(esc).join(' · ') + '</span></div>' +
+    '<div class="pt2"><span class="bt">' + [plainText(U.h1 || ''), 'Form ' + form, total + ' points'].filter(Boolean).map(esc).join(' · ') + '</span></div>' +
     '<div class="pname"><span class="bt">Name:</span><span class="pline"></span><span class="bt">Date:</span><span class="pline short"></span><span class="bt">Period:</span><span class="pline short"></span></div></div>');
   /* each of the paper's lines once: the teacher copy's ("Show your work…", the π line), then the unit's print notes; a unit
      that prints the scoring lines itself (M7 Unit 10's notesPrint) does not get them twice, and the follow-through line
@@ -4278,11 +5050,13 @@ function testFormHtml(label, form){
   DS.forEach(function(sec, si){
     var pts = ITEMS.filter(function(it){ return it.sec === si; }).length;
     /* a section's name never prints alone at the foot of a page (Croix, 14 Nov 2026: "The tests are littered with that and I hate
-       it"): the name and its first question are one block (.pkeep), which moves to the next page whole */
-    h.push('<div class="pkeep"><h2 class="psec"' + (sec.si != null ? ' data-si="' + sec.si + '"' : '') + '><span class="bt">' + sec.title + '</span>' + (pts ? '<span class="ppts">' + pts + (pts === 1 ? ' point' : ' points') + '</span>' : '') + '</h2>');
+       it"): it is the first line of its first question's head, with the stem (29 Nov 2026, the lead's K5: the name and the whole
+       first question were one block, so A7 Unit 7's page 1 held the head alone); a section with no question printed keeps the
+       name in a block of its own */
+    var name = '<h2 class="psec"' + (sec.si != null ? ' data-si="' + sec.si + '"' : '') + '><span class="bt">' + sec.title + '</span>' + (pts ? '<span class="ppts">' + pts + (pts === 1 ? ' point' : ' points') + '</span>' : '') + '</h2>';
     /* no follow-through line under a section, nor anywhere (7 Nov 2026, Croix: the line goes "across everything"; ruling 19's scoring stands) */
-    sec.items.forEach(function(d, i){ if (d.out) h.push('<div class="pq pqout" data-k="' + d.k + '"></div>'); else { qn++; h.push(pqTest(d, qn)); } if (!i) h.push('</div>'); });
-    if (!sec.items.length) h.push('</div>');
+    sec.items.forEach(function(d){ if (d.out) h.push('<div class="pq pqout" data-k="' + d.k + '"></div>'); else { qn++; h.push(pqTest(d, qn, name)); name = ''; } });
+    if (name) h.push('<div class="pkeep">' + name + '</div>');
   });
   return h.join('');
 }
@@ -4331,12 +5105,12 @@ function pinnedForm(secs, o){
 /* a question as students see it, with nothing to answer: its words, its figure, each part's line, its choices, a number line
    to graph on; and its answer, part by part */
 function sampleOf(it){
-  var lineOf = function(p, lab){ return '<div class="line">' + (lab ? '<b class="lab">' + lab + '.</b>' : '') + '<span class="st">' + V.line(p) + '</span></div>'; };
+  var lineOf = function(p, lab){ return '<div class="line">' + (lab ? '<b class="lab">' + lab + '.</b>' : '') + '<span class="st">' + (p.kind === 'lgraph' ? lgLine(p) : V.line(p)) + '</span></div>'; };
   var chs = function(x, multi){ return '<div class="choices">' + x.opts.map(function(o, k){ return '<div class="ch"><span class="box' + (multi ? ' sq' : '') + '"></span><span class="cl">' + LET[k] + '.</span><span class="cv">' + V.opt(x, k) + '</span></div>'; }).join('') + '</div>'; };
-  var nl = function(p){ return p.kind === 'cgraph' ? '<div class="cgw">' + CG.svg(p, null, {mode: 'blank'}) + '</div>' : '<div class="nlw">' + NL.svg(p, null, {mode: 'blank'}) + '</div>'; };
+  var nl = function(p){ return p.kind === 'cgraph' ? '<div class="cgw">' + CG.svg(p, null, {mode: 'blank'}) + '</div>' : p.kind === 'lgraph' ? '<div class="lgw">' + LG.svg(p, null, {mode: 'blank'}) + '</div>' : '<div class="nlw">' + NL.svg(p, null, {mode: 'blank'}) + '</div>'; };
   var h = '<div class="stem"><span class="st">' + V.stem(it) + '</span></div>' + fig(it), keys = [];
-  if (it.type === 'parts') it.parts.forEach(function(p){ h += '<div class="prt' + (p.kind === 'mc' ? ' mcp' : p.kind === 'nline' ? ' nlp' : p.kind === 'cgraph' ? ' cgp' : '') + '">' + lineOf(p, p.label) + (p.kind === 'mc' ? chs(p, false) : p.kind === 'nline' || p.kind === 'cgraph' ? nl(p) : '') + '</div>'; keys.push({lab: p.label, key: keyHtml({type: textType(p), x: p})}); });
-  else if (it.type === 'solo'){ if (it.part.kind === 'nline' || it.part.kind === 'cgraph') h += '<div class="prt ' + (it.part.kind === 'cgraph' ? 'cgp' : 'nlp') + ' solo">' + lineOf(it.part, '') + nl(it.part) + '</div>'; keys.push({lab: '', key: keyHtml({type: textType(it.part), x: it.part})}); }
+  if (it.type === 'parts') it.parts.forEach(function(p){ h += '<div class="prt' + (p.kind === 'mc' ? ' mcp' : p.kind === 'nline' ? ' nlp' : p.kind === 'cgraph' ? ' cgp' : p.kind === 'lgraph' ? ' lgp' : '') + '">' + lineOf(p, p.label) + (p.kind === 'mc' ? chs(p, false) : p.kind === 'nline' || p.kind === 'cgraph' || p.kind === 'lgraph' ? nl(p) : '') + '</div>'; keys.push({lab: p.label, key: keyHtml({type: textType(p), x: p})}); });
+  else if (it.type === 'solo'){ if (it.part.kind === 'nline' || it.part.kind === 'cgraph' || it.part.kind === 'lgraph') h += '<div class="prt ' + (it.part.kind === 'cgraph' ? 'cgp' : it.part.kind === 'lgraph' ? 'lgp' : 'nlp') + ' solo">' + lineOf(it.part, '') + nl(it.part) + '</div>'; keys.push({lab: '', key: keyHtml({type: textType(it.part), x: it.part})}); }
   else { h += '<div class="mcp">' + chs(it, it.type === 'multi') + '</div>'; keys.push({lab: '', key: keyHtml({type: it.type === 'multi' ? 'multi' : 'mc', x: it})}); }
   return {html: h, keys: keys};
 }
@@ -4419,9 +5193,12 @@ function setTheme(t, keep){
    claude.ai artifact or a Google Sites download there is no unit page to go back to, so it stays hidden. N is the unit's
    (Unit.id, "m7u9"), never read from the address. */
 (function(){
-  var a = $('back'), n = /u(\d+)$/.exec(U.id || ''), onSite = /^\/(m7|a7)\/practice\/unit-\d+\/(index\.html)?$/.test(location.pathname || '');
-  if (!a || !n || !onSite) return;
-  a.href = '../../unit-' + n[1] + '/'; $('backl').textContent = 'Unit ' + n[1]; a.setAttribute('aria-label', 'Back to Unit ' + n[1]); a.hidden = false;
+  /* the teacher copy too (30 Nov 2026; Croix, of M7 Unit 10's teacher copy with a set finished: "there's no back button or way out of
+     the test when done"): there it is /teacher/<course>/unit-N/practice/, and its unit's page is one up, /teacher/<course>/unit-N/ */
+  var a = $('back'), n = /u(\d+)$/.exec(U.id || ''), at = location.pathname || '', onSite = /^\/(m7|a7)\/practice\/unit-\d+\/(index\.html)?$/.test(at),
+    onTeacher = /^\/teacher\/(m7|a7)\/unit-\d+\/practice\/(index\.html)?$/.test(at);
+  if (!a || !n || !(onSite || onTeacher)) return;
+  a.href = onTeacher ? '../' : '../../unit-' + n[1] + '/'; $('backl').textContent = 'Unit ' + n[1]; a.setAttribute('aria-label', 'Back to Unit ' + n[1]); a.hidden = false;
 })();
 
 /* the page's words, from the unit */
@@ -4440,7 +5217,7 @@ var SQ = -1, SCR = K.Scratch ? K.Scratch({set: function(){ return PRE + key(); }
   return !c || b.contains('printing') || b.contains('tview') || (PG && !b.contains('pg-q')) ? null : {set: PRE + key(), q: c.getAttribute('data-q'), label: 'Question ' + (SQ + 1)}; }}) : null;
 openSet(seed, scope);
 /* the test (exam.js): what it needs of the page — the set, its parts, the question on the screen, and examDone for the verdicts */
-if (EXAM && EXAM.page) EXAM.page({S: function(){ return S; }, items: function(){ return ITEMS; }, at: function(){ return PG ? PG.at() : -1; }, done: examDone, paint: paintAll});
+if (EXAM && EXAM.page) EXAM.page({S: function(){ return S; }, items: function(){ return ITEMS; }, answered: answered, at: function(){ return PG ? PG.at() : -1; }, done: examDone, paint: paintAll});
 if (K.Bi && U.second) K.Bi.mount(U, (window.KitLang || {})[U.second.code]);   /* the second-language toggle (kit/bilingual.js), when the unit has one; after the first set is drawn */
 })();
 </script>
@@ -4836,7 +5613,7 @@ btn.addEventListener('keydown', function(e){ if ((e.key === 'Escape' || e.key ==
   boot();
 })();
 </script>
-<script>window.KIT_EXAM_CFG={"course":"a7","unit":11,"title":"A7 Unit 11 Test","h1":"Solving Equations and Systems","eyebrow":"Grade 7 Accelerated &nbsp;·&nbsp; Unit 11","api":"/api/test","kit":"9358f2690be4"};</script>
+<script>window.KIT_EXAM_CFG={"course":"a7","unit":11,"title":"A7 Unit 11 Test","h1":"Solving Equations and Systems","eyebrow":"Grade 7 Accelerated &nbsp;·&nbsp; Unit 11","api":"/api/test","kit":"705045efbf23"};</script>
 <script>/* Practice-test kit: the stub unit (exam_unit.js, 15 Nov 2026; practice/exam/DESIGN.md). The test page runs the kit's own page
    code (ui.js, pager.js and the rest) on this in place of the unit's scripts, which never come to a student's device. It is the
    same file for every unit, and it knows only what the site sent (pub, drawn in the teacher copy by exam_pool.js):
@@ -4860,6 +5637,7 @@ function make(pub){
   function part(sp, at){
     var o = copy(sp);
     if (o.kind === 'cgraph') o.graph = (o.cats || []).map(function(n){ return {name: n}; });   /* the names, no sizes */
+    if (o.kind === 'lgraph') delete o.line;                    /* a line on a grid (27 Nov 2026): its window and a story's domain; never its line */
     place.set(o, at); return o;
   }
   function generate(){
@@ -5472,7 +6250,7 @@ var $ = function(id){ return document.getElementById(id); };
 var NAME = 'exam.' + CFG.course + '.u' + CFG.unit;          /* this unit's test on this device: {test, token, start, result, skew, ends, …} */
 var WORDS = {net: 'Can’t reach the site. Your answers are saved on this device.', retry: 'Try again', closed: 'This test isn’t open.',
   start: 'Start', test: 'Test', grading: 'Grading…', turnin: 'Turn in', copied: 'Copied', newtest: 'New test', back: 'Back', unread: 'Can’t read this yet',
-  code: 'Start code', finish: 'Finish', notright: 'Not right', ended: 'Test ended: left the test ', times: ' times.', time: ' time.', leftN: 'Left the test ', leftT: ' times · ', leftT1: ' time · ', min: ' min', sec: ' s'};
+  code: 'Start code', finish: 'Finish', of: ' of ', unans: ' not answered', notright: 'Not right', ended: 'Test ended: left the test ', times: ' times.', time: ' time.', leftN: 'Left the test ', leftT: ' times · ', leftT1: ' time · ', min: ' min', sec: ' s'};
 function sget(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
 function sput(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
 /* the device's copy: localStorage, and the test's id and token in sessionStorage as well, so a reload resumes when localStorage
@@ -5822,13 +6600,16 @@ function newTest(){
   });
 }
 
-/* Finish asks in the bar with the list's words: Finish, Back (ui.js's own question says how many are blank, and Keep working) */
+/* Finish asks in the bar with the list's words: Finish, Back — and, when any part is not answered, how many: "3 of 24 not answered"
+   (30 Nov 2026; Croix, who finished a mock test with a graph half made and nothing to say so: "I didn't even know that I didn't
+   answer it completely"). A part is answered as the bar's own count has it: a graph only when it is whole. */
 function asking(on){ document.body.classList.toggle('asking', on); }
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target.closest('#bFinish') : null; if (!t || PHASE !== 'test') return;
   e.stopImmediatePropagation(); e.preventDefault();
   var c = $('confirm'); c.hidden = false; asking(true);
-  c.innerHTML = '<button type="button" class="go" id="cy">' + WORDS.finish + '</button><button type="button" id="cn">' + WORDS.back + '</button>';
+  var its = PAGE && PAGE.answered ? PAGE.items() : [], left = its.filter(function(it){ return !PAGE.answered(it); }).length;
+  c.innerHTML = (left ? '<span>' + left + WORDS.of + its.length + WORDS.unans + '</span>' : '') + '<button type="button" class="go" id="cy">' + WORDS.finish + '</button><button type="button" id="cn">' + WORDS.back + '</button>';
   var shut = function(){ c.hidden = true; c.innerHTML = ''; asking(false); };
   $('cy').onclick = function(){ shut(); finish(); };
   $('cn').onclick = function(){ shut(); var bf = $('bFinish'); if (bf) bf.focus(); };

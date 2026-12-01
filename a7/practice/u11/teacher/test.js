@@ -17,10 +17,9 @@ window.TEACHER_TEST = {
   "MA.8.AR.4.3"
  ],
  "forms": {},
- "notes": [
-  "Show your work for problems that require calculations. Each numbered question or lettered part is worth 1 point."
- ],
+ "notes": [],
  "two_day": "",
+ "periods": 1,
  "follow_through_student": "",
  "follow_through_key": "Follow-through (ruling 19).  No part of this paper is built on an earlier part's answer: 5(a)–(c), 13(a)–(b) and 14(a)–(b) are each scored on their own.",
  "transfer_flag": "TRANSFER ITEM — not on the practice test. Same benchmark, a surface nobody rehearsed.",

@@ -545,7 +545,7 @@ async function fresh(p, seed) { await p.goto(url + '#set-' + seed); await p.eval
         headPts: forms.map(f => (/(\d+) points/.exec(f.querySelector('.pt2').textContent) || [])[1]),
         lines: forms.map(f => Array.from(f.querySelectorAll('.pnotes .pinote')).map(e => e.textContent.replace(/\s+/g, ' ').trim())),
         ft: forms.map(f => Array.from(f.querySelectorAll('.pft')).map(e => e.textContent.replace(/\s+/g, ' ').trim())),
-        period: forms.map(f => /class periods?|Stop when the period ends/.test(f.textContent)), oneDay: !!(window.TEACHER_TEST && !window.TEACHER_TEST.two_day),
+        period: forms.map(f => (/Show your work|worth 1 point|One point for each|class periods?|Stop (?:working )?when|continue (?:from )?where you/i.exec(f.textContent) || [''])[0]),
         tracker: keys.map(k => { const t = k.querySelector('table.ptrack'); if (!t) return null; const rows = Array.from(t.querySelectorAll('tbody tr')); return { n: rows.length, total: rows.length ? parseInt(rows[rows.length - 1].cells[2].textContent, 10) : NaN }; }) };
     };
     const shapeFails = (mk, word) => {
@@ -555,7 +555,9 @@ async function fresh(p, seed) { await p.goto(url + '#set-' + seed); await p.eval
       mk.ptLabels.forEach((x, k) => { if (x !== nParts[k]) fail(word + ': form ' + 'ABCDE'[k] + ' shows ' + x + ' point labels for ' + nParts[k] + ' parts'); });
       mk.secPts.forEach((x, k) => { const sum = x.reduce((a, b) => a + b, 0); if (sum !== nParts[k] || x.some(v => !(v >= 1))) fail(word + ': form ' + 'ABCDE'[k] + ' sections are worth ' + x.join(' + ') + ' for ' + nParts[k] + ' parts'); });
       mk.headPts.forEach((x, k) => { if (+x !== nParts[k]) fail(word + ': form ' + 'ABCDE'[k] + ' is headed ' + x + ' points for ' + nParts[k] + ' parts'); });
-      if (mk.oneDay) mk.period.forEach((x, k) => { if (x) fail(word + ': form ' + 'ABCDE'[k] + ' of a one-period test (ruling 51) prints a line about its length'); });
+      /* no directions on a test — not the scoring line, not its length (Croix, 30 Nov 2026: "Can you remove all of this text from the tests");
+         a unit that gives them itself (its notesPrint) takes them out of its unit.js */
+      mk.period.forEach((x, k) => { if (x) fail(word + ': form ' + 'ABCDE'[k] + ' still prints directions ("' + x + '…"): none since 30 Nov 2026 — the kit prints none, so they are the unit\'s own (notesPrint)'); });
       mk.lines.forEach((ls, k) => { ls.forEach((x, i) => { if (ls.indexOf(x) !== i || mk.ft[k].indexOf(x) >= 0) fail(word + ': form ' + 'ABCDE'[k] + ' prints "' + x.slice(0, 60) + '…" twice'); }); });
       mk.formIds.forEach((ids, k) => { const n = mk.stems[k].length, want = Array.from({ length: n }, (_, j) => 'U' + (/u(\d+)$/.exec(U.id) || [])[1] + '·' + (j + 1)); if (JSON.stringify(ids) !== JSON.stringify(want)) fail(word + ': form ' + 'ABCDE'[k] + ' prints the IDs ' + ids.slice(0, 3).join(' ') + '…'); if (!mk.keyIds[k].length || mk.keyIds[k].some(x => want.indexOf(x) < 0)) fail(word + ': key ' + 'ABCDE'[k] + ' has the IDs ' + mk.keyIds[k].slice(0, 3).join(' ')); });
       mk.tracker.forEach((t, k) => { if (!t || t.total !== nParts[k]) fail(word + ': key ' + 'ABCDE'[k] + ' has ' + (t ? 'a score tracker totalling ' + t.total : 'no score tracker') + ' for ' + nParts[k] + ' parts'); });
@@ -753,14 +755,26 @@ async function fresh(p, seed) { await p.goto(url + '#set-' + seed); await p.eval
       const since = await p.$eval('#result .since', e => e.textContent.replace(/\s+/g, ' ').trim()).catch(() => '');
       if (!/^Last time: 1 \/ \d+$/.test(since)) fail('end panel: "' + since + '", not "Last time: 1 / N"');
       if (await p.$('#result .confetti, #result canvas')) fail('the end panel celebrates'); }
-    /* the way back: on /<course>/practice/unit-N/ only, to ../../unit-N/ with N the unit's own */
+    /* the way back: on /<course>/practice/unit-N/ to ../../unit-N/, and on the teacher copy's /teacher/<course>/unit-N/practice/ to ../
+       (30 Nov 2026; Croix: "there's no back button or way out of the test when done") — N the unit's own, and through to the end panel */
     const N = (/u(\d+)$/.exec(U.id) || [])[1];
     if (N) { const sub = path.join(dir, 'm7', 'practice', 'unit-' + N); fs.mkdirSync(sub, { recursive: true }); fs.copyFileSync(path.join(dir, 'preview.html'), path.join(sub, 'index.html'));
       try { await p.goto(url.replace(/preview\.html$/, 'm7/practice/unit-' + N + '/')); await p.waitForTimeout(200);
         const bk = await p.evaluate(() => { const a = document.getElementById('back'); return { shown: !a.hidden && !!a.offsetParent, href: a.getAttribute('href'), text: a.textContent.trim(), h: Math.round(a.getBoundingClientRect().height),
           left: Math.round(a.getBoundingClientRect().left), first: document.querySelector('.watch .in').firstElementChild === a }; });
         if (!bk.shown || bk.href !== '../../unit-' + N + '/' || bk.text !== 'Unit ' + N || !bk.first || bk.h < 44) fail('the way back on the site: ' + JSON.stringify(bk));
-      } finally { fs.rmSync(path.join(dir, 'm7'), { recursive: true, force: true }); } }
+      } finally { fs.rmSync(path.join(dir, 'm7'), { recursive: true, force: true }); }
+      const tsub = path.join(dir, 'teacher', 'm7', 'unit-' + N, 'practice'); fs.mkdirSync(tsub, { recursive: true }); fs.copyFileSync(path.join(dir, 'preview.html'), path.join(tsub, 'index.html'));
+      try { await p.goto(url.replace(/preview\.html$/, 'teacher/m7/unit-' + N + '/practice/')); await p.waitForTimeout(200);
+        const look = () => p.evaluate(() => { const a = document.getElementById('back'); return { shown: !a.hidden && !!a.offsetParent, href: a.getAttribute('href'), to: a.pathname, text: a.textContent.trim(), h: Math.round(a.getBoundingClientRect().height) }; });
+        let bk = await look();
+        if (!bk.shown || bk.href !== '../' || !/\/teacher\/m7\/unit-\d+\/$/.test(bk.to) || bk.text !== 'Unit ' + N || bk.h < 44) fail('the way back at the teacher copy\'s address: ' + JSON.stringify(bk));
+        if (!(await p.isVisible('#result'))) {      /* the set may be finished already (this part's end panel, above): the same storage */
+          if (await p.isVisible('#pgStart')) await p.click('#pgStart'); await p.waitForTimeout(100); await p.click('#bFinish'); await p.waitForTimeout(100);
+          if (await p.isVisible('#confirm button')) await p.click('#confirm button'); await p.waitForTimeout(250); }
+        bk = await look(); const done = await p.isVisible('#result');
+        if (!done || !bk.shown) fail('the way back with a set finished at the teacher copy\'s address: ' + JSON.stringify({ done, bk }));
+      } finally { fs.rmSync(path.join(dir, 'teacher', 'm7'), { recursive: true, force: true }); try { fs.rmdirSync(path.join(dir, 'teacher')); } catch (e) {} } }
     console.log('F. the site\'s family checked'); }
   /* H. phone math hygiene (7 Nov 2026, item 7): the keypad only on a touch screen (pointer: coarse), 44 px keys, inserting at the
      caret, the fraction template, never over the box or its Check row, the box not moved when it opens; "Larger text" in the ⋯
@@ -804,9 +818,40 @@ async function fresh(p, seed) { await p.goto(url + '#set-' + seed); await p.eval
     { const isFr = i => i.kind === 'text' && /^-?\d+\/\d+$/.test(String(U.keyText(i.x))); let sd = [4821, 11, 12, 13].find(x => itemsOf(x).some(isFr)), fr = sd && itemsOf(sd).find(isFr); if (fr) { await fresh(t, sd);
       const [n0, d0] = String(U.keyText(fr.x)).split('/'); await t.fill('#a' + fr.id, '(' + n0 + ')/(' + d0 + ')'); await check(t, fr.id); const v = await t.evaluate(([pre, sd, id]) => (JSON.parse(localStorage.getItem(pre + 'set.' + sd + '.all')).res[id] || {}).v, [U.id + '.', sd, fr.id]); if (v !== 'right') fail('the template\'s (' + n0 + ')/(' + d0 + ') for ' + fr.id + ' (set ' + sd + ') was marked ' + v + ': ' + (await t.$eval('#fb' + fr.id, e => e.textContent)).slice(0, 120) + ' / typed ' + (await t.$eval('#a' + fr.id, e => e.value))); } }
     await t.close(); await tc.close(); }
-  { /* a mouse: no keypad at all */
-    await p.setViewportSize({ width: 1280, height: 800 }); await fresh(p, 4821); const tb = itemsOf(4821).filter(i => i.kind === 'text')[0];
-    await p.focus('#a' + tb.id); await p.waitForTimeout(40); if (await p.evaluate(() => { const k = document.querySelector('.keys'); return !!(k && !k.hidden && k.offsetParent); })) fail('keypad: shown with a mouse (pointer: fine)');
+  { /* a mouse and a keyboard: no keypad — but no keyboard has ≤ or ≥ (30 Nov 2026; Croix, of the M7 Unit 10 practice test on the
+       class's laptops: "There is no inequalities symbols"), so a box whose keys hold either shows the inequality signs, < ≤ ≥ >
+       as the box has them and nothing else: above the box, never over it or its Check row, the box not moved, a click in at the caret */
+    await p.setViewportSize({ width: 1280, height: 800 }); await fresh(p, 4821);
+    if (await p.evaluate(() => matchMedia('(pointer: coarse)').matches)) fail('keypad check: the mouse context is pointer: coarse');
+    const KS = await p.evaluate(() => window.KIT_KEYSET || null), KN = ['−', '×', '/', 'a/b', '^', '√', 'π', '.', '(', ')', '=', '<', '≤', '≥', '>'], REL = ['<', '≤', '≥', '>'];
+    const KP = (U.keypad || []).filter(k => !KS || (k.label === '× 10^' ? ['×', '^'] : k.label === 'xⁿ' ? ['^'] : [k.label]).every(x => KN.indexOf(x) < 0 || KS.indexOf(x) >= 0));
+    let any = false;
+    for (const it of itemsOf(4821).filter(i => i.kind === 'text')) {
+      await p.evaluate(id => { window.scrollTo(0, 0); document.getElementById('a' + id).scrollIntoView({ block: 'center' }); }, it.id); await p.waitForTimeout(30);
+      const y0 = await p.$eval('#a' + it.id, e => e.getBoundingClientRect().top);
+      await p.evaluate(id => document.getElementById('a' + id).focus(), it.id); await p.waitForTimeout(40);
+      const k = await p.evaluate(id => { const keys = document.querySelector('.keys'), inp = document.getElementById('a' + id), kind = inp.dataset.kind || '';
+        if (!keys || keys.hidden || !keys.offsetParent) return { kind, labels: [] };
+        const vis = Array.from(keys.querySelectorAll('button')).filter(b => !b.hidden && b.offsetParent);
+        const kr = keys.getBoundingClientRect(), row = inp.closest('.ans') || inp.closest('.prt'), acts = row.querySelector('.acts') || row, ar = acts.getBoundingClientRect(), ir = inp.getBoundingClientRect();
+        const hit = (a, c) => !(a.right <= c.left || c.right <= a.left || a.bottom <= c.top || c.bottom <= a.top);
+        return { kind, labels: vis.map(b => b.dataset.k), coversCheck: hit(kr, ar), coversBox: hit(kr, ir), y: ir.top, tabs: vis.filter(b => b.tabIndex >= 0).length,
+          small: vis.filter(b => b.getBoundingClientRect().height < 44 || b.getBoundingClientRect().width < 44).map(b => b.dataset.k) }; }, it.id);
+      const mine = KP.filter(x => !x.kinds || x.kinds.indexOf(k.kind) >= 0).map(x => x.label), want = mine.indexOf('≤') >= 0 || mine.indexOf('≥') >= 0 ? REL.filter(x => mine.indexOf(x) >= 0) : [];
+      if (k.labels.join(' ') !== want.join(' ')) fail('keypad with a mouse: box ' + it.id + ' (' + k.kind + ') shows [' + k.labels.join(' ') + '], not [' + want.join(' ') + ']');
+      if (!k.labels.length) continue;
+      any = true;
+      if (k.small.length) fail('keypad with a mouse: keys under 44 px: ' + k.small.join(' '));
+      if (k.coversCheck || k.coversBox) fail('keypad with a mouse: it covers ' + (k.coversBox ? 'the box' : 'the Check row') + ' of ' + it.id);
+      if (Math.abs(k.y - y0) > 2) fail('keypad with a mouse: opening it moved the box ' + it.id + ' by ' + Math.round(k.y - y0) + ' px');
+      if (k.tabs) fail('keypad with a mouse: ' + k.tabs + ' keys are tab stops');
+      for (const lab of k.labels) { await p.evaluate(id => { const e = document.getElementById('a' + id); e.value = 'ab'; e.setSelectionRange(1, 1); }, it.id);
+        await p.click('.keys button[data-k="' + lab + '"]'); const got = await p.$eval('#a' + it.id, e => [e.value, document.activeElement === e]);
+        if (got[0] !== 'a' + lab + 'b') fail('keypad with a mouse: "' + lab + '" at the caret gave "' + got[0] + '"'); if (!got[1]) fail('keypad with a mouse: "' + lab + '" took the typing out of the box ' + it.id); }
+      await p.fill('#a' + it.id, '');
+    }
+    if (!any && KP.some(x => x.label === '≤' || x.label === '≥')) { const kinds = [].concat(...KP.filter(x => x.label === '≤' || x.label === '≥').map(x => x.kinds || ['*']));
+      if (itemsOf(4821).some(i => i.kind === 'text' && (kinds.indexOf('*') >= 0 || kinds.indexOf(i.x && i.x.kind) >= 0))) fail('keypad with a mouse: the unit has ≤ ≥ keys but no box of set 4821 showed them'); }
     await p.setViewportSize({ width: 390, height: 844 }); }
   { /* Larger text: in ⋯, two sizes, remembered, and the page never scrolls sideways — with every worked solution open */
     await fresh(p, 780); await more(p);
@@ -993,6 +1038,13 @@ async function fresh(p, seed) { await p.goto(url + '#set-' + seed); await p.eval
       { const m = await p.evaluate(id => { const pt = document.getElementById('nlp' + id); return { pend: !!pt.querySelector('.npend'), ray: !!pt.querySelector('.nray'), focus: document.activeElement === pt, now: pt.getAttribute('aria-valuenow') }; }, id);
         if (!m.pend || m.ray) fail('J: after a tap: the point is ' + (m.pend ? '' : 'not ') + 'drawn, ' + (m.ray ? 'a ray already' : 'no ray') + ' (no arrow chosen yet)');
         if (!m.focus || m.now !== a.c) fail('J: after a tap the slider is ' + JSON.stringify(m)); }
+      /* a started graph says what it still lacks, in sight, rings that control, marks its point "?" and is not yet an answer
+         (30 Nov 2026; Croix: "I didn't even know that I didn't answer it completely") */
+      { const m = await p.evaluate(id => { const w = document.querySelector('[data-nlw="' + id + '"]'), n = w.querySelector('.nneed'), r = n.getBoundingClientRect(), it = null;
+          return { words: n.hidden ? '' : n.textContent, seen: !n.hidden && r.height > 0 && r.width > 0, ring: w.getAttribute('data-need'), q: !!w.querySelector('.npq'), fs: parseFloat(getComputedStyle(n).fontSize) }; }, id);
+        if (m.words !== 'Choose an open or a closed dot.' || !m.seen || m.ring !== 'd' || !m.q || m.fs < 14) fail('J: a point with no dot: what is missing is ' + JSON.stringify(m));
+        if (NLK.need(a) !== m.words || NLK.lacks(a) !== 'd' || NLK.complete(a)) fail('J: nline.js on a point alone: ' + JSON.stringify([NLK.need(a), NLK.lacks(a)]));
+        if (!/it\.type === 'nline' \? NL\.complete\(a\)/.test(fs.readFileSync(path.join(__dirname, '..', 'judge.js'), 'utf8'))) fail('J: judge.js counts a graph as answered before it is whole'); }
       /* a drag moves it */
       { const z0 = await zone(p, tapI), z1 = await zone(p, ki); await p.mouse.move(z0.x, z0.y); await p.mouse.down(); await p.mouse.move((z0.x + z1.x) / 2, z0.y, { steps: 3 }); await p.mouse.move(z1.x, z1.y, { steps: 3 }); await p.mouse.up();
         a = await ans(p); if (a.c !== key.c) fail('J: a drag to tick ' + ki + ' left the point at ' + a.c); }

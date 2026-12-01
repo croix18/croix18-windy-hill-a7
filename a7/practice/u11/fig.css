@@ -4,9 +4,15 @@ svg.fig .gridln{fill:none;stroke:var(--mut);stroke-opacity:.34;stroke-width:.8}
 svg.fig .gridln2{fill:none;stroke:var(--mut);stroke-opacity:.3;stroke-width:.7;stroke-dasharray:3 2}
 svg.fig .axis{stroke:var(--ink);stroke-width:1.3}
 svg.fig .tick{font:500 11px var(--ui,system-ui,sans-serif);fill:var(--mut);text-anchor:middle;dominant-baseline:central}
-svg.fig .axn{font:600 12px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg.fig .axn{font:600 13px var(--ui,system-ui,sans-serif);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 svg .ln1{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
 svg .ln2{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-dasharray:7 5;stroke-linecap:butt}
+/* 1 Dec 2026: a plane is drawn 1.1 to 1.9 times its units (fig.js), so its pen is thinner in units: the lines about 2 px on a
+   phone and 2.7 on a wide screen, as they were (a part's plane, drawn 1.9 times on a wide screen, thinner again) */
+svg.fig.plane .ln1{stroke-width:1.75} svg.fig.plane .ln2{stroke-width:1.75;stroke-dasharray:5 3.6}
+svg.fig.plane .gridln{stroke-width:.6} svg.fig.plane .gridln2{stroke-width:.5;stroke-dasharray:2.2 1.5} svg.fig.plane .axis{stroke-width:.95}
+svg.fig.plane[data-part] .ln1{stroke-width:1.45} svg.fig.plane[data-part] .ln2{stroke-width:1.45;stroke-dasharray:4.2 3}
+svg.fig.plane[data-part] .gridln{stroke-width:.5} svg.fig.plane[data-part] .gridln2{stroke-width:.42;stroke-dasharray:1.8 1.2} svg.fig.plane[data-part] .axis{stroke-width:.8}
 .qfig .fcap{font:600 14px/1.4 var(--ui);letter-spacing:.02em;margin:4px 0 2px}
 .qfig .lgd{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 8px;font:15px/1.5 var(--ui)}
 .qfig .lk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}

@@ -235,7 +235,7 @@ function textType(p){ return p.kind === 'mc' ? 'mc' : p.kind === 'nline' ? 'nlin
 var NL = K.NL;
 function nlHtml(p, id, lab){
   var tk = teacherPage() ? '<div class="nltk" translate="no"><span class="kl">Key</span>' + NL.keyHtml(p) + '</div>' : '';
-  return NL.widget(id, p, S && S.ans[id], {label: 'Boundary point, question ' + lab}) + '<div class="ckrow"><button type="button" class="chk go" data-check="' + id + '" aria-label="Check ' + lab + '">Check</button><span class="hslot" id="hs' + id + '"></span></div>' + tk + tailHtml(id);
+  return NL.widget(id, p, S && S.ans[id], {label: 'Boundary point, question ' + lab, quiet: !!(S && S.done)}) + '<div class="ckrow"><button type="button" class="chk go" data-check="' + id + '" aria-label="Check ' + lab + '">Check</button><span class="hslot" id="hs' + id + '"></span></div>' + tk + tailHtml(id);
 }
 function nlPaint(it){
   var w = document.querySelector('[data-nlw="' + it.id + '"]'); if (!w) return;
@@ -248,6 +248,10 @@ function nlPaint(it){
     Array.prototype.forEach.call(bs, function(b){ var on = b.getAttribute('data-nl' + k) === cur[k]; any = any || on; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.disabled = lock; });
     if (!any && bs[0]) bs[0].tabIndex = 0; });
   var sy = $('nls' + it.id); if (sy) sy.textContent = NL.say(it.x, g);
+  /* what the graph still lacks, in sight under its controls, and the control it is ringed (30 Nov 2026): never once the set is done */
+  var lk = S.done || lock ? '' : NL.lacks(g), nd = $('nln' + it.id);
+  if (lk) w.setAttribute('data-need', lk); else w.removeAttribute('data-need');
+  if (nd){ nd.textContent = lk ? NL.need(g) : ''; nd.hidden = !lk; }
 }
 function nlSet(id, patch){
   var it = byId(id); if (!it || it.type !== 'nline') return;
@@ -1042,6 +1046,7 @@ var KORDER = ['−', '×', '× 10^', '/', 'a/b', '^', 'xⁿ', '√', 'π', '.', 
 function krank(k){ var i = KORDER.indexOf(k.label); return i < 0 ? KREL - 0.5 : i; }
 KEYPAD = KEYPAD.map(function(k, i){ return [k, i]; }).sort(function(a, b){ return krank(a[0]) - krank(b[0]) || a[1] - b[1]; }).map(function(x){ return x[0]; });
 function coarse(){ try { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch(e){ return false; } }
+var KNOKEY = ['≤', '≥'], KFINE = ['<', '≤', '≥', '>'];             /* the keys no keyboard has; the keys a mouse-and-keyboard box shows with them (30 Nov 2026, below) */
 var keys = document.createElement('div'); keys.className = 'keys'; keys.hidden = true;
 /* times is a dot (15 Nov 2026; Croix: x is always a variable): the key named × (it types *) shows ·, its name kept for the unit's keys */
 var KSHOW = {'×': '·'};
@@ -1090,11 +1095,16 @@ function setPreview(el){ if (EXAM){ if (EXAM.preview) EXAM.preview(el); return; 
 document.addEventListener('focusin', function(e){
   var t = e.target;
   if (!(t.matches && t.matches('#paper input[type=text]') && !t.readOnly && !(t.id && t.id.indexOf('wn') === 0) && KEYPAD.length)) return;
-  if (!coarse()){ hideKeys(); keys.target = null; return; }                               /* a mouse and a keyboard: no keypad (item 7) */
   if (keys.target === t && !keys.hidden) return;
   /* only the keys this kind of answer uses (a unit's keypad entry may name its kinds); none → no keypad */
   var kind = t.dataset.kind || '', shown = 0;
-  KEYBTNS.forEach(function(b){ var ks = b.dataset.kinds; b.hidden = kind === 'bank' ? !(ks && ks.split(' ').indexOf('bank') >= 0) : !!ks && ks.split(' ').indexOf(kind) < 0; if (!b.hidden) shown++; });
+  KEYBTNS.forEach(function(b){ var ks = b.dataset.kinds; b.hidden = kind === 'bank' ? !(ks && ks.split(' ').indexOf('bank') >= 0) : !!ks && ks.split(' ').indexOf(kind) < 0; });
+  /* a mouse and a keyboard (item 7: no keypad, a keyboard has these keys) — but no keyboard has ≤ or ≥ (30 Nov 2026; Croix, of
+     the M7 Unit 10 practice test on the class's laptops: "There is no inequalities symbols"): a box whose keys hold ≤ or ≥
+     shows the inequality signs there too, < ≤ ≥ > as the box has them, and nothing else; any other box, as before, none */
+  if (!coarse()){ var need = KEYBTNS.some(function(b){ return !b.hidden && KNOKEY.indexOf(b.dataset.k) >= 0; });
+    KEYBTNS.forEach(function(b){ if (!need || KFINE.indexOf(b.dataset.k) < 0) b.hidden = true; }); }
+  KEYBTNS.forEach(function(b){ if (!b.hidden) shown++; });
   if (!shown){ hideKeys(); keys.target = null; return; }
   var y0 = t.getBoundingClientRect().top;
   keys.target = t; placeKeys(t); keys.hidden = false;
@@ -1576,11 +1586,10 @@ function pqTest(d, qn, name){
 function testFormHtml(label, form){
   var T = window.TEACHER_TEST || {}, h = [], qn = 0, total = ITEMS.length;
   /* ruling 54 (25 Oct 2026): the title says what it is ("A7 Unit 6 Test", "… Make-up Test"); the line under it, the unit's
-     name, the form and the points — and "two class periods" for a two-period test; a one-period test says nothing about
-     its length (Croix, 25 Oct 2026: "I don't need that text at all") — as the paper's head and teacher.js's */
-  var when = T.two_day ? 'two class periods' : '';
+     name, the form and the points — and nothing about its length (Croix, 30 Nov 2026, of "two class periods" and the
+     directions circled on M7 Unit 10's Form B: "Can you remove all of this text from the tests") — as teacher.js's head */
   h.push('<div class="phead"><div class="pt1 ptest"><span class="bt">' + esc(U.title).replace(/\s*Practice Test\b/i, label === 'Test' ? ' Test' : ' ' + label + ' Test') + '</span></div>' +
-    '<div class="pt2"><span class="bt">' + [plainText(U.h1 || ''), 'Form ' + form, total + ' points', when].filter(Boolean).map(esc).join(' · ') + '</span></div>' +
+    '<div class="pt2"><span class="bt">' + [plainText(U.h1 || ''), 'Form ' + form, total + ' points'].filter(Boolean).map(esc).join(' · ') + '</span></div>' +
     '<div class="pname"><span class="bt">Name:</span><span class="pline"></span><span class="bt">Date:</span><span class="pline short"></span><span class="bt">Period:</span><span class="pline short"></span></div></div>');
   /* each of the paper's lines once: the teacher copy's ("Show your work…", the π line), then the unit's print notes; a unit
      that prints the scoring lines itself (M7 Unit 10's notesPrint) does not get them twice, and the follow-through line
@@ -1734,9 +1743,12 @@ function setTheme(t, keep){
    claude.ai artifact or a Google Sites download there is no unit page to go back to, so it stays hidden. N is the unit's
    (Unit.id, "m7u9"), never read from the address. */
 (function(){
-  var a = $('back'), n = /u(\d+)$/.exec(U.id || ''), onSite = /^\/(m7|a7)\/practice\/unit-\d+\/(index\.html)?$/.test(location.pathname || '');
-  if (!a || !n || !onSite) return;
-  a.href = '../../unit-' + n[1] + '/'; $('backl').textContent = 'Unit ' + n[1]; a.setAttribute('aria-label', 'Back to Unit ' + n[1]); a.hidden = false;
+  /* the teacher copy too (30 Nov 2026; Croix, of M7 Unit 10's teacher copy with a set finished: "there's no back button or way out of
+     the test when done"): there it is /teacher/<course>/unit-N/practice/, and its unit's page is one up, /teacher/<course>/unit-N/ */
+  var a = $('back'), n = /u(\d+)$/.exec(U.id || ''), at = location.pathname || '', onSite = /^\/(m7|a7)\/practice\/unit-\d+\/(index\.html)?$/.test(at),
+    onTeacher = /^\/teacher\/(m7|a7)\/unit-\d+\/practice\/(index\.html)?$/.test(at);
+  if (!a || !n || !(onSite || onTeacher)) return;
+  a.href = onTeacher ? '../' : '../../unit-' + n[1] + '/'; $('backl').textContent = 'Unit ' + n[1]; a.setAttribute('aria-label', 'Back to Unit ' + n[1]); a.hidden = false;
 })();
 
 /* the page's words, from the unit */
@@ -1755,6 +1767,6 @@ var SQ = -1, SCR = K.Scratch ? K.Scratch({set: function(){ return PRE + key(); }
   return !c || b.contains('printing') || b.contains('tview') || (PG && !b.contains('pg-q')) ? null : {set: PRE + key(), q: c.getAttribute('data-q'), label: 'Question ' + (SQ + 1)}; }}) : null;
 openSet(seed, scope);
 /* the test (exam.js): what it needs of the page — the set, its parts, the question on the screen, and examDone for the verdicts */
-if (EXAM && EXAM.page) EXAM.page({S: function(){ return S; }, items: function(){ return ITEMS; }, at: function(){ return PG ? PG.at() : -1; }, done: examDone, paint: paintAll});
+if (EXAM && EXAM.page) EXAM.page({S: function(){ return S; }, items: function(){ return ITEMS; }, answered: answered, at: function(){ return PG ? PG.at() : -1; }, done: examDone, paint: paintAll});
 if (K.Bi && U.second) K.Bi.mount(U, (window.KitLang || {})[U.second.code]);   /* the second-language toggle (kit/bilingual.js), when the unit has one; after the first set is drawn */
 })();
