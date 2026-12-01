@@ -38,7 +38,7 @@
    "title": "Notes",
    "sub": "Copy all six lines.",
    "min": 4,
-   "note": "The order of the last three days, every move on its own line: distribute on both sides (6x \u2212 12 + 5 and 2x + 12 + 1); collect each side (6x \u2212 7 and 2x + 13); take 2x from both sides (4x \u2212 7 = 13); add 7 (4x = 20); divide by 4. Check in both sides of the first equation: 3(6) + 5 = 23 and 2(11) + 1 = 23.\nOFF: 'Distribute, collect, take the same term from both sides, divide, check. Every equation, every time.'",
+   "note": "The order of the last three days, every move on its own line: distribute on both sides (6x \u2212 12 + 5 and 2x + 12 + 1); combine like terms on each side (6x \u2212 7 and 2x + 13); take 2x from both sides (4x \u2212 7 = 13); add 7 (4x = 20); divide by 4. Check in both sides of the first equation: 3(6) + 5 = 23 and 2(11) + 1 = 23.\nOFF: 'Distribute, combine, take the same term from both sides, divide, check. Every equation, every time.'",
    "kind": "notes"
   },
   {

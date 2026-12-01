@@ -46,7 +46,7 @@
    "title": "Notes",
    "sub": "",
    "min": 3,
-   "note": "Simplify each side first \u2014 distribute, collect \u2014 THEN compare. 3(x + 2) is 3x + 6, so the first equation has the same thing on both sides: infinitely many. In the second, the x-terms are the same (3x) and the constants differ (6 and 2): taking 3x leaves 6 = 2, never true. Different x-terms always leave an x, so one solution. The comparison is made only after simplifying: 2x + 5 \u2212 1 = 2x + 4 looks like different constants until the left side is collected (audit T6).\nOFF: 'Same x-terms, same constants: every number. Same x-terms, different constants: none. Different x-terms: one.'",
+   "note": "Simplify each side first \u2014 distribute, combine \u2014 THEN compare. 3(x + 2) is 3x + 6, so the first equation has the same thing on both sides: infinitely many. In the second, the x-terms are the same (3x) and the constants differ (6 and 2): taking 3x leaves 6 = 2, never true. Different x-terms always leave an x, so one solution. The comparison is made only after simplifying: 2x + 5 \u2212 1 = 2x + 4 looks like different constants until the left side's like terms are combined (audit T6).\nOFF: 'Same x-terms, same constants: every number. Same x-terms, different constants: none. Different x-terms: one.'",
    "kind": "notes"
   },
   {
@@ -70,7 +70,7 @@
    "title": "Example 1",
    "sub": "Worked.",
    "min": 2,
-   "note": "Distribute and collect: the left side is 4x \u2212 10, the same as the right. Taking 4x from both sides leaves \u221210 = \u221210, true whatever x was: infinitely many solutions. A board with 'x = \u221210' read the constant as the answer; one with 'no solution' saw the x's vanish and stopped.",
+   "note": "Distribute and combine: the left side is 4x \u2212 10, the same as the right. Taking 4x from both sides leaves \u221210 = \u221210, true whatever x was: infinitely many solutions. A board with 'x = \u221210' read the constant as the answer; one with 'no solution' saw the x's vanish and stopped.",
    "kind": "example"
   },
   {

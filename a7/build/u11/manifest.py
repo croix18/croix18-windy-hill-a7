@@ -4,7 +4,7 @@ M = dict(
     summary="seven teaching days (eight book lessons; 11.5 and 11.6 merged), a review sent home Thu 10 Dec, the test as one period on Fri 11 Dec (a random set of the practice page)",
     # (file code, label as printed, title, benchmark, the line that carries the day) — in teaching order
     lessons=[
-        ("11.01", "11.01", "Equations with Like Terms and the Distributive Property", "MA.8.AR.2.1", "Collect the like terms first. The number outside the parentheses multiplies every term inside — and a minus in front goes in with it."),
+        ("11.01", "11.01", "Equations with Like Terms and the Distributive Property", "MA.8.AR.2.1", "Combine the like terms first. The number outside the parentheses multiplies every term inside — and a minus in front goes in with it."),
         ("11.02", "11.02", "Equations with Variables on Both Sides", "MA.8.AR.2.1", "Take the same variable term from both sides; check in both sides of the first equation."),
         ("11.03", "11.03", "One Solution, No Solution, Infinitely Many Solutions", "MA.8.AR.2.1", "x = a: one solution. A true sentence like 5 = 5: infinitely many. A false one like 5 = 9: none. x = 0 is one solution."),
         ("11.04", "11.04", "Multi-Step Equations", "MA.8.AR.2.1", "A fraction or a decimal outside the parentheses — negative ones too — multiplies every term inside; to clear fractions, multiply every term by a common denominator."),

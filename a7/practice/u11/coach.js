@@ -64,7 +64,7 @@ function numCalc(t, x, y, ask, then, extra) { return numS(ask || 'What is ' + M(
 
 /* ------------------------------------------------------------------ solving an equation, step by step, from its pieces
    steps(e) → [{k, say, eq (the equation after the step, or null at an ending), walk: [steps]}]; the same order every lesson
-   teaches: distribute, collect, the same variable term from both sides, undo the number added, divide, check. */
+   teaches: distribute, combine, the same variable term from both sides, undo the number added, divide, check. */
 const clone = s => s.map(c => c.k === 'g' ? G_(c.f, clone(c.t), c.fr) : Object.assign({}, c));
 function distribute(side) { const out = []; side.forEach(c => { if (c.k === 'g') c.t.forEach(t => out.push(T_(qmul(c.f, t.c), t.v))); else out.push(Object.assign({}, c)); }); return out; }
 function collect(side) {                                                /* like terms together, in the order each kind first appears */
@@ -95,7 +95,7 @@ function steps(e) {
     L = distribute(L); R = distribute(R);
     out.push({ k: 'dist', say, eq: eqNow(), walk, gs });
   }
-  /* 2. collect the like terms on each side */
+  /* 2. combine the like terms on each side */
   if (needsCollect(L) || needsCollect(R)) {
     const sayOf = s => { const vs = s.filter(c => c.v), cs = s.filter(c => !c.v), bits = [];
       if (vs.length > 1) bits.push(sideT(vs) + ' = ' + sideT([T_(vs.reduce((a, c) => qadd(a, c.c), ZERO), v)]));
@@ -103,12 +103,12 @@ function steps(e) {
       return bits; };
     const bits = sayOf(L).concat(sayOf(R)), walk = [];
     [L, R].forEach(s => { const vs = s.filter(c => c.v), cs = s.filter(c => !c.v);
-      if (vs.length > 1) walk.push(numS('Collect the ' + vi(v) + '-terms: ' + M(sideH(vs)) + ' is how many ' + vi(v) + '’s? What is ' + M(vs.map((c, i) => i ? (qsign(c.c) < 0 ? ' − ' + n(qabs(c.c)) : ' + ' + n(c.c)) : n(c.c)).join('')) + '?',
+      if (vs.length > 1) walk.push(numS('Combine the ' + vi(v) + '-terms: ' + M(sideH(vs)) + ' is how many ' + vi(v) + '’s? What is ' + M(vs.map((c, i) => i ? (qsign(c.c) < 0 ? ' − ' + n(qabs(c.c)) : ' + ' + n(c.c)) : n(c.c)).join('')) + '?',
         vs.reduce((a, c) => qadd(a, c.c), ZERO), vs.length === 2 ? arith('add', vs[0].c, vs[1].c) : 'Add them one at a time.'));
-      if (cs.length > 1) walk.push(numS('Collect the numbers: what is ' + M(sideH(cs)) + '?', cs.reduce((a, c) => qadd(a, c.c), ZERO), cs.length === 2 ? arith('add', cs[0].c, cs[1].c) : 'Add them one at a time.')); });
+      if (cs.length > 1) walk.push(numS('Combine the numbers: what is ' + M(sideH(cs)) + '?', cs.reduce((a, c) => qadd(a, c.c), ZERO), cs.length === 2 ? arith('add', cs[0].c, cs[1].c) : 'Add them one at a time.')); });
     const groups = [L, R].reduce((a, sd) => a.concat([sd.filter(c => c.v), sd.filter(c => !c.v)].filter(g => g.length > 1)), []);
     L = collect(L); R = collect(R);
-    out.push({ k: 'coll', say: 'Collect the like terms: ' + bits.join('; ') + '.', eq: eqNow(), walk, groups });
+    out.push({ k: 'coll', say: 'Combine the like terms: ' + bits.join('; ') + '.', eq: eqNow(), walk, groups });
   }
   /* 3. the letter on both sides: take the same variable term from both */
   const a = coefOf(L), b = coefOf(R);
@@ -197,7 +197,7 @@ function signSpots(st) {
   if (d) d.gs.forEach(g => { const F0 = g.fr && !isInt(g.f) ? E.fracT(g.f) : n(g.f);
     g.t.forEach(t => { if (!t.v && neg(g.f, t.c)) out.push('where the ' + F0 + ' multiplies the ' + n(t.c) + ', (' + F0 + ')(' + n(t.c) + ') = ' + n(qmul(g.f, t.c))); }); });
   const cl = st.find(x => x.k === 'coll');
-  if (cl) cl.groups.forEach(g => { if (g.some(c => qsign(c.c) < 0)) { const sum = g.reduce((a, c) => qadd(a, c.c), ZERO); out.push('where the like terms are collected, ' + sideT(g) + ' = ' + sideT([T_(sum, g[0].v)])); } });
+  if (cl) cl.groups.forEach(g => { if (g.some(c => qsign(c.c) < 0)) { const sum = g.reduce((a, c) => qadd(a, c.c), ZERO); out.push('where the like terms are combined, ' + sideT(g) + ' = ' + sideT([T_(sum, g[0].v)])); } });
   if (vr && neg(vr.take, vr.other, qsub(vr.other, vr.take))) out.push('where the ' + termT(vr.take, vr.eq.v) + ' moves across the equals sign (' + termT(qabs(vr.take), vr.eq.v) + (qsign(vr.take) < 0 ? ' added to' : ' taken from') + ' both sides), ' + calcText('sub', vr.other, vr.take) + ' = ' + n(qsub(vr.other, vr.take)));
   if (c && neg(c.o0, c.k0, qsub(c.o0, c.k0))) out.push('where the ' + (qsign(c.k0) > 0 ? '+ ' : '− ') + n(qabs(c.k0)) + ' moves across the equals sign (' + n(qabs(c.k0)) + (qsign(c.k0) > 0 ? ' taken from' : ' added to') + ' both sides), ' + (qsign(c.k0) > 0 ? calcText('sub', c.o0, c.k0) : calcText('add', c.o0, qabs(c.k0))) + ' = ' + n(qsub(c.o0, c.k0)));
   if (dv && neg(dv.rhs, dv.co)) out.push('in the division, ' + calcText('div', dv.rhs, dv.co) + ' = ' + n(qdiv(dv.rhs, dv.co)));
@@ -209,10 +209,10 @@ const F = {};
 const vv = p => p.eq.v;
 /* Q1 — like terms and one distribution */
 F.like = {
-  rule: () => 'Distribute first — the number in front of the parentheses multiplies EVERY term inside. Then collect the like terms, undo the number added, and divide. Check in the first equation.',
+  rule: () => 'Distribute first — the number in front of the parentheses multiplies EVERY term inside. Then combine the like terms, undo the number added, and divide. Check in the first equation.',
   models: p => { const x = p.prm, v = vv(p), sd = x.form === 'g-t' ? -x.d : x.d, K = x.K, ab = x.a * x.b, ac = x.a * x.c, out = [
     { v: Q(x.r - x.c, K), say: 'multiplied only the ' + termT(x.b, v) + ' by ' + x.a + ': the ' + x.a + ' multiplies the ' + n(Q(x.c)) + ' too, so it is ' + n(Q(ac)) + ', not ' + n(Q(x.c)), step: 0 },
-    { v: Q(x.r - ac, ab), say: 'left the ' + termT(Q(sd), v) + ' out: it is a like term of ' + termT(ab, v) + ' — collect them, ' + termT(ab, v) + (sd < 0 ? ' − ' : ' + ') + termT(Math.abs(sd), v) + ' = ' + termT(K, v), step: 1 }];
+    { v: Q(x.r - ac, ab), say: 'left the ' + termT(Q(sd), v) + ' out: it is a like term of ' + termT(ab, v) + ' — combine them, ' + termT(ab, v) + (sd < 0 ? ' − ' : ' + ') + termT(Math.abs(sd), v) + ' = ' + termT(K, v), step: 1 }];
     if (ab - sd !== 0) out.push({ v: Q(x.r - ac, ab - sd), say: (sd < 0 ? 'added the ' + termT(x.d, v) + ' instead of taking it away' : 'took the ' + termT(x.d, v) + ' away instead of adding it') + ': ' + termT(ab, v) + (sd < 0 ? ' − ' : ' + ') + termT(x.d, v) + ' = ' + termT(K, v), step: 1 });
     return out.concat(tailModels(p.eq)); },
   sol: p => eqLines(p.eq), walk: p => eqWalk(p.eq)
@@ -268,12 +268,12 @@ F.box = {
       out.push({ v: Q(-x.C), say: 'lost the sign: ' + x.a + '(' + n(Q(x.c)) + ') = ' + n(Q(x.C)), step: 0 });
       out.push({ v: Q(x.K), say: 'gave the number multiplying x. The box here is the number added: it must match the ' + n(Q(x.C)) + ' on the left', step: 1 });
       return out; }
-    out.push({ v: Q(ab), say: 'left the ' + termT(Q(sd), 'x') + ' out: collect it with the ' + termT(ab, 'x') + ', and the left side has ' + termT(x.K, 'x'), step: 0 });
+    out.push({ v: Q(ab), say: 'left the ' + termT(Q(sd), 'x') + ' out: combine it with the ' + termT(ab, 'x') + ', and the left side has ' + termT(x.K, 'x'), step: 0 });
     if (ab - sd !== 0) out.push({ v: Q(ab - sd), say: (sd < 0 ? 'added the ' + termT(x.d, 'x') + ' instead of taking it away' : 'took the ' + termT(x.d, 'x') + ' away instead of adding it') + ': ' + termT(ab, 'x') + (sd < 0 ? ' − ' : ' + ') + termT(x.d, 'x') + ' = ' + termT(x.K, 'x'), step: 0 });
     out.push({ v: Q(x.C), say: 'gave the number added on the left. The box multiplies x: it must match the ' + termT(x.K, 'x'), step: 1 });
     return out; },
   sol: p => { const { x, L, simp } = boxParts(p), e0 = { L, R: p.eq.R, v: 'x' }, st = steps({ L, R: [T_(0)], v: 'x' }), out = [];
-    st.filter(s => s.k === 'dist' || s.k === 'coll').forEach(s => out.push({ say: s.say.replace(/^Distribute/, 'Simplify the left side. Distribute').replace(/^Collect/, 'Collect'), ex: { L: s.eq.L, R: p.eq.R, v: 'x' } }));
+    st.filter(s => s.k === 'dist' || s.k === 'coll').forEach(s => out.push({ say: s.say.replace(/^Distribute/, 'Simplify the left side. Distribute').replace(/^Combine/, 'Combine'), ex: { L: s.eq.L, R: p.eq.R, v: 'x' } }));
     const K = n(Q(x.K)), C = n(Q(x.C)), A = n(p.ans);
     if (x.goal === 'none') {
       out.push({ say: 'No solution needs the same number multiplying x on both sides and different numbers added: ' + C + ' on the left and ' + n(Q(x.e)) + ' on the right are different, so the box is ' + K + '.' });

@@ -446,7 +446,7 @@ function eqFeedback(p, typed) {
   if (sameLine(got, l) && (r.letter != null || l.m.n === 0n)) {
     if (!letterOk || !depOk) return { v: 'form', what: ['That is the right line. Write it with this question’s letters: ' + Y + ' = …, with ' + X + ' on the right side.'], rule: '' };
     if (r.ps) return { v: 'form', what: ['That is the right line, but not in slope-intercept form yet. Distribute, then get ' + Y + ' by itself, so it reads ' + Y + ' = m' + X + ' + b.'], rule: '' };
-    if (!r.si) return { v: 'form', what: ['That is the right line, but not in slope-intercept form yet. Distribute and collect the like terms, so it reads ' + Y + ' = m' + X + ' + b.'], rule: '' };
+    if (!r.si) return { v: 'form', what: ['That is the right line, but not in slope-intercept form yet. Distribute and combine the like terms, so it reads ' + Y + ' = m' + X + ' + b.'], rule: '' };
     return { v: 'right', what: [] };
   }
   /* a never-ending slope rounded, or cut off, to the places typed: tenths as well as hundredths (ruling 14) */

@@ -53,7 +53,7 @@ L = dict(
     yesterday="Last class: equations with like terms and parentheses.",
     today="Today: equations with the variable on both sides.",
     essential="Why may we take the same variable term from both sides of an equation — and why does it not matter which one we take?",
-    building_on="Lesson 11.01 solved equations by collecting like terms and distributing. Lesson 1.03 (Unit 1) solved two-step equations. Unit 4 covered arithmetic with signed rational numbers.",
+    building_on="Lesson 11.01 solved equations by combining like terms and distributing. Lesson 1.03 (Unit 1) solved two-step equations. Unit 4 covered arithmetic with signed rational numbers.",
     working_toward="Lesson 11.03 sorts equations by whether they have one solution, no solution or infinitely many solutions. Lesson 11.04 adds fraction and decimal coefficients. In Lessons 11.05–11.08, the x-value where two lines cross is the solution of an equation with the variable on both sides.",
     vocab=[("variable term", "a term with a variable in it, like $5x$ or $-3x$"),
            ("solution", "the number that makes the two sides of an equation equal")],
@@ -74,7 +74,7 @@ L = dict(
 
     warmup=[
         dict(stem="Solve for x:  $3(x + 2) + x = 26$", answer="x = 5", band="last lesson",
-             source="11.01 — distribute, then collect like terms",
+             source="11.01 — distribute, then combine like terms",
              check=solves("3*(u + 2) + u", "26", "5")),
         dict(stem="The two remote interior angles of a triangle are 50° and 65°. Find the exterior angle.", answer="115°", band="last week",
              source="T-B2 — an exterior angle equals the sum of the two remote interior angles",
@@ -83,7 +83,7 @@ L = dict(
              source="6.03 — the Pythagorean Theorem, a missing leg",
              check=("eq", "sqrt(13**2 - 5**2)", "12")),
         dict(stem="Simplify:  $2x - 5x$", answer="−3x", band="the prerequisite this lesson needs",
-             source="11.01 — collecting like terms (Notes I), here with a negative result: 2 − 5 = −3; every board today takes one x-term from another",
+             source="11.01 — combining like terms (Notes I), here with a negative result: 2 − 5 = −3; every board today takes one x-term from another",
              check=("eq", "2*x - 5*x", "-3*x")),
     ],
     warmup_note="Q4 is today's move in miniature: taking 5x from 2x leaves −3x, and taking 2x from 5x leaves 3x. Say that in one sentence after the reveal — it is why Notes II takes the smaller x-term. Two minutes silent, then reveal, no discussion.",

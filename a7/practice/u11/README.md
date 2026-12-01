@@ -9,6 +9,14 @@ scoring, saved progress, Print, the calculators, and the checks that run in a re
 - **The teacher copy** (`teacher/`) is the student page plus the kit's teacher bar. Ruling 49: the Unit 11 test is a random set
   of this page (Tests A and B, make-ups, and the all-multiple-choice make-up of 14 Nov). Never on Google Sites.
 
+## 30 Nov 2026 — "combine like terms"
+
+Croix: *"It's combine like terms."* Every sentence of `coach.js` and `help.js` that said "collect" says "combine" (and the
+patterns in `help.js` that read `coach.js`'s sentences); the engine's own names (`collect()`, `needsCollect`) are code and stay.
+The built pages here and in `teacher/` and `test_bundle/` had the two scripts replaced inside them, each exactly once, rather
+than being rebuilt (the repository's `NOTES.md`, 30 November, says why), so `CHECKED` is behind the sources until the next
+`run.py`. The unit's checks passed on the sources.
+
 ## What it is
 
 One page, **14 questions, 18 points**, four parts in the order and weights of the practice paper (`a7/build/u11/unit.py`, the
@@ -112,7 +120,7 @@ get if you … . <the idea it broke and the fix>".
   of values, coefficient of x, approximate solution, nearest tenth. No "slope", no "y-intercept"; no substitution, no
   elimination; multiplication is parentheses or a dot.
 - **Distribute first, always** (Croix, 14 Nov): every equation with parentheses (Q1, Q3, Q4, Q5, Q6) is taught distribute →
-  collect → the smaller variable term from both sides → undo the constant → divide → check. The walkthrough's first move is
+  combine → the smaller variable term from both sides → undo the constant → divide → check. The walkthrough's first move is
   "Distribute", and dividing first is a wrong option with its reason. `u11_check.js` fails a set whose Hint 2, first worked
   line or first walkthrough move is not "Distribute", or divides first.
 - **The one "why" question** is the unit's key idea, the Distributive Property ("Why does the ⅔ multiply the −3 too?"),
@@ -170,7 +178,7 @@ The lead's review pass changed `a7/build/u11/l01–l08.py` and the practice pape
 - **The sign help.** "Lost a minus sign along the way" said only "put your answer back in". When a typed answer is the
   negative of the key, the help now names the places in THAT equation's work where a sign goes missing, each with its own
   numbers and its right value: the negative distributed ("where the −⅔ multiplies the −3, (−⅔)(−3) = 2"), the like terms
-  collected, the term moved across the equals sign ("where the + 22 moves across the equals sign (22 taken from both sides),
+  combined, the term moved across the equals sign ("where the + 22 moves across the equals sign (22 taken from both sides),
   2 − 22 = −20"), the division — at most three, in the order the work meets them. An equation whose work has no negative at
   all says so. Every value is read by the claims check; `u11_check.js` also holds that a "no negative" help is only given
   where no minus sign is printed. Planted: the division's value given the wrong sign.

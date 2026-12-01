@@ -10,7 +10,7 @@ The printed keys in each lesson's `Keys` folder are generated from the same spec
 
 *MA.8.AR.2.1*
 
-**Variation.**  Boards 1–2 collect only (the second with a constant and a subtracted x-term); 3 distributes a decimal and collects; 4 votes on distribution. 5 is Notes III's Your Turn — a subtracted group with a minus inside, (−3)(−4) = +12 — as a vote on the next line. The pattern breaks at 6: the group is subtracted but the inside term is +1, so (−2)(+1) = −2, not the +6 and +12 just seen; 7 is the join-fee story with Dana's age as the extra number; 8 runs backwards; 9 is written. The independent set walks the same path in six, with the decimal factor at question 4.
+**Variation.**  Boards 1–2 combine only (the second with a constant and a subtracted x-term); 3 distributes a decimal and combines; 4 votes on distribution. 5 is Notes III's Your Turn — a subtracted group with a minus inside, (−3)(−4) = +12 — as a vote on the next line. The pattern breaks at 6: the group is subtracted but the inside term is +1, so (−2)(+1) = −2, not the +6 and +12 just seen; 7 is the join-fee story with Dana's age as the extra number; 8 runs backwards; 9 is written. The independent set walks the same path in six, with the decimal factor at question 4.
 
 **Read this once, when you plan the unit.**
 

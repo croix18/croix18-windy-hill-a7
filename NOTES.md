@@ -1,5 +1,40 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 30 November — "combine like terms", never "collect" (Unit 11, and one line of Unit 10's practice page) (session_01W9n2X2na8mCqLxDV8AyfCH)
+
+Croix, 30 Nov, 10:08 pm: *"Unit 11 for a7. You are using the verbage collect like terms. I don't like that. It's combine
+like terms. Can you identify and fix it everywhere and then push to the site?"* **The verb for like terms is "combine" in
+everything this course makes** — a slide, a key, a lesson plan, the practice page's help. Write the next unit that way.
+
+- **The lessons.** 71 places in `a7/build/u11/l01–l04.py`, `unit.py`, `manifest.py` and `models/plain.py`: "Combine like
+  terms first", "Distribute, then combine", the step label "Combine:" on the answer slides, "combined", "combining". Rebuilt
+  (`build_all.py u11 --install`, `checks: 0 findings`). Against the package before it: all 134 files still there; of the 66
+  PDFs, 51 have the same text and 15 differ in these words only; page by page as pictures, 27 of 463 pages differ and each is
+  a page with the words (11.01's slides and plan; one page each of 11.02's and 11.03's plans and three of 11.04's; one
+  slide each of 11.03 and 11.04; the Reference Sheet's first page; the Review key; the Practice Test key). No page with a
+  figure moved. The build re-measured 54 entries of `figs/figindex.json` (no picture file changed); the committed index was
+  put back.
+- **The master sheet** regenerated (`tools/check.sh` stopped on it: row 43's learning target is 11.01's): two cells
+  differ, that target and the About tab's stamp.
+- **The practice page** (`a7/practice/u11/`): `coach.js` and `help.js` — the sentences, and the patterns in `help.js` that
+  read `coach.js`'s sentences; the engine's own names (`collect()`, `needsCollect`, `'coll'`) are code and stay. The unit's
+  checks on the sources: `u11_check.js 3000 1500`, `verify.py`, `mc_check.js 3000`, `cards_check.js`, `plant_check.py`, the
+  kit's `hints`, `norm`, `lock` (600 sets unchanged, contentVersion 1), `help`, `walk`, `times`.
+  **The built pages were not rebuilt; the two scripts were replaced inside them**, each exactly once (a page holds them
+  word for word): the practice page, the teacher copy, `test_bundle/u11/`. Why: the kit vendored here (afbd505) is ahead
+  of the kit these pages were built on, and the site's teacher copies carry the changes made there by hand on 30 Nov, so a
+  rebuild would have moved far more than the words. `CHECKED` is therefore behind the sources until the next `run.py`.
+- **Unit 10's practice page**: one sentence of `coach.js` ("Distribute and combine the like terms, so it reads y = mx + b."),
+  put into its built pages and bundle the same way.
+- **Left as it is:** the Unit 11 audit (`a7/reference/…Audit.md`), which records the old wording in seven places.
+- **Found, not changed:** `a7/practice/u11/shown.js` is behind the specs — `shown43.py --emit` now writes 648 equations,
+  251 systems, 518 stories, and the committed file has other counts (so did it before this change). Emitting it moves
+  sets, so it wants `contentVersion` bumped and a look; it was left for the page's next rebuild.
+- **Open:** the builder card's rule 19 (the kit, Windmill) should say this beside ruling 60's "isolate" and "solve for",
+  so the on-level course writes it too. Not done here: it is a kit change, vendored into both courses.
+- **Published** the same night: the site's Unit 11 slides, documents, practice page, teacher copy and test bundle, and Unit
+  10's practice page, teacher copy and bundle.
+
 ## 28–29 November — Unit 7's practice page (the test's pool) built, reviewed four times and published (session_01W9n2X1V97j7Nf5Y7z1DaCq)
 
 Croix, 27 Nov: *"Unit 7 too, after 10"*. The page is `a7/practice/u7/`: 15 questions, 20 points, the practice paper's six
@@ -175,7 +210,7 @@ republishing wait for his word (nothing on `main` or the site moves without it; 
   and Your Turns of 11.01, 11.02 and 11.04), "Solve for h:  9h − 2h + 4 = 60" (25 warm-up, set and bank stems that said
   "Solve:"), "Solve 1.5(4x − 2) + x = 2(x + 6) for x.", "Solve for x both ways.", the Review's "Solve for the variable."
   and "Solve each equation for x.", the banks' "…the equation has fractions. Solve for the variable." *"Isolate"*: 11.01
-  Notes I is "Collect the like terms. Then isolate x in two steps."; the Reference Sheet's fourth step is "Isolate x."
+  Notes I is "Combine the like terms. Then isolate x in two steps."; the Reference Sheet's fourth step is "Isolate x."
   (its worked table ends "divide both sides by 3: x is isolated") and its vocabulary has "isolate; solve for"; the
   Lesson Plans' MTR lines, ELL lines ("Isolate: get the variable alone on one side of the equals sign. Solve for x:
   isolate x.") and cause notes ("[Notes I: to isolate x, subtract 4 from both sides]", which read "undo + 4 by

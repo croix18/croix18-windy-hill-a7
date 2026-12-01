@@ -108,7 +108,7 @@ const Ln = (m, b) => ({ m: E.qv(m), b: E.qv(b) });
 const kPlane = (lines, mk, win, label, cap, more) => planePic(Object.assign({ w: win, lines, mark: mk && { x: Q(mk[0]), y: Q(mk[1]), t: pairT(Q(mk[0]), Q(mk[1])) }, label }, more || {}), cap);
 X.gloss({
   likeTerms: { word: 'like terms', def: 'terms with the same variable part, like 3x and 5x',
-    more: 'Like terms have the same letter to the same power. Collect them by adding their coefficients: three x’s and five more x’s are eight x’s. A constant is like another constant, but never like a variable term.',
+    more: 'Like terms have the same letter to the same power. Combine them by adding their coefficients: three x’s and five more x’s are eight x’s. A constant is like another constant, but never like a variable term.',
     sym: km('ax + bx = (a + b)x'),
     ex: kl('6n + 5 - 2n = 4n + 5') + kp(km('6n') + ' and ' + km('-2n') + ' are like terms: ' + km('6 - 2 = 4') + '. The 5 is a constant, so it stays as it is.'),
     watch: kw('Use the sign in front of each term when you combine like terms. ' + km('5x - 2x = 3x') + ', not ' + km('7x') + ', because ' + km('5 - 2 = 3') + '.',
@@ -132,7 +132,7 @@ X.gloss({
     watch: 'Multiply when a number is written next to a variable. If ' + km('x = 5') + ', then ' + km('3x = 3(5) = 15') + ', not 35.',
     see: ['coef', 'solution', 'varTerm'] },
   distProp: { word: 'Distributive Property', def: 'the number outside the parentheses multiplies every term inside', say: 'dih-STRIB-yuh-tiv',
-    more: 'Distribute means hand out to everyone. The number in front of the parentheses multiplies each term inside, sign and all. Then the parentheses are gone, and you can collect like terms and solve.',
+    more: 'Distribute means hand out to everyone. The number in front of the parentheses multiplies each term inside, sign and all. Then the parentheses are gone, and you can combine like terms and solve.',
     sym: km('a(b + c) = ab + ac'),
     ex: kl('4(x + 3) = 4x + 12') + X.fig(FG.arrowsPic([{ f: '4', t: ['x', '3'], p: ['4x', '12'] }], 'An arrow from the 4 to each term inside the parentheses, x and 3, and each product under its term: 4x and 12.'),
       'Each arrow is one multiplication: ' + c1(km('4(x) = 4x')) + ' and ' + c2(km('4(3) = 12')) + '.'),
@@ -243,7 +243,7 @@ X.gloss({
 });
 
 /* ------------------------------------------------------------------ an equation, solved one move a line (the lessons' order:
-   distribute, collect, the same variable term from both sides, undo the constant, divide, check) */
+   distribute, combine, the same variable term from both sides, undo the constant, divide, check) */
 const vterm = s => s.find(c => c.k === 't' && c.v), cterm = s => s.find(c => c.k === 't' && !c.v);
 function distLine(s, v) {
   const gs = s.gs, one = gs.length === 1, F0 = facT(gs[0]);
@@ -255,7 +255,7 @@ function collLine(s) {
   s.groups.forEach(g => { const sum = g.reduce((a, c) => qadd(a, c.c), ZERO);
     bits.push(sideT(g) + ' = ' + tT(sum, g[0].v));
     if (g[0].v) ar.push(g.map((c, i) => i ? (qsign(c.c) < 0 ? ' − ' : ' + ') + n(qabs(c.c)) : n(c.c)).join('') + ' = ' + n(sum)); });
-  return { say: 'Collect the like terms: ' + bits.join(' and ') + '.', why: ar.length ? '[[likeTerms]] have the same variable part, so you combine their coefficients: ' + ar.join(' and ') + '.' : 'the constants are [[likeTerms]], so you add them.', ex: s.eq };
+  return { say: 'Combine the like terms: ' + bits.join(' and ') + '.', why: ar.length ? '[[likeTerms]] have the same variable part, so you combine their coefficients: ' + ar.join(' and ') + '.' : 'the constants are [[likeTerms]], so you add them.', ex: s.eq };
 }
 function moveTerm(take, v) {                                           /* the smaller variable term, taken from (or added to) both sides */
   const t = tT(qabs(take), v);
@@ -300,7 +300,7 @@ function eqWalk(e, o) {
         ch('The number in front multiplies the whole group in the parentheses, so it multiplies every term', 1),
         ch('Because ' + n(t2.c) + ' is a constant', 0, 'Being a constant does not matter. The number in front multiplies every term inside, with a variable or without one.'),
         ch('It does not: it multiplies only the term with the variable', 0, 'That is the slip the state tests most. Try it with numbers: 2(3 + 1) = 2(4) = 8, and 2(3) + 2(1) = 8 too.')]));
-    } else if (s.k === 'coll') s.walk.forEach(w => out.push(Object.assign({}, w, { ask: String(w.ask).replace(/^Collect the (?:<i>)?\w(?:<\/i>)?-terms: /, 'Collect the like terms: ').replace(/^Collect the numbers: what is /, 'The constants are like terms too. What is ') , opt: 1 })));
+    } else if (s.k === 'coll') s.walk.forEach(w => out.push(Object.assign({}, w, { ask: String(w.ask).replace(/^Combine the (?:<i>)?\w(?:<\/i>)?-terms: /, 'Combine the like terms: ').replace(/^Combine the numbers: what is /, 'The constants are like terms too. What is ') , opt: 1 })));
     else if (s.k === 'var' || s.k === 'end') { const a = vterm(pre.L).c, b = vterm(pre.R).c, take = s.k === 'var' ? s.take : a, t = tT(qabs(take), v), neg = qsign(take) < 0;
       const right = neg ? 'Add ' + t + ' to both sides' : 'Subtract ' + t + ' from both sides', wrong = neg ? 'Subtract ' + t + ' from both sides' : 'Add ' + t + ' to both sides';
       const where = qeq(a, take) && !qeq(b, take) ? 'on the left' : qeq(b, take) && !qeq(a, take) ? 'on the right' : 'on both sides';
@@ -337,9 +337,9 @@ const COACH = [
   [/^multiplied only the first term inside each pair of parentheses: the number in front multiplies the second term too$/, 'multiplied only the first term inside each pair of parentheses. The [[distProp]] says each number in front multiplies every term inside, the second term too'],
   [/^lost the sign (?:of \S+ )?on the second term: (.+)$/, 'lost the sign on the second term. A negative number in front carries its sign to every term inside: $1'],
   [/^lost the sign: (.+)$/, 'lost the sign of the constant. Distribute with the signs: $1'],
-  [/^left the (.+?) out: it is a like term of (.+?) — collect them, (.+)$/, 'left out the $1. It is a [[likeTerm]] of $2, so collect them: $3'],
-  [/^left the (.+?) out: collect it with the (.+?), and the left side has (.+)$/, 'left out the $1. It is a [[likeTerm]] of the $2, so the left side has $3'],
-  [/^(added the .+? instead of taking it away|took the .+? away instead of adding it): (.+)$/, '$1. Collect [[likeTerms]] with their own signs: $2'],
+  [/^left the (.+?) out: it is a like term of (.+?) — combine them, (.+)$/, 'left out the $1. It is a [[likeTerm]] of $2, so combine them: $3'],
+  [/^left the (.+?) out: combine it with the (.+?), and the left side has (.+)$/, 'left out the $1. It is a [[likeTerm]] of the $2, so the left side has $3'],
+  [/^(added the .+? instead of taking it away|took the .+? away instead of adding it): (.+)$/, '$1. Combine [[likeTerms]] with their own signs: $2'],
   [/^added the (\w)-terms instead of taking one from both sides: (.+?) and (.+?) are on different sides, so take (.+?) from both$/, 'added the $1-terms from the two sides. $2 and $3 are on different sides of the equals sign, so subtract $4 from both sides'],
   [/^added the (\w)-terms instead of taking one from both sides$/, 'added the $1-terms from the two sides. A [[varTerm]] on each side is not a pair of like terms to add: subtract the smaller one from both sides'],
   [/^gave the number multiplying x\. The box here is the number added: it must match the (.+?) on the left$/, 'gave the [[coefX]]. The box here stands alone, so it is a [[constant]]: it must match the $1 on the left'],
@@ -382,7 +382,7 @@ const moveWord = e => { const s = C0.steps(e).find(x => x.k === 'var' || x.k ===
 /* Q1 — like terms and one distribution: a(bn + c) ± dn = r */
 SPEC.like = { terms: ['distProp', 'likeTerms'], pic: true,
   notice: p => { const g = groupsOf(p.eq)[0];
-    return 'This equation has parentheses and [[likeTerms]]. Distribute first: the [[distProp]] says the ' + c1(facT(g)) + ' multiplies every term inside, ' + M(tH(g.t[0].c, g.t[0].v)) + ' and ' + M(tH(g.t[1].c)) + '. Then collect the like terms and solve.' + arrows([g], false); },
+    return 'This equation has parentheses and [[likeTerms]]. Distribute first: the [[distProp]] says the ' + c1(facT(g)) + ' multiplies every term inside, ' + M(tH(g.t[0].c, g.t[0].v)) + ' and ' + M(tH(g.t[1].c)) + '. Then combine the like terms and solve.' + arrows([g], false); },
   first: p => { const s = C0.steps(p.eq)[0]; return Object.assign(distLine(s, p.eq.v), { pic: arrows(s.gs, true) }); },
   sol: p => solveLines(p.eq, { pic: true }).concat(SOLVED.tail(p.eq)),
   walk: p => eqWalk(p.eq) };
@@ -409,7 +409,7 @@ SPEC.decimal = { terms: ['distProp', 'varTerm'], pic: true,
   walk: p => eqWalk(p.eq) };
 /* Q5 — one solution, no solution or infinitely many (a choice for each equation) */
 SPEC.endings = { mc: true, terms: ['likeTerms', 'varTerm', 'noSol', 'infSol'],
-  notice: p => 'Simplify each side first: distribute, then collect the [[likeTerms]]. Then subtract the same [[varTerm]] from both sides and read what is left. If x is left, there is one solution; if not, a false statement means [[noSol]] and a true one [[infSol]].',
+  notice: p => 'Simplify each side first: distribute, then combine the [[likeTerms]]. Then subtract the same [[varTerm]] from both sides and read what is left. If x is left, there is one solution; if not, a false statement means [[noSol]] and a true one [[infSol]].',
   first: p => { const s = C0.steps(p.eq)[0]; return s.k === 'dist' ? distLine(s, 'x') : s.k === 'coll' ? collLine(s) : solveLines(p.eq)[0]; },
   sol: (p, old) => { const en = p.end, lines = solveLines(p.eq);
     if (en.kind === 'one') lines.push({ say: 'It ends at x = ' + n(en.s) + (qeq(en.s, ZERO) ? ', and 0 is a number' : '') + ': one solution.', why: 'a variable is still there, so exactly one number makes the equation true.' }, checkLine(p.eq, en.s));
@@ -426,7 +426,7 @@ SPEC.endings = { mc: true, terms: ['likeTerms', 'varTerm', 'noSol', 'infSol'],
 SPEC.box = { terms: ['coefX', 'constant'], pic: false,
   notice: p => { const g = p.prm.goal;
     return (g === 'none' ? 'For [[noSol]], the two sides need the same [[coefX]] and different [[constant|constants]].' : 'For [[infSol]], both sides must be the same expression: the same [[coefX]] and the same [[constant]].') +
-      ' Simplify the left side first: distribute, then collect the like terms. ' + (g === 'allc' ? 'The box stands alone, so it is the constant on the right.' : 'The box is in front of x, so it is the coefficient of x on the right.'); },
+      ' Simplify the left side first: distribute, then combine the like terms. ' + (g === 'allc' ? 'The box stands alone, so it is the constant on the right.' : 'The box is in front of x, so it is the coefficient of x on the right.'); },
   first: p => { const x = p.prm, g = groupsOf({ L: p.eq.L, R: [] })[0], s = C0.steps({ L: p.eq.L, R: [T_(0)], v: 'x' })[0];
     return { say: 'Simplify the left side. Distribute the ' + facT(g) + ': ' + g.t.map(t => prodT(g, t)).join(' and ') + '.', why: 'the [[distProp]] says the ' + facT(g) + ' multiplies every term inside the parentheses, sign and all.', ex: { L: s.eq.L, R: p.eq.R, v: 'x' } }; },
   sol: (p, old) => { const x = p.prm, K = n(Q(x.K)), C = n(Q(x.C)), out = [];

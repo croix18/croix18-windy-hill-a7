@@ -76,13 +76,13 @@ equal, (b) a crossing between the grid lines, approximated.
 IXL: Solve equations involving like terms — Q2B; Solve equations using the distributive property — QWE; Solve
 two-step equations: word problems — 8CZ (due by the Unit 11 test).
 
-**Target.** I can solve an equation that has like terms to collect or parentheses to distribute.
+**Target.** I can solve an equation that has like terms to combine or parentheses to distribute.
 
 **Warm-up.** (last lesson, T-B2) a triangle's angles are 47° and 68°: the third is 65° · (last unit, 6.07) similar
 triangles, 6/9 = x/12: x = 8 · (Unit 5) 3 cm on a 1 cm : 20 km map: 60 km · (the prerequisite, 1.03) 3x + 5 = 26: x = 7.
 
-**Notes.** I — *Like terms are collected first*: 3x + 5x − 4 = 28 → 8x − 4 = 28 → x = 4; what a like term is (same
-letter, same power); the equation is then the two-step equation of Unit 1. II — *Distribute, then collect*:
+**Notes.** I — *Like terms are combined first*: 3x + 5x − 4 = 28 → 8x − 4 = 28 → x = 4; what a like term is (same
+letter, same power); the equation is then the two-step equation of Unit 1. II — *Distribute, then combine*:
 3(2x − 5) + 4 = 25 → 6x − 15 + 4 = 25 → 6x − 11 = 25 → x = 6; the multiplier goes to both terms inside.
 III — *Subtracting a group*: 18 − 3(x − 2) = 9 → 18 − 3x + 6 = 9 → 24 − 3x = 9 → x = 5; the −3 is distributed, so
 −3 · −2 = +6. Check: 18 − 3(3) = 9.
@@ -104,7 +104,7 @@ III — *Subtracting a group*: 18 − 3(x − 2) = 9 → 18 − 3x + 6 = 9 → 2
 9. *Written* Sam solved 4(x − 2) + 3 = 23 as 4x − 2 + 3 = 23, x = 5.5. Find the mistake and the solution: the 4
    never reached the 2; 4x − 8 + 3 = 23, x = 7.
 
-**Independent set (kinds).** collect like terms · distribute, then two steps · subtract a group · a decimal
+**Independent set (kinds).** combine like terms · distribute, then two steps · subtract a group · a decimal
 distributed, 0.5(4x + 6) + x = 18 (x = 5) · a join-fee story · which line has the mistake.
 
 ---
@@ -196,7 +196,7 @@ mixed review — HZZ.
 9x − 7 = 4x + 18: x = 5 · (last unit, 6.01) two sides are 5 and 9: the third is between 4 and 14 · (the
 prerequisite) ⅔ of 9: 6.
 
-**Notes.** I — *One order for every equation*: distribute; collect like terms on each side; x-terms to one side;
+**Notes.** I — *One order for every equation*: distribute; combine like terms on each side; x-terms to one side;
 constants to the other; divide; check. 3(2x − 4) + 5 = 2(x + 6) + 1 → 6x − 7 = 2x + 13 → x = 5. II — *Fractions*:
 distribute the fraction, ⅓(6x + 9) = x + 7 → 2x + 3 = x + 7 → x = 4; or multiply both sides by a common
 denominator, x/2 + 3 = x/3 + 5 → 3x + 18 = 2x + 30 → x = 12. III — *Decimals*: 0.5(8x − 6) = 1.5x + 2 →
@@ -367,7 +367,7 @@ three pictures (cross, parallel, same line); a line from a table; reading a cros
 **22 November 2026 — the wording of these outlines is the plan's; the pages now read as follows** (Croix: *"take a wack
 at 11 with these changes"*). The unit was rebuilt on the kit of 22 Nov: no Teacher Edition, every document in Lexend.
 An equation to be solved is given with "Solve for x" in the item's own letter, and a variable alone on one side is
-"isolated" (ruling 60): 11.01 Notes I ends "Collect the like terms. Then isolate x in two steps." 11.03's question line
+"isolated" (ruling 60): 11.01 Notes I ends "Combine the like terms. Then isolate x in two steps." 11.03's question line
 is "How many solutions does it have? If it has one, find it." 11.08's target says "explain what the crossing point
 means". A group of box questions is headed "Find the missing number." Thu 3 Dec and Tue 8 Dec are spiral days with no
 deck (ruling 57), and the two 43-minute Wednesdays' cuts are under Materials in the Lesson Plans of 11.03 and 11.07. No

@@ -123,7 +123,7 @@ def _ar21():
     def shown(eq, v):
         return "An equation is shown.     " + eq + "     What value of " + v + " makes the equation true?"
     q1 = dict(stem=shown("$2(3n - 4) + 5n = 25$", "n"), answer="n = 3",
-              why="Distribute: 6n − 8 + 5n = 25. Collect: 11n − 8 = 25. Add 8: 11n = 33. Divide by 11: n = 3. Check: 2(9 − 4) + 15 = 10 + 15 = 25. 6n − 4 + 5n (the 2 to one term only) gives 29/11; 6n − 8 = 25 (the 5n not collected) gives 5.5.",
+              why="Distribute: 6n − 8 + 5n = 25. Combine: 11n − 8 = 25. Add 8: 11n = 33. Divide by 11: n = 3. Check: 2(9 − 4) + 15 = 10 + 15 = 25. 6n − 4 + 5n (the 2 to one term only) gives 29/11; 6n − 8 = 25 (the 5n not combined) gives 5.5.",
               check=("many", solves("2*(3*u - 4) + 5*u", "25", "3"), same("2*(3*u - 4) + 5*u", "11*u - 8")), space=0.9)
     q2 = dict(stem=shown("$9h + 4 = 5h - 24$", "h"), answer="h = −7",
               why="Take 5h from both sides: 4h + 4 = −24. Subtract 4: 4h = −28. Divide by 4: h = −7. Check: 9(−7) + 4 = −59 and 5(−7) − 24 = −59. h = 7 lost the sign of −28; h = −5 added 4 instead of subtracting it (4h = −20).",
@@ -280,10 +280,10 @@ U = dict(
     reference_intro="Nothing in this unit is on the Grade 8 FAST reference sheet: the order of work for an equation, the three endings, what a solution of a system is and how to read one from a graph are all tested from memory. You may not use this sheet or the FAST reference sheet on the Unit 11 test.",
 
     reference=[
-        dict(title="1.   Solving an Equation", right="Lessons 1–4 · distribute, collect, one side, isolate, check",
+        dict(title="1.   Solving an Equation", right="Lessons 1–4 · distribute, combine, one side, isolate, check",
              blocks=[dict(bullets=[
                          "**Distribute.**  The number outside the parentheses multiplies EVERY term inside, and a minus sign in front is multiplied too: $15 - 2(x - 4) = 15 - 2x + 8$.",
-                         "**Collect the like terms on each side.**  Like terms have the same letter to the same power: $6x$ and $-x$ are like terms, but $6x$ and $2$ are not.",
+                         "**Combine the like terms on each side.**  Like terms have the same letter to the same power: $6x$ and $-x$ are like terms, but $6x$ and $2$ are not.",
                          "**Take the same variable term from both sides.**  Either term can be taken. Taking the smaller one keeps the coefficient of x positive.",
                          "**Isolate x.**  What is left is a two-step equation: undo the number added, then divide both sides by the coefficient of x.",
                          "**Check in the FIRST equation.**  Substitute the solution into both sides. The two sides must give the same number."]),
@@ -291,7 +291,7 @@ U = dict(
                          ["Each line", "What was done"],
                          ["$2(3x + 1) - x = 2x + 17$", "the equation"],
                          ["$6x + 2 - x = 2x + 17$", "distribute: 2 times 3x, 2 times 1"],
-                         ["$5x + 2 = 2x + 17$", "collect: 6x − x = 5x"],
+                         ["$5x + 2 = 2x + 17$", "combine: 6x − x = 5x"],
                          ["$3x + 2 = 17$", "take 2x from both sides"],
                          ["$3x = 15$", "subtract 2 from both sides"],
                          ["$x = 5$", "divide both sides by 3: x is isolated"],
@@ -353,7 +353,7 @@ U = dict(
     review=[
         dict(letter="A", title="Solving Equations", lessons="Lessons 1–4", benchmark="MA.8.AR.2.1", items=[
             dict(stem="Solve for the variable. Check your solution in the first equation.", parts=[
-                dict(label="a", stem="$6x - 2x + 7 = 31$", answer="x = 6", why="Collect: 4x + 7 = 31, so 4x = 24. Check: 36 − 12 + 7 = 31.",
+                dict(label="a", stem="$6x - 2x + 7 = 31$", answer="x = 6", why="Combine: 4x + 7 = 31, so 4x = 24. Check: 36 − 12 + 7 = 31.",
                      check=solves("6*u - 2*u + 7", "31", "6"), space=0.5),
                 dict(label="b", stem="$4(2n + 1) - 3n = 29$", answer="n = 5", why="8n + 4 − 3n = 29, so 5n + 4 = 29 and 5n = 25. Check: 4(11) − 15 = 29.",
                      check=solves("4*(2*u + 1) - 3*u", "29", "5"), space=0.5),

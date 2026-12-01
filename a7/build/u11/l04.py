@@ -63,7 +63,7 @@ L = dict(
     yesterday="Last class: one solution, no solution or infinitely many.",
     today="Today: multi-step equations with fractions and decimals.",
     essential="Why does a fraction or a decimal in front of parentheses follow the same rule as a whole number — and why must every term be multiplied when we clear fractions?",
-    building_on="Lesson 11.01 collected like terms and distributed. Lesson 11.02 solved equations with the variable on both sides. Lesson 11.03 sorted equations by their number of solutions. Unit 4 covered arithmetic with fractions and decimals.",
+    building_on="Lesson 11.01 combined like terms and distributed. Lesson 11.02 solved equations with the variable on both sides. Lesson 11.03 sorted equations by their number of solutions. Unit 4 covered arithmetic with fractions and decimals.",
     working_toward="Question 4 of the Unit 11 test (Friday 11 December) distributes a decimal. In Lessons 11.05–11.08, both equations of a system give the same y at the point where their lines cross. In Algebra 1 (MA.912.AR.2.1), students write the equation from a context themselves.",
     vocab=[("common denominator", "a number that every denominator divides evenly: 6 is a common denominator of $\\frac{x}{2}$ and $\\frac{x}{3}$"),
            ("rational coefficient", "a coefficient that is a fraction or a decimal, like $\\frac{1}{3}$ in $\\frac{1}{3}x$ or $0.5$ in $0.5x$")],
@@ -71,14 +71,14 @@ L = dict(
     ixl=["Solve multi-step equations — 55K", "Solve multi-step equations: complete the solution — PGH", "Solve equations: mixed review — HZZ"],
     closure="Whiteboard question 9 is answered in writing and serves as the exit ticket. A complete answer simplifies the left side, 1.5(4x − 2) + x, to 7x − 3 and the right side to 2x + 12, so 5x = 15 and x = 3. It then checks 3 in both sides of the first equation: 1.5(10) + 3 = 18 and 2(9) = 18. An answer of x = 3 with no check is only half complete.",
 
-    mtr=[("MTR.3.1", "On whiteboard questions 1–5, students follow one order for every equation: distribute, collect like terms, take the same variable term from both sides, isolate the variable and check."),
+    mtr=[("MTR.3.1", "On whiteboard questions 1–5, students follow one order for every equation: distribute, combine like terms, take the same variable term from both sides, isolate the variable and check."),
          ("MTR.4.1", "On whiteboard questions 4 and 6, a divided class has one minute to convince a neighbor and then votes again."),
          ("MTR.6.1", "Students check each solution in both sides of the first equation (whiteboard question 9 and every answer slide).")],
     hoq=[("In x/2 + 3 = x/3 + 5, why must the 3 and the 5 be multiplied by 6 too?", "DOK 2"),
          ("The wrong options of whiteboard question 4 come from three different mistakes. Without solving, how can you show that x = 0.5 is not the solution?", "DOK 3"),
          ("For (1/3)(6x + 9) = x + 7, would you distribute the 1/3 or multiply both sides by 3 first? Do both ways give the same solution? Why?", "DOK 3")],
     differentiation=[
-        ("ESE / 504", "Keep the order on display all period as five numbered steps: distribute, collect like terms, take the same variable term from both sides, isolate the variable, check. Draw arrows from the fraction or decimal to each term inside the parentheses. Students draw those arrows on every whiteboard question before they write anything else."),
+        ("ESE / 504", "Keep the order on display all period as five numbered steps: distribute, combine like terms, take the same variable term from both sides, isolate the variable, check. Draw arrows from the fraction or decimal to each term inside the parentheses. Students draw those arrows on every whiteboard question before they write anything else."),
         ("ELL", "**Distribute**: the number outside multiplies every term inside. **Common denominator**: one number that clears every fraction. **Isolate**: get the variable alone on one side. **Check**: put the solution back into each side. The two values must match."),
         ("Enrichment", "Students who finish whiteboard question 5 early solve x/4 − 2 = x/6 + 1 for x in two ways, multiplying every term by 12 and then by 24. They explain why both ways give x = 36 and which way is less work.")],
 
@@ -100,7 +100,7 @@ L = dict(
 
     notes=[
         dict(numeral="I", head="One order for every equation", min=4, sub="Copy all six lines.",
-             note="The order of the last three days, every move on its own line: distribute on both sides (6x − 12 + 5 and 2x + 12 + 1); collect each side (6x − 7 and 2x + 13); take 2x from both sides (4x − 7 = 13); add 7 (4x = 20); divide by 4. Check in both sides of the first equation: 3(6) + 5 = 23 and 2(11) + 1 = 23.\nOFF: 'Distribute, collect, take the same term from both sides, divide, check. Every equation, every time.'",
+             note="The order of the last three days, every move on its own line: distribute on both sides (6x − 12 + 5 and 2x + 12 + 1); combine like terms on each side (6x − 7 and 2x + 13); take 2x from both sides (4x − 7 = 13); add 7 (4x = 20); divide by 4. Check in both sides of the first equation: 3(6) + 5 = 23 and 2(11) + 1 = 23.\nOFF: 'Distribute, combine, take the same term from both sides, divide, check. Every equation, every time.'",
              math=["$3(2x - 4) + 5 = 2(x + 6) + 1$", "$6x - 12 + 5 = 2x + 12 + 1$", "$6x - 7 = 2x + 13$", "$4x - 7 = 13$", "$4x = 20$",
                    "$x = 5 \\qquad \\text{Check: } 3(6) + 5 = 23 \\quad 2(11) + 1 = 23$"],
              letters=False),
@@ -169,15 +169,15 @@ L = dict(
                        solves("3*u - 1", "2*u + 1", "2"))),
     ],
 
-    # The round: whole numbers, distribute and collect on one side (1), a negative fraction distributed (2), a decimal
+    # The round: whole numbers, distribute and combine on one side (1), a negative fraction distributed (2), a decimal
     # distributed whose products are not whole (3, the 21% skill), the diagnostic on a negative decimal factor (4),
     # clearing fractions with a common denominator (5), the three endings with a fraction — an identity (6), the rental
     # story with an extra number (7), backwards (8), and a decimal solved and checked in writing (9). The pattern breaks
     # at 6: everything cancels.
     whiteboard=[
         dict(latex="5(x - 2) + 3 = 2x + 11",
-             hint="Distribute, then collect.", steps=["Distribute:  $5(x - 2) + 3 = 5x - 10 + 3$",
-                                                      "Collect:  $5x - 10 + 3 = 5x - 7$",
+             hint="Distribute, then combine.", steps=["Distribute:  $5(x - 2) + 3 = 5x - 10 + 3$",
+                                                      "Combine:  $5x - 10 + 3 = 5x - 7$",
                                                       "Take 2x from both sides:  $3x - 7 = 11$",
                                                       "Add 7:  $3x = 18$",
                                                       "Divide by 3:  $x = 6$"],
@@ -368,7 +368,7 @@ L = dict(
     ],
 
     te=dict(
-        say=["Distribute, collect each side, take the same term from both sides until x is alone, divide — then check in both sides.",
+        say=["Distribute, combine like terms on each side, take the same term from both sides until x is alone, divide — then check in both sides.",
              "A fraction or a decimal outside the parentheses multiplies every term inside, just as a whole number does.",
              "To clear fractions, multiply every term on both sides by a common denominator."],
         must="Students solve multi-step linear equations with rational coefficients (fractions and decimals) and the variable on both sides, and they verify each solution by substitution.",

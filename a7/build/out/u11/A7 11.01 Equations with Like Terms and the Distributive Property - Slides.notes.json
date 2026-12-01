@@ -6,7 +6,7 @@
    "title": "Equations with Like Terms and the Distributive Property",
    "sub": "",
    "min": 1,
-   "note": "Post the learning target. Say one line and nothing else yet: \u201cToday: equations with like terms to collect and parentheses to distribute.\u201d",
+   "note": "Post the learning target. Say one line and nothing else yet: \u201cToday: equations with like terms to combine and parentheses to distribute.\u201d",
    "kind": "title"
   },
   {
@@ -14,7 +14,7 @@
    "title": "Warm-Up",
    "sub": "On your own. No notes.",
    "min": 4,
-   "note": "Q4 is where every equation today ends: once the like terms are collected and the parentheses gone, it is 1.03's two-step equation. Say that in one sentence after the reveal. The first class after Thanksgiving \u2014 two minutes silent, then reveal, no discussion.",
+   "note": "Q4 is where every equation today ends: once the like terms are combined and the parentheses gone, it is 1.03's two-step equation. Say that in one sentence after the reveal. The first class after Thanksgiving \u2014 two minutes silent, then reveal, no discussion.",
    "kind": "warmup"
   },
   {
@@ -38,7 +38,7 @@
    "title": "Notes",
    "sub": "Copy all four lines.",
    "min": 4,
-   "note": "3x and 5x are like terms: three x's and five more x's are eight x's. The \u22124 is a constant and is not like either. Once the x-terms are collected the equation is Unit 1's two-step equation: add 4 to both sides, divide both sides by 8. A like term has the same letter to the same power \u2014 x and x\u00b2 are not alike, and that is the only power we see this unit. The last line writes an equation from a story before board 7 asks for one: the \\$9 is paid every week, so it multiplies w \u2014 the coefficient; the \\$20 is paid once \u2014 the constant; the \\$83 is the total. Do not solve it on the slide (w = 7); say only which number goes where and why.\nOFF: 'Same letter, same power: they collect. A number on its own is a constant.'",
+   "note": "3x and 5x are like terms: three x's and five more x's are eight x's. The \u22124 is a constant and is not like either. Once the x-terms are combined the equation is Unit 1's two-step equation: add 4 to both sides, divide both sides by 8. A like term has the same letter to the same power \u2014 x and x\u00b2 are not alike, and that is the only power we see this unit. The last line writes an equation from a story before board 7 asks for one: the \\$9 is paid every week, so it multiplies w \u2014 the coefficient; the \\$20 is paid once \u2014 the constant; the \\$83 is the total. Do not solve it on the slide (w = 7); say only which number goes where and why.\nOFF: 'Same letter, same power: they combine. A number on its own is a constant.'",
    "kind": "notes"
   },
   {
@@ -70,7 +70,7 @@
    "title": "Example 1",
    "sub": "Worked.",
    "min": 2,
-   "note": "5x \u2212 2x = 3x (the minus belongs to the 2x). Then two steps: subtract 9, divide by 3. Check in the first equation: 35 + 9 \u2212 14 = 30. A board with x = 3 collected 5x + 2x = 7x and then 7x = 21.",
+   "note": "5x \u2212 2x = 3x (the minus belongs to the 2x). Then two steps: subtract 9, divide by 3. Check in the first equation: 35 + 9 \u2212 14 = 30. A board with x = 3 combined 5x + 2x = 7x and then 7x = 21.",
    "kind": "example"
   },
   {
@@ -78,7 +78,7 @@
    "title": "Your Turn",
    "sub": "Same steps, your numbers. Boards up when done.",
    "min": 2,
-   "note": "7x \u2212 4x = 3x, then add 3 and divide by 3: x = 9. This catches a student who watched the collecting without doing it \u2014 a board with 11x \u2212 3 = 24 added the x-terms; one with x = 7 subtracted the 3.",
+   "note": "7x \u2212 4x = 3x, then add 3 and divide by 3: x = 9. This catches a student who watched the combining without doing it \u2014 a board with 11x \u2212 3 = 24 added the x-terms; one with x = 7 subtracted the 3.",
    "kind": "yourturn"
   },
   {
@@ -92,7 +92,7 @@
   {
    "n": 12,
    "title": "Example 2",
-   "sub": "Distribute, then collect.",
+   "sub": "Distribute, then combine.",
    "min": 1,
    "note": "Ask what the 5 multiplies before anyone writes: the x AND the \u22123.",
    "kind": "example"
@@ -110,7 +110,7 @@
    "title": "Your Turn",
    "sub": "Same steps, your numbers. Boards up when done.",
    "min": 2,
-   "note": "4x \u2212 8 + 3x = 34, so 7x \u2212 8 = 34 and x = 6. This catches the one-term distribution: a board with 7x \u2212 2 = 34 gets 36/7, and one that never collects is stuck with two x-terms.",
+   "note": "4x \u2212 8 + 3x = 34, so 7x \u2212 8 = 34 and x = 6. This catches the one-term distribution: a board with 7x \u2212 2 = 34 gets 36/7, and one that never combines is stuck with two x-terms.",
    "kind": "yourturn"
   },
   {
@@ -126,7 +126,7 @@
    "title": "Whiteboards   \u00b7   Question 1 of 9",
    "sub": "Boards up on three.",
    "min": 0,
-   "note": "Collect, then one step. A board with x = 28 kept only the 2x; one with x \u2248 9.33 kept only the 6x. Check: 2(7) + 6(7) = 14 + 42 = 56.",
+   "note": "Combine, then one step. A board with x = 28 kept only the 2x; one with x \u2248 9.33 kept only the 6x. Check: 2(7) + 6(7) = 14 + 42 = 56.",
    "kind": "wb"
   },
   {
