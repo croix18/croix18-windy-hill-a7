@@ -88,8 +88,9 @@ YT1A = figs.fit(figs.mapping(YT1P, span=4.0), pt=16, reserve=0.95)
 # ---- Example 2: a path down and up; Your Turn 2 the same with new numbers
 EX2C = [(-2, 5), (3, 0), (6, 2)]
 YT2C = [(-4, 3), (1, -2), (5, 1)]
-EX2 = B(PL((-3, 7), (-1, 6), paths=[figs.path(EX2C, label=True)]))
-EX2W = S(PL((-3, 7), (-1, 6), paths=[figs.path(EX2C, label=True)], inches=4.0), inches=4.0, pt=18, reserve=0.9)
+EX2N = [("(−2, 5)", "r"), None, None]   # (−2, 5) to the right of its dot: clear of the y-axis numbers and of the path
+EX2 = B(PL((-3, 7), (-1, 6), paths=[figs.path(EX2C, label=True, names=EX2N)]))
+EX2W = S(PL((-3, 7), (-1, 6), paths=[figs.path(EX2C, label=True, names=EX2N)], inches=4.2), inches=4.2, pt=18, reserve=0.9)   # 4.2 in: the label clears the y-axis
 YT2 = B(PL((-5, 6), (-4, 4), paths=[figs.path(YT2C, label=True)]))
 YT2A = S(PL((-5, 6), (-4, 4), paths=[figs.path(YT2C, label=True)], inches=4.0), inches=4.0, pt=18, reserve=0.95)
 
@@ -200,8 +201,8 @@ L = dict(
              letters=False),
         dict(numeral="II", head="Domain and range as lists", min=3,
              fig=NOTES2,
-             items2=["The domain is the set of all the inputs; the range is the set of all the outputs.",
-                     "Domain:  {−2, 0, 1, 4}     Range:  {−1, 1, 3}",
+             items2=["The domain is the set of all the inputs:   {−2, 0, 1, 4}",
+                     "The range is the set of all the outputs:   {−1, 1, 3}",
                      "List each value once, from least to greatest."],
              letters=False),
         dict(numeral="III", head="Domain and range of a path", min=4,
@@ -338,7 +339,7 @@ L = dict(
              check=("many", dom(IS1, [-6, -4, 2, 8]), rng(IS1, [-2, 0, 6])), space=0.5),
         # repeat_ok: the even values (standing: 12.01+02 keeps its coordinates even) make the digits 0 to 8 common to
         # questions 1 and 2; the relations {(8, −2), (−4, 6), (2, 0), (−6, 6)} and the table here share no pair.
-        dict(repeat_ok=True, stem="Write the relation in the table as ordered pairs. Then draw the arrows on the mapping diagram.",
+        dict(repeat_ok=True, stem="Write the relation in the table as ordered pairs. Then draw its arrows on the diagram.",
              fig=figs.row([figs.table([(IS2X, IS2Y)], cw=1.8, rh=1.5), IS2G], gap=2.0),
              fig_key=figs.row([figs.table([(IS2X, IS2Y)], cw=1.8, rh=1.5), IS2K], gap=2.0),
              answer="{(−4, 2), (0, 8), (2, 2), (6, −6)}, and one arrow for each pair",
@@ -373,7 +374,7 @@ L = dict(
     # to a domain and range, one input with two arrows (5); a graph of points (6); a path (7) and a segment (8) by
     # inequalities; a missing output (9); a path's domain (10) and a mapping's pairs (11) chosen; a range fixed (12).
     bank=[
-        dict(heading="For questions 1 and 2, write the domain and the range of the relation."),
+        dict(heading="Write the domain and the range of each relation."),
         dict(stem="{(2, −6), (8, 4), (−4, 0), (6, 10)}",
              answer="Domain {−4, 2, 6, 8}; range {−6, 0, 4, 10}",
              why="The inputs, least to greatest: −4, 2, 6, 8. The outputs, least to greatest: −6, 0, 4, 10.",
@@ -388,7 +389,7 @@ L = dict(
              answer="Domain {−6, −2, 4, 8}; range {−4, 0, 6}",
              why="The x-values are the inputs; the y-values are the outputs, 6 written once.",
              check=("many", dom(list(zip(QB3X, QB3Y)), [-6, -2, 4, 8]), rng(list(zip(QB3X, QB3Y)), [-4, 0, 6])), space=0.4),
-        dict(heading="For questions 4 and 5, use the mapping diagram."),
+        dict(heading="Use each mapping diagram."),
         dict(stem="Write the relation as ordered pairs.",
              fig=figs.mapping(QB4),
              answer="{(−8, 6), (−2, −4), (4, 6), (14, 0)}",
@@ -399,7 +400,7 @@ L = dict(
              answer="Domain {0, 2, 8}; range {−6, 4, 10}",
              why="The inputs are 0, 2 and 8: 2 has two arrows and is written once. The outputs are −6, 4 and 10.",
              check=("many", dom(QB5, [0, 2, 8]), rng(QB5, [-6, 4, 10])), space=0.4),
-        dict(heading="For questions 6, 7 and 8, use the graph."),
+        dict(heading="Use each graph."),
         dict(stem="Write the domain and the range of the relation.",
              fig=GP((-5, 4), (-5, 7), QB6),
              answer="Domain {−4, −2, 0, 2}; range {−4, −2, 2, 4, 6}",
@@ -436,14 +437,14 @@ L = dict(
                     ("true", "(0, 4) not in " + _py(QB11)), ("true", "(4, 8) in " + _py(QB11)),
                     ("true", "(-2, 0) not in " + _py(QB11)))),
         dict(heading="Explain."),
-        dict(stem="Lia says the range of {(2, 10), (6, −4), (8, 10)} is {10, −4, 10}. What did Lia do wrong? Write the range.",
-             answer="Lia wrote 10 twice and did not order the values. The range is {−4, 10}.",
+        dict(stem="Lia says the range of {(2, 10), (6, −4), (8, 10)} is {−4, 10, 10}. What did Lia do wrong? Write the range.",
+             answer="Lia wrote 10 twice. Each value is listed once. The range is {−4, 10}.",
              why="List each value once, from least to greatest: the outputs are 10, −4 and 10.",
              check=rng(QB12, [-4, 10]), space=0.6),
     ],
 
     additional=[
-        dict(heading="For questions 1 and 2, write the domain and the range of the relation."),
+        dict(heading="Write the domain and the range of each relation."),
         dict(stem="{(4, −2), (−8, 6), (10, 0), (−2, 12)}",
              answer="Domain {−8, −2, 4, 10}; range {−2, 0, 6, 12}",
              why="The inputs, least to greatest: −8, −2, 4, 10. The outputs, least to greatest: −2, 0, 6, 12.",
@@ -458,7 +459,7 @@ L = dict(
              answer="Domain {−8, −4, 2, 12}; range {−2, 0, 10}",
              why="The x-values are the inputs; the y-values are the outputs, 10 written once.",
              check=("many", dom(list(zip(QA3X, QA3Y)), [-8, -4, 2, 12]), rng(list(zip(QA3X, QA3Y)), [-2, 0, 10])), space=0.4),
-        dict(heading="For questions 4 and 5, use the mapping diagram."),
+        dict(heading="Use each mapping diagram."),
         dict(stem="Write the relation as ordered pairs.",
              fig=figs.mapping(QA4),
              answer="{(−10, −2), (2, 8), (6, 8), (12, 4)}",
@@ -469,7 +470,7 @@ L = dict(
              answer="Domain {−6, 4, 10}; range {−8, 2, 12}",
              why="The inputs are −6, 4 and 10: −6 has two arrows and is written once. The outputs are −8, 2 and 12.",
              check=("many", dom(QA5, [-6, 4, 10]), rng(QA5, [-8, 2, 12])), space=0.4),
-        dict(heading="For questions 6, 7 and 8, use the graph."),
+        dict(heading="Use each graph."),
         dict(stem="Write the domain and the range of the relation.",
              fig=GP((-5, 4), (-5, 5), QA6),
              answer="Domain {−4, −2, 0, 2}; range {−4, −2, 2, 4}",
@@ -506,8 +507,8 @@ L = dict(
                     ("true", "(6, -6) not in " + _py(QA11)), ("true", "(0, 12) in " + _py(QA11)),
                     ("true", "(-6, 2) not in " + _py(QA11)))),
         dict(heading="Explain."),
-        dict(stem="Omar says the range of {(−2, 6), (4, 0), (10, 6)} is {6, 0, 6}. What did Omar do wrong? Write the range.",
-             answer="Omar wrote 6 twice and did not order the values. The range is {0, 6}.",
+        dict(stem="Omar says the range of {(−2, 6), (4, 0), (10, 6)} is {0, 6, 6}. What did Omar do wrong? Write the range.",
+             answer="Omar wrote 6 twice. Each value is listed once. The range is {0, 6}.",
              why="List each value once, from least to greatest: the outputs are 6, 0 and 6.",
              check=rng(QA12, [0, 6]), space=0.6),
     ],

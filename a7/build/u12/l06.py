@@ -34,6 +34,11 @@ def steeper(a, b):
     return ("true", "abs(" + _rate(*a) + ") > abs(" + _rate(*b) + ")")
 
 
+def twice(a, b):
+    """Piece a is at least twice as steep as piece b: the difference is plain at print size."""
+    return ("true", "abs(" + _rate(*a) + ") >= 2*abs(" + _rate(*b) + ")")
+
+
 def ends(corners, y):
     return ("eq", str(corners[-1][1]), str(y))
 
@@ -44,19 +49,43 @@ def PATH(c):
     return figs.path(c, names=[("" if y == 0 else None) for x, y in c])
 
 
+def LOW(p, yname=None):
+    """A wide, short plane for a slide with words over it: the x-axis's name stands at the right end of the axis, as
+    "x" does, instead of on a row of its own under the numbers; with `yname` (the name broken in two), the y-axis's
+    name stands at the left of its numbers, half-way up, instead of on a row over the plane. The plane takes the
+    height of the rows it gives up."""
+    p = dict(p, shapes=[dict(sh) for sh in p["shapes"]])
+    segs = [sh for sh in p["shapes"] if sh.get("t") == "seg" and sh.get("color") == figs.GRID]     # the grid's lines
+    x0 = min(min(q["a"][0], q["b"][0]) for q in segs)
+    x1 = max(max(q["a"][0], q["b"][0]) for q in segs)
+    y0 = min(min(q["a"][1], q["b"][1]) for q in segs)
+    y1 = max(max(q["a"][1], q["b"][1]) for q in segs)
+    texts = [sh for sh in p["shapes"] if sh.get("t") == "text"]
+    xn = [sh for sh in texts if sh.get("va") == "top" and sh.get("off") == (0, -1.75)]
+    yn = [sh for sh in texts if sh.get("va") == "bottom" and sh.get("ha") == "left" and sh.get("off") == (-1.2, 0.45)]
+    if len(xn) != 1 or (yname and len(yn) != 1):
+        raise ValueError("LOW: the axis names are not where figs12 sets them")
+    xn[0].update(xy=(x1, 0), ha="left", va="center", off=(0.35, 0))
+    if yname:
+        nums = [sh for sh in texts if sh.get("ha") == "right" and sh.get("off") == (-0.35, 0)]
+        w = max(figs._width(sh["s"]) for sh in nums)
+        yn[0].update(s=yname, xy=(x0, (y0 + y1) / 2), ha="right", va="center", off=(-(0.35 + w + 0.6), 0))
+    return p
+
+
 # ---- story graphs: named axes, no numbers, no grid
 def SK(corners, xname="time", yname="distance\nfrom home", xr=(0, 10), yr=(0, 8)):
     """One story graph, sized for an answer slide or a worked slide."""
     return figs.sketch(corners, xname=xname, yname=yname.replace("\n", " "), xr=xr, yr=yr, inches=4.2, pt=18)
 
 
-def ROW4(cs, yname="distance\nfrom home", xr=(0, 10), yr=(0, 8), slide=True, aspect=None):
+def ROW4(cs, yname="distance\nfrom home", xr=(0, 10), yr=(0, 8), slide=True, aspect=None, pt=18):
     W = dict(xr=xr, yr=yr, grid=False, numbers=False, xname="time", yname=yname)
     if aspect:
         W["aspect"] = aspect
     g = figs.graphs4(W, [dict(paths=[figs.path(c, dots=False)]) for c in cs],
-                     **({} if slide else dict(pt=9.5, inches=6.4, each=1.4)))
-    return S(g, inches=14.0, pt=18, reserve=0.75) if slide else g
+                     **(dict(pt=pt) if slide else dict(pt=9.5, inches=6.4, each=1.4)))
+    return S(g, inches=14.0, pt=pt, reserve=0.75) if slide else g
 
 
 def ALONE(corners, letter, yname="distance\nfrom home", xr=(0, 10), yr=(0, 8), reserve=0.9):
@@ -94,26 +123,26 @@ EX2W = S(figs.plane((0, 10), (0, 6), **POOLW, paths=[figs.path(POOL, names=[None
          inches=4.2, pt=18, reserve=0.9)
 PLATE = [(0, 20), (4, 100), (10, 100), (15, 40)]
 PLATEW = dict(xs=1, ys=10, xstep=2, xname="minutes", yname="temperature (°C)")
-PLATES = dict(PLATEW, xstep=4)    # on a slide, every fourth minute numbered: at 18 pt, 10 12 14 16 run together
-IS1_G, IS1_K = figs.pair((0, 16), (0, 100), paths=[figs.path(PLATE, label=True)], **PLATEW, inches=5.4)
-YT2 = S(figs.plane((0, 16), (0, 100), **PLATES, aspect=0.8, inches=4.2, pt=18), inches=4.2, pt=18, reserve=0.9)
-YT2A = S(figs.plane((0, 16), (0, 100), **PLATES, aspect=0.6,
-                    paths=[figs.path(PLATE, names=[("(0, 20)", "r"), None, None, None])], inches=4.2, pt=18),
-         inches=4.2, pt=18, reserve=0.9)
+PLATES = dict(PLATEW, xstep=4, ystep=4)    # on a slide, every fourth minute numbered: at 18 pt, 10 12 14 16 run together
+IS1_G, IS1_K = figs.pair((0, 16), (0, 120), paths=[figs.path(PLATE, label=True)], **PLATEW, inches=5.4)
+YT2 = S(LOW(figs.plane((0, 16), (0, 120), **PLATES, aspect=0.7, inches=5.6, pt=18), "temperature\n(°C)"), inches=5.6, pt=18, reserve=0.9)
+YT2A = S(LOW(figs.plane((0, 16), (0, 120), **PLATES, aspect=0.8,
+                        paths=[figs.path(PLATE, names=[("(0, 20)", "r"), ("(4, 100)", "u"), ("(10, 100)", "ur"), ("(15, 40)", "r")])], inches=5.2, pt=18), "temperature\n(°C)"),
+         inches=5.2, pt=18, reserve=0.9)
 
 # ---- the boards
 KETTLE = [[(0, 2), (5, 2), (10, 7)],            # A: the order changed
           [(0, 2), (5, 7), (10, 2)],            # B: "stays" drawn as cooling
           [(0, 2), (10, 7)],                    # C: the level part left out
           [(0, 2), (5, 7), (10, 7)]]            # D: the key
-C5 = ROW4(KETTLE, yname="temperature", aspect=0.9)
+C5 = ROW4(KETTLE, yname="temperature", aspect=0.9, pt=20)
 C5A = ALONE(KETTLE[3], "D", yname="temperature", reserve=1.4)
 PHONE = [(0, 50), (4, 50), (6, 0)]
 P6 = figs.plane((0, 8), (0, 70), ys=10, xname="hours", yname="charge (percent)",
                 paths=[figs.path(PHONE, names=[("(0, 50)", "ur"), ("(4, 50)", "ur"), None])], inches=4.2, pt=18)
 PLANT = [(0, 3), (5, 13), (9, 13)]
 P8 = figs.plane((0, 10), (0, 14), ys=1, ystep=4, aspect=0.45, xname="weeks", yname="height (cm)",
-                paths=[figs.path(PLANT, names=[("(0, 3)", "r"), None, None])],
+                paths=[figs.path(PLANT, names=[("(0, 3)", "r"), ("(5, 13)", "dr"), ("(9, 13)", "r")])],
                 inches=4.2, pt=18)
 
 # ---- the Independent Set: three empty grids, each with its key (figs.pair)
@@ -121,7 +150,7 @@ CANDLE = [(0, 10), (4, 6), (7, 6), (11, 2)]
 IS2_G, IS2_K = figs.pair((0, 12), (0, 12), paths=[PATH(CANDLE)], xname="hours", yname="height (inches)",
                          inches=3.8)
 PITCHER = [(0, 0), (4, 2), (7, 8), (10, 8)]
-IS3_G, IS3_K = figs.pair((0, 12), (0, 10), paths=[PATH(PITCHER)], xname="seconds", yname="cups of water",
+IS3_G, IS3_K = figs.pair((0, 12), (0, 10), paths=[PATH(PITCHER)], xname="seconds", yname="ounces of water",
                          inches=3.8)
 SKATE = [[(0, 0), (3, 6), (6, 6), (9, 3)],      # A: does not slow to a stop
          [(0, 0), (3, 4), (6, 4), (9, 8)],      # B: slowing down drawn as rising
@@ -139,10 +168,10 @@ QB6_G, QB6_K = figs.pair((0, 14), (0, 100), ys=10, xname="minutes", yname="tempe
 COASTER = [(0, 0), (30, 60), (40, 60), (45, 0)]
 QB7_G, QB7_K = figs.pair((0, 50), (0, 70), xs=5, ys=10, xname="seconds", yname="height (meters)",
                          paths=[PATH(COASTER)], inches=3.4)
-CANDLE4 = [[(0, 8), (2, 5), (5, 5), (10, 0)],   # A: falls slower the second time
+CANDLE4 = [[(0, 8), (2, 4), (5, 4), (10, 0)],   # A: falls slower the second time
            [(0, 8), (3, 5), (6, 5), (8, 0)],    # B: the key — falls, level, falls faster
            [(0, 8), (3, 5), (6, 5), (9, 8)],    # C: lit again drawn as growing
-           [(0, 8), (3, 8), (6, 5), (9, 0)]]    # D: the order changed
+           [(0, 8), (3, 8), (6, 6), (8, 0)]]    # D: the order changed
 QB8 = ROW4(CANDLE4, yname="height", slide=False)
 SKATE_G = [(0, 0), (4, 12), (10, 12)]
 QB9 = figs.plane((0, 12), (0, 14), ys=2, xname="seconds", yname="speed (mph)", paths=[PATH(SKATE_G)],
@@ -159,8 +188,8 @@ QA6_G, QA6_K = figs.pair((0, 14), (0, 100), ys=10, xname="minutes", yname="tempe
 COASTER2 = [(0, 0), (20, 40), (35, 40), (40, 0)]
 QA7_G, QA7_K = figs.pair((0, 45), (0, 50), xs=5, ys=10, xname="seconds", yname="height (meters)",
                          paths=[PATH(COASTER2)], inches=3.4)
-CANDLE4B = [[(0, 8), (2, 5), (5, 5), (10, 0)],  # A: the second burning drawn less steep
-            [(0, 8), (2, 6), (5, 6), (8, 8)],   # B: lit again drawn as growing
+CANDLE4B = [[(0, 8), (1, 5), (4, 5), (10, 0)],  # A: the second burning drawn less steep
+            [(0, 8), (2, 6), (5, 6), (9, 8)],   # B: lit again drawn as growing
             [(0, 8), (3, 8), (5, 6), (7, 0)],   # C: the order changed
             [(0, 8), (4, 6), (7, 6), (9, 0)]]   # D: the key — falls, level, falls faster
 QA8 = ROW4(CANDLE4B, yname="height", slide=False)
@@ -169,8 +198,8 @@ QA9 = figs.plane((0, 12), (0, 11), ys=1, ystep=2, xname="seconds", yname="speed 
                  inches=3.8)
 SNOW3 = [(0, 0), (3, 6), (7, 6), (10, 3)]
 QA10 = figs.plane((0, 10), (0, 8), xname="hours", yname="height (feet)", paths=[PATH(SNOW3)], inches=3.4)
-FERRY2 = [(0, 0), (8, 6), (18, 6), (24, 0)]
-QA11 = figs.plane((0, 26), (0, 7), xs=2, xname="minutes", yname="miles from the dock", paths=[PATH(FERRY2)],
+FERRY2 = [(0, 0), (8, 3), (18, 3), (24, 0)]
+QA11 = figs.plane((0, 26), (0, 4), xs=2, xname="minutes", yname="miles from the dock", paths=[PATH(FERRY2)],
                   inches=4.4)
 
 
@@ -270,8 +299,8 @@ L = dict(
              # standing decision 10: this Your Turn IS the Independent Set's question 1 — hand the set out now; every
              # student draws question 1 on its grid while the teacher circulates.
              your_turn=dict(min=5,
-                            prompt=["Handout, question 1:  a hot plate at 20°C heats at a constant rate for 4 minutes to 100°C, stays at 100°C for 6 minutes, and then cools at a constant rate to 40°C in 5 minutes."],
-                            ask="Graph its temperature versus time.",
+                            prompt=["Handout, question 1: a hot plate at 20°C heats to 100°C in 4 minutes, stays at 100°C for 6 minutes, then cools to 40°C in 5 minutes."],
+                            ask="Graph its temperature versus time. Each change is at a constant rate.",
                             fig=YT2, fig_a=YT2A,
                             steps=["start $(0, 20)$;   heats to $(4, 100)$",
                                    "$4 + 6 = 10$;   $10 + 5 = 15$"],
@@ -333,23 +362,23 @@ L = dict(
              choices=["At 4% for 50 hours, then falls", "At 50% for 4 hours, then 0% 2 hours later",
                       "Falls for 4 hours, then stays for 2 hours", "At 50% for 4 hours, then 0% 6 hours later"],
              correct=1, answer="B",
-             errors={"A": "the two axes read the wrong way around [Notes II: time, the input, on the x-axis]", "C": "the order of the pieces changed [Read the graph from left to right: Notes I]", "D": "the 6 at the graph's end read as a length of time [Notes III: durations add]"},
+             errors={"A": "the two axes read the wrong way around [Notes II: time, the input, on the x-axis]", "C": "the order of the pieces changed [Notes I: read the graph from left to right]", "D": "the 6 at the graph's end read as a length of time [Notes III: durations add]"},
              check=("many", signs(PHONE, [0, -1]), ("eq", "6 - 4", "2"), ("true", "6 - 4 != 6"), ends(PHONE, 0))),
         dict(text=["A bus with 40 passengers travels at a constant speed",
                    "for 15 minutes, stops for 2 minutes, and then travels",
                    "at the same speed for 10 more minutes.",
-                   "**How many minutes after the start does its graph end?"],
+                   "**How many minutes after the start does the graph of its distance versus time end?"],
              unneeded="40",
              steps=["$15 + 2 + 10 = 27$"],
              answer="27 minutes",
              check=("eq", "15 + 2 + 10", "27"),
              wrong="67 — the 40 passengers added in [an extra number, included on purpose]; 25 — the stop left out [Notes III: durations add]"),
-        dict(text=["The plant starts $□$ cm tall. It grows at a constant rate",
-                   "for $□$ weeks to 13 cm, then stays that height for $□$ weeks.",
-                   "**Complete the story of the plant's height versus time."],
+        dict(text=["The plant is $□$ cm tall. It grows at a constant rate for $□$ weeks",
+                   "to 13 cm, and then stays that height for $□$ weeks.",
+                   "**Complete the story of the plant's height."],
              qtext="The graph shows a plant's height, in centimeters, versus time, in weeks, through (0, 3), (5, 13) and (9, 13). Complete the story with the three missing numbers: how tall the plant is at the start, for how many weeks it grows at a constant rate until it is 13 centimeters tall, and for how many weeks it then stays the same height.",
-             fig=S(P8, inches=5.0, pt=18, reserve=0.75), fig_a=S(P8, inches=5.0, pt=18, reserve=0.95),
-             steps=["grows $5 - 0 = 5$ weeks;   level $9 - 5 = 4$ weeks"],
+             fig=S(LOW(P8, "height\n(cm)"), inches=4.7, pt=18, reserve=0.75), fig_a=S(LOW(P8, "height\n(cm)"), inches=4.35, pt=18, reserve=0.95),
+             steps=["grows $5 - 0 = 5$ weeks", "level $9 - 5 = 4$ weeks"],
              answer="3; 5; 4",
              check=("many", ("eq", str(PLANT[0][1]), "3"), ("eq", "5 - 0", "5"), ("eq", "9 - 5", "4"), signs(PLANT, [1, 0])),
              wrong="9 weeks for the level part — the time where the graph ends read as a length of time [Notes III: durations add]; 13 for the start — the height after growing [Notes II: mark the start]"),
@@ -384,7 +413,7 @@ L = dict(
              check=("many", ("eq", "F(6 - 10, 4)", "-1"), ("eq", "4 + 3", "7"), ("eq", "7 + (6 - 2)/1", "11"),
                     ("eq", _rate(CANDLE[2], CANDLE[3]), _rate(CANDLE[0], CANDLE[1])), signs(CANDLE, [-1, 0, -1])),
              space=0.2),
-        dict(stem="An empty pitcher fills at a constant rate to 2 cups in 4 seconds, then faster, at a constant rate, to 8 cups in 3 seconds, and sits full for 3 seconds. Graph the cups of water versus time.",
+        dict(stem="An empty pitcher fills at a constant rate to 2 ounces in 4 seconds, then faster, at a constant rate, to 8 ounces in 3 seconds, and is full for 3 seconds. Graph the ounces of water versus time.",
              fig=IS3_G, fig_key=IS3_K,
              answer="Straight pieces through (0, 0), (4, 2), (7, 8) and (10, 8)",
              why="It starts empty at (0, 0) and reaches (4, 2). Durations add: 4 + 3 = 7 gives (7, 8), and 7 + 3 = 10 gives (10, 8). The second piece is steeper: it fills faster.",
@@ -417,8 +446,8 @@ L = dict(
     # written (11), and a select-all of the parts drawn as a level piece (12). The additional bank mirrors it.
     bank=[
         dict(heading="Use the story."),
-        dict(stem="A ferry travels at a constant speed for 25 minutes, waits at an island for 15 minutes, and then travels for 20 more minutes. At what time does the ferry leave the island?",
-             answer="At 40 minutes", why="Durations add: 25 + 15 = 40.",
+        dict(stem="A ferry travels at a constant speed for 25 minutes, waits at an island for 15 minutes, and then travels for 20 more minutes. How many minutes after it starts does the ferry leave the island?",
+             answer="40 minutes", why="Durations add: 25 + 15 = 40.",
              check=("eq", "25 + 15", "40"), space=0.5),
         dict(stem="A skateboarder starts at the top of a ramp 8 feet high and rolls down at a constant rate to the bottom in 2 seconds. Name the two endpoints of the graph of her height versus time.",
              answer="(0, 8) and (2, 0)", why="She starts 8 feet high at time 0 and is at height 0 after 2 seconds.",
@@ -439,7 +468,7 @@ L = dict(
              answer="Straight pieces through (0, 80), (6, 50), (8, 80) and (12, 60)",
              why="It starts at (0, 80). Durations add: 6, then 6 + 2 = 8, then 8 + 4 = 12.",
              check=("many", ("eq", "6 + 2", "8"), ("eq", "8 + 4", "12"), signs(TEA, [-1, 1, -1])), space=0.2),
-        dict(stem="A roller coaster car climbs a hill at a constant rate for 30 seconds to a height of 60 meters, waits at the top for 10 seconds, and then drops at a constant rate to the ground in 5 seconds. Graph its height versus time.",
+        dict(stem="A roller coaster car climbs from the ground at a constant rate for 30 seconds to a height of 60 meters, waits at the top for 10 seconds, and then drops at a constant rate to the ground in 5 seconds. Graph its height versus time.",
              fig=QB7_G, fig_key=QB7_K,
              answer="Straight pieces through (0, 0), (30, 60), (40, 60) and (45, 0)",
              why="Durations add: 30, then 30 + 10 = 40, then 40 + 5 = 45. The drop is the steepest piece: it is the fastest.",
@@ -454,7 +483,9 @@ L = dict(
                      "D": "level first: the order of the story changed [Notes II: one piece for each part of the story]"},
              check=("many", signs(CANDLE4[1], [-1, 0, -1]), steeper(CANDLE4[1][2:4], CANDLE4[1][0:2]),
                     steeper(CANDLE4[0][0:2], CANDLE4[0][2:4]), not_signs(CANDLE4[2], [-1, 0, -1]),
-                    not_signs(CANDLE4[3], [-1, 0, -1]))),
+                    not_signs(CANDLE4[3], [-1, 0, -1]),
+                    twice(CANDLE4[1][2:4], CANDLE4[1][0:2]), twice(CANDLE4[0][0:2], CANDLE4[0][2:4]),
+                    twice(CANDLE4[3][2:4], CANDLE4[3][1:3]))),
         dict(stem="The graph shows a skateboarder's speed, in miles per hour, versus time, in seconds. Which story matches the graph?",
              fig=QB9,
              choices=["Her speed rises to 12 miles per hour in 4 seconds, then stays the same for 6 seconds.", "Her speed rises to 4 miles per hour in 12 seconds, then stays the same.", "Her speed stays at 12 miles per hour for 4 seconds, then rises for 6 seconds.", "Her speed rises to 12 miles per hour in 4 seconds, then stays the same for 10 seconds."],
@@ -483,8 +514,8 @@ L = dict(
 
     additional=[
         dict(heading="Use the story."),
-        dict(stem="A ferry travels at a constant speed for 35 minutes, waits at an island for 10 minutes, and then travels for 30 more minutes. At what time does the ferry leave the island?",
-             answer="At 45 minutes", why="Durations add: 35 + 10 = 45.",
+        dict(stem="A ferry travels at a constant speed for 35 minutes, waits at an island for 10 minutes, and then travels for 30 more minutes. How many minutes after it starts does the ferry leave the island?",
+             answer="45 minutes", why="Durations add: 35 + 10 = 45.",
              check=("eq", "35 + 10", "45"), space=0.5),
         dict(stem="A skateboarder starts at the top of a ramp 6 feet high and rolls down at a constant rate to the bottom in 3 seconds. Name the two endpoints of the graph of her height versus time.",
              answer="(0, 6) and (3, 0)", why="She starts 6 feet high at time 0 and is at height 0 after 3 seconds.",
@@ -505,7 +536,7 @@ L = dict(
              answer="Straight pieces through (0, 90), (5, 60), (7, 90) and (13, 70)",
              why="It starts at (0, 90). Durations add: 5, then 5 + 2 = 7, then 7 + 6 = 13.",
              check=("many", ("eq", "5 + 2", "7"), ("eq", "7 + 6", "13"), signs(TEA2, [-1, 1, -1])), space=0.2),
-        dict(stem="A roller coaster car climbs a hill at a constant rate for 20 seconds to a height of 40 meters, waits at the top for 15 seconds, and then drops at a constant rate to the ground in 5 seconds. Graph its height versus time.",
+        dict(stem="A roller coaster car climbs from the ground at a constant rate for 20 seconds to a height of 40 meters, waits at the top for 15 seconds, and then drops at a constant rate to the ground in 5 seconds. Graph its height versus time.",
              fig=QA7_G, fig_key=QA7_K,
              answer="Straight pieces through (0, 0), (20, 40), (35, 40) and (40, 0)",
              why="Durations add: 20, then 20 + 15 = 35, then 35 + 5 = 40. The drop is the steepest piece: it is the fastest.",
@@ -520,7 +551,9 @@ L = dict(
                      "C": "level first: the order of the story changed [Notes II: one piece for each part of the story]"},
              check=("many", signs(CANDLE4B[3], [-1, 0, -1]), steeper(CANDLE4B[3][2:4], CANDLE4B[3][0:2]),
                     steeper(CANDLE4B[0][0:2], CANDLE4B[0][2:4]), not_signs(CANDLE4B[1], [-1, 0, -1]),
-                    not_signs(CANDLE4B[2], [-1, 0, -1]))),
+                    not_signs(CANDLE4B[2], [-1, 0, -1]),
+                    twice(CANDLE4B[3][2:4], CANDLE4B[3][0:2]), twice(CANDLE4B[0][0:2], CANDLE4B[0][2:4]),
+                    twice(CANDLE4B[1][0:2], CANDLE4B[1][2:4]), twice(CANDLE4B[2][2:4], CANDLE4B[2][1:3]))),
         dict(stem="The graph shows a skateboarder's speed, in miles per hour, versus time, in seconds. Which story matches the graph?",
              fig=QA9,
              choices=["Her speed rises to 3 miles per hour in 9 seconds, then stays the same.", "Her speed stays at 9 miles per hour for 3 seconds, then rises for 8 seconds.", "Her speed rises to 9 miles per hour in 3 seconds, then stays the same for 11 seconds.", "Her speed rises to 9 miles per hour in 3 seconds, then stays the same for 8 seconds."],
@@ -534,8 +567,8 @@ L = dict(
              check=("many", signs(SNOW3, [1, 0, -1]), ("eq", "7 - 3", "4")), space=0.5),
         dict(stem="The graph shows a ferry's distance from the dock versus time. Write a story that the graph could tell.",
              fig=QA11,
-             answer="A ferry travels away from the dock at a constant rate to 6 miles in 8 minutes, waits for 10 minutes, and then returns to the dock at a constant rate in 6 minutes.",
-             why="Rising from 0 to 8 minutes to 6 miles; level from 8 to 18 minutes, 18 − 8 = 10 minutes; falling to 0 from 18 to 24 minutes, 24 − 18 = 6 minutes.",
+             answer="A ferry travels away from the dock at a constant rate to 3 miles in 8 minutes, waits for 10 minutes, and then returns to the dock at a constant rate in 6 minutes.",
+             why="Rising from 0 to 8 minutes to 3 miles; level from 8 to 18 minutes, 18 − 8 = 10 minutes; falling to 0 from 18 to 24 minutes, 24 − 18 = 6 minutes.",
              check=("many", signs(FERRY2, [1, 0, -1]), ("eq", "18 - 8", "10"), ("eq", "24 - 18", "6")), lines=3),
         dict(heading="Select all that apply."),
         dict(stem="A graph shows the money in a savings jar versus time. Select all the parts of the story that are drawn as a level piece.",

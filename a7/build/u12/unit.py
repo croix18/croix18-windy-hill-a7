@@ -13,7 +13,7 @@
 #
 # Numbers: the practice paper's are the outline's own (reserved for it). The Review uses its own — none of the
 # paper's and none a lesson shows: the stories of a delivery van, an elevator, a hot-air balloon and a water bottle;
-# the rules y = 3x − 7, y = 9 − 2x, y = x² + 4, y = 5x − 5, y = 8/x (its curve) and, of its own, y = −6, y = 2x²,
+# the rules y = 3x − 7, y = 9 − 2x, y = x² + 4, y = 2x − 6, y = 6x − 1, y = 8/x (its curve) and, of its own, y = −6, y = 2x²,
 # y = 10/x, y = −3x + 10 (a table), y = 2x + 1 (a segment), y = −(3/2)x + 9 and y = (3/4)x (the SSDD table). The
 # Reference Sheet works the lessons' own Notes examples (what the class saw).
 #
@@ -177,7 +177,7 @@ def _f11():
                      dict(label="b", stem="Write the range of the relation.", answer="{−1, 4, 7}",
                           why="The range is the set of all the outputs: 4 is an output twice and is written once. The values in any order, each once, earn the point.",
                           check=as_set([y for _, y in Q1_PAIRS], [-1, 4, 7]), space=0.5),
-                     dict(label="c", stem="Is the relation a function? Explain.", answer="No, because the input 2 is paired with −1 and with 7.",
+                     dict(label="c", stem="Is the relation a function? Explain.", answer="No: 2 is paired with −1 and 7.",
                           why="One point: \"no\" and the input 2 with its two outputs. Each input is paired with exactly one output in a function. The output 4 is shared by −3 and 0, and two inputs may share an output, so 4 is not the reason.",
                           check=("many", two_outputs(Q1_PAIRS, 2, -1, 7), ("true", "(-3 != 0) and (4 == 4)")), space=0.6)])
     q2 = dict(stem="The graph of a function is shown. Which inequality represents the range of the function?", fig=Q2_FIG,
@@ -230,9 +230,9 @@ def _f13():
               parts=[dict(label="a", stem="Select all the intervals over which the temperature is increasing.",
                           choices=["from 0 to 2 hours", "from 2 to 5 hours", "from 5 to 6 hours", "from 6 to 9 hours", "from 9 to 12 hours"],
                           correct=[0, 2], answer="A, C",
-                          errors={"B": "the level piece at 5 degrees read as increasing [Notes I, 12.04–12.05: constant is a horizontal piece]",
+                          errors={"B": "the level piece at 5 degrees read as increasing [Vocabulary, 12.04–12.05: constant — the graph is horizontal]",
                                   "D": "the falling piece read as increasing [Notes I, 12.04–12.05: read the graph from left to right]",
-                                  "E": "the level piece at 2 degrees read as increasing [Notes I, 12.04–12.05: constant is a horizontal piece]"},
+                                  "E": "the level piece at 2 degrees read as increasing [Vocabulary, 12.04–12.05: constant — the graph is horizontal]"},
                           why="One point for exactly A and C. Read the graph from left to right: it rises from 0 to 2 hours (1 to 5 degrees) and from 5 to 6 hours (5 to 8 degrees). It is constant from 2 to 5 and from 9 to 12 hours, and it falls from 6 to 9 hours.",
                           check=("many", ("eq", sign(*Q8_CORNERS[0:2]), "1"), ("eq", sign(*Q8_CORNERS[2:4]), "1"),
                                  ("true", f"{sign(*Q8_CORNERS[1:3])} != 1"), ("true", f"{sign(*Q8_CORNERS[3:5])} != 1"),
@@ -298,8 +298,8 @@ def _f12():
                            why="One point for all four. Substitute the input; the result is the output:  $(-2)^2 - 3 = 4 - 3 = 1$,  $0^2 - 3 = -3$,  $1^2 - 3 = -2$,  $3^2 - 3 = 6$.",
                            check=rule_of("X**2 - 3", Q14_X, Q14_Y), space=0.2),
                       dict(label="b", stem="Is the function linear? Explain.",
-                           answer="No. The rate of change is not constant: −2, then 1, then 4.",
-                           why="One point: \"no\" and a correct reason. Three reasons earn it: the rate of change is not constant ($\\frac{-3 - 1}{0 - (-2)} = -2$, $\\frac{-2 - (-3)}{1 - 0} = 1$, $\\frac{6 - (-2)}{3 - 1} = 4$); x is squared, so the equation cannot be written as y = mx + b; or its graph is not a straight line. A reason from the change in y alone (−4, 1, 8) does not earn the point: the steps in x are not equal.",
+                           answer="No. Any one of these earns the point: the rate of change is not constant (−2, then 1, then 4); x is squared, so the equation cannot be written as y = mx + b; its graph is not a straight line. A reason that uses only the change in y (−4, 1, 8) does not earn it: the steps in x are not equal.",
+                           why="The rate of change between each pair of rows:  $\\frac{-3 - 1}{0 - (-2)} = -2$,  $\\frac{-2 - (-3)}{1 - 0} = 1$,  $\\frac{6 - (-2)}{3 - 1} = 4$.",
                            check=("many", ("eq", "F(-3 - 1, 0 - (-2))", "-2"), ("eq", "F(-2 - (-3), 1 - 0)", "1"), ("eq", "F(6 - (-2), 3 - 1)", "4"),
                                   ("true", "F(-3 - 1, 0 - (-2)) != F(-2 - (-3), 1 - 0)")), space=0.7)])
     q15 = dict(stem="The graph of a function is shown. What is y when x is 3?", fig=Q15_FIG, answer="8",
@@ -329,7 +329,7 @@ def _sections(form="practice"):
 
 
 # ------------------------------------------------------------------ the review's figures
-R1_PAIRS = [(5, -2), (-4, 6), (7, 3), (1, -2)]
+R1_PAIRS = [(5, -2), (-4, 6), (7, -2), (5, 3)]
 
 R2_CORNERS = [(-5, 1), (-1, 5), (4, -3)]
 R2_FIG = figs.plane((-6, 6), (-4, 6), paths=[figs.path(R2_CORNERS, label=True)], inches=3.9)
@@ -395,7 +395,7 @@ R17_X, R17_Y = [-3, -1, 0, 2], [13, 5, 4, 8]
 R17_FIG = figs.table([(R17_X, [BLANK] * 4)])
 R17_KEY = figs.table([(R17_X, R17_Y)])
 
-R_SSDD_X, R_SSDD_Y = [-4, 4, 8, 12], [-3, 3, 6, 9]
+R_SSDD_X, R_SSDD_Y = [-4, 0, 4, 12], [-3, 0, 3, 9]
 R_SSDD_FIG = figs.table([(R_SSDD_X, R_SSDD_Y)])
 
 
@@ -464,8 +464,8 @@ U = dict(
                          ["a graph", "a straight line", "a curve"],
                          ["an equation", "y = 2x − 3,  y = −x,  y = 4 (m is 0),  y = 7 − 2x", "y = x² (x has an exponent),  y = 12/x (x is in a denominator)"]])),
                      "**Find the rate of change between each pair of rows.**  For x: 0, 2, 5, 6 and y: 1, 7, 16, 19, the steps in x are not equal:  $\\frac{7 - 1}{2 - 0} = 3$,  $\\frac{16 - 7}{5 - 2} = 3$,  $\\frac{19 - 16}{6 - 5} = 3$.  The rate of change is constant, so the table could represent a linear function. The change in y alone (6, 9, 3) is not the rate of change.",
-                     "**Not constant.**  For x: 0, 1, 2, 3 and y: 0, 1, 4, 9, the rate of change is 1, then 3, then 5, so the table does not represent a linear function.",
-                     "**\"Could\" is used of a table.**  A table shows only some of the pairs, so it could represent a linear function."]),
+                     "**Not constant.**  For x: 0, 1, 2, 3 and y: 0, 1, 4, 9, the rate of change is 1, then 3, then 5, so the table cannot represent a linear function.",
+                     "**\"Could\" is used of a table.**  A table shows only some of the pairs, so a table with a constant rate of change could represent a linear function."]),
         dict(title="9.   Linear, and Also Proportional?", right="Lessons 8–9 · through the origin",
              blocks=["**It is also proportional when y is 0 when x is 0.**  The function  $y = 3x$  is linear and proportional. The function  $y = 3x + 1$  is linear and not proportional, because y is 1 when x is 0.",
                      "**Check that it is a function first.**  The line x = 3 is straight, but it pairs the input 3 with every output, so it is not a function at all."]),
@@ -488,15 +488,19 @@ U = dict(
     # ------------------------------------------------------------------ unit review (unscored; home Fri 5 Feb with 12.07)
     review=[
         dict(title="Relations and Functions", lessons="Lessons 1–3", benchmark="MA.8.F.1.1", items=[
-            # repeat_ok: unit_repeats (rule D) matches only the digits 1 to 7 against the coordinates on four lessons' Notes
-            # (12.01 III, 12.06 III, 12.07 III, 12.08 II); no lesson shows this relation.
-            dict(repeat_ok=True, stem="A relation is shown.   {(5, −2), (−4, 6), (7, 3), (1, −2)}",
-                 parts=[dict(label="a", stem="Write the domain of the relation.", answer="{−4, 1, 5, 7}",
-                             why="The domain is the set of all the inputs. List each value once, from least to greatest.",
-                             check=as_set([x for x, _ in R1_PAIRS], [-4, 1, 5, 7]), space=0.4),
+            # repeat_ok: unit_repeats (rule D) matches only the digits 2 to 7 against the coordinates on four lessons' Notes
+            # (12.01 III, 12.06 III, 12.07 III, 12.08 II); no lesson shows this relation. It rehearses the test's 1(c):
+            # the input 5 repeats with two outputs.
+            dict(repeat_ok=True, stem="A relation is shown.   {(5, −2), (−4, 6), (7, −2), (5, 3)}",
+                 parts=[dict(label="a", stem="Write the domain of the relation.", answer="{−4, 5, 7}",
+                             why="The domain is the set of all the inputs. List each value once, from least to greatest: 5 is an input twice and is written once.",
+                             check=as_set([x for x, _ in R1_PAIRS], [-4, 5, 7]), space=0.4),
                         dict(label="b", stem="Write the range of the relation.", answer="{−2, 3, 6}",
                              why="The range is the set of all the outputs: −2 is an output twice and is written once.",
-                             check=as_set([y for _, y in R1_PAIRS], [-2, 3, 6]), space=0.4)]),
+                             check=as_set([y for _, y in R1_PAIRS], [-2, 3, 6]), space=0.4),
+                        dict(label="c", stem="Is the relation a function? Explain.", answer="No: 5 is paired with −2 and 3.",
+                             why="Each input is paired with exactly one output in a function. The output −2 is shared by 5 and 7, and two inputs may share an output, so −2 is not the reason.",
+                             check=("many", two_outputs(R1_PAIRS, 5, -2, 3), ("true", "(5 != 7) and (-2 == -2)")), space=0.6)]),
             dict(stem="The graph of a function is shown.", fig=R2_FIG,
                  parts=[dict(label="a", stem="Write the domain as an inequality.", answer="−5 ≤ x ≤ 4",
                              why="A graph that is a path has too many values to list: write an inequality. The path runs from x = −5 to x = 4, both ends included.",
@@ -528,10 +532,10 @@ U = dict(
                  fig=R5_FIG, answer="x = 2",
                  why="Two points with the same x-value are one input with two outputs: (2, 1) and (2, −3), one above the other. The y-value 2 is shared by two inputs, 0 and 5, which a function may do.",
                  check=("many", two_outputs(R5_PTS, 2, 1, -3), is_function([p for p in R5_PTS if p[0] != 2])), space=0.4),
-            dict(stem=f"A delivery van uses 1 gallon of gas for every 18 miles it drives. It uses g gallons of gas on a trip of d miles. Complete the sentence.      The independent variable is {BL} and the dependent variable is {BL}.",
-                 answer="d; g   (the independent variable is d, the miles, and the dependent variable is g, the gallons)",
-                 why="The dependent variable depends on the independent variable: the gas used depends on how far the van drives. A trip of 36 miles uses 36 ÷ 18 = 2 gallons.",
-                 check=("eq", "F(36, 18)", "2"), space=0.3),
+            dict(stem=f"A delivery van's driver earns \\$3 for each package delivered. The driver earns e dollars for delivering k packages. Complete the sentence.      The independent variable is {BL} and the dependent variable is {BL}.",
+                 answer="k; e   (the independent variable is k, the packages, and the dependent variable is e, the earnings)",
+                 why="The dependent variable depends on the independent variable: the earnings depend on the number of packages, 3 times it. The earnings are found from the packages, not the packages from the earnings.",
+                 check=("many", ("eq", "3*4", "12"), ("eq", "3*10", "30")), space=0.3),
         ]),
         dict(title="Increasing and Decreasing", lessons="Lessons 4–6", benchmark="MA.8.F.1.3", items=[
             dict(stem="The graph shows the height, y, in feet, of an elevator x seconds after a timer starts. Identify whether the elevator's height is increasing, constant or decreasing over each interval. Mark one box in each row.",
@@ -545,8 +549,8 @@ U = dict(
                              choices=["from 0 to 4 minutes", "from 4 to 7 minutes", "from 7 to 11 minutes", "from 11 to 13 minutes", "from 13 to 16 minutes"],
                              correct=[0, 3], answer="A, D",
                              errors={"B": "the falling piece read as increasing [Notes I, 12.04–12.05: read the graph from left to right]",
-                                     "C": "the level piece at 60 meters read as increasing [Notes I, 12.04–12.05: constant is a horizontal piece]",
-                                     "E": "the level piece at 100 meters, the highest level, read as increasing [Notes I, 12.04–12.05: constant is a horizontal piece]"},
+                                     "C": "the level piece at 60 meters read as increasing [Vocabulary, 12.04–12.05: constant — the graph is horizontal]",
+                                     "E": "the level piece at 100 meters, the highest level, read as increasing [Vocabulary, 12.04–12.05: constant — the graph is horizontal]"},
                              why="Exactly A and D. The graph rises from 0 to 4 minutes (20 to 140 meters) and from 11 to 13 minutes (60 to 100 meters).",
                              check=("many", ("eq", sign(*R8_CORNERS[0:2]), "1"), ("eq", sign(*R8_CORNERS[3:5]), "1"),
                                     ("true", f"{sign(*R8_CORNERS[1:3])} != 1"), ("true", f"{sign(*R8_CORNERS[2:4])} != 1"),
@@ -575,7 +579,7 @@ U = dict(
             dict(stem="The graph shows the amount of water in a bottle, in ounces, versus time, in minutes. Write a description of the graph.",
                  fig=R11_FIG, lines=4,
                  answer="The bottle holds 4 ounces at the start. It is filled to 20 ounces in the first 2 minutes, stays at 20 ounces from minute 2 to minute 12, and falls to 8 ounces from minute 12 to minute 20.",
-                 why="Read the graph from left to right, one sentence for each piece: increasing from 0 to 2 minutes, constant from 2 to 12 minutes, decreasing from 12 to 20 minutes. Each interval is named by its x-values.",
+                 why="Read the graph from left to right, one sentence for each piece: increasing from 0 to 2 minutes, constant from 2 to 12 minutes, decreasing from 12 to 20 minutes. Each interval is named by its x-values. Full credit: each piece's direction (rises, stays, falls) with its time interval. The values at the corners are welcome and not required.",
                  check=("many", ("eq", sign(*R11_CORNERS[0:2]), "1"), ("eq", sign(*R11_CORNERS[1:3]), "0"), ("eq", sign(*R11_CORNERS[2:4]), "-1"))),
         ]),
         dict(title="Equations, Tables and Graphs", lessons="Lesson 7", benchmark="MA.8.F.1.2", items=[
@@ -602,13 +606,13 @@ U = dict(
                  check=("many", ("eq", "F(8,2) - F(8,1)", "-4"), ("eq", "F(8,4) - F(8,2)", "-2"), ("true", "F(-4, 1) != F(-2, 2)"),
                         ("eq", "F(9 - 1, 4 - 0)", "2"), ("eq", "-F(3,2)*6 + 9", "0"))),
             dict(stem="Select all the equations that define a linear function.",
-                 choices=["$y = 9 - 2x$", "$y = -6$", "$y = 2x^2$", "$y = 3x - 7$", "$y = \\frac{10}{x}$"],
+                 choices=["$y = 9 - 2x$", "$y = -6$", "$y = 2x^2$", "$y = 6x - 1$", "$y = \\frac{10}{x}$"],
                  correct=[0, 1, 3], answer="A, B, D", space=0.3,
                  errors={"C": "an exponent on x taken for linear: 2 is a coefficient, but x is squared [Notes I, 12.08–12.09: x has an exponent]",
                          "E": "x in a denominator taken for linear [Notes I, 12.08–12.09: x is in a denominator]"},
-                 why="Exactly A, B and D: each can be written as y = mx + b. A is y = −2x + 9; B is y = 0x − 6 (m is 0); D is y = 3x − 7. C has an exponent on x, and E has x in a denominator.",
+                 why="Exactly A, B and D: each can be written as y = mx + b. A is y = −2x + 9; B is y = 0x − 6 (m is 0); D is y = 6x − 1. C has an exponent on x, and E has x in a denominator.",
                  check=("many", ("eq", "(9 - 2*2) - (9 - 2*1)", "-2"), ("eq", "(9 - 2*1) - (9 - 2*0)", "-2"), ("eq", "-6 - (-6)", "0"),
-                        ("eq", "(3*2 - 7) - (3*1 - 7)", "3"),
+                        ("eq", "(6*2 - 1) - (6*1 - 1)", "6"), ("eq", "(6*1 - 1) - (6*0 - 1)", "6"),
                         ("true", "(2*2**2 - 2*1**2) != (2*1**2 - 2*0**2)"), ("true", "(F(10,2) - F(10,1)) != (F(10,5) - F(10,2))/3"))),
             dict(stem="A table is shown. Could this table represent a linear function?", fig=R16_FIG,
                  choices=["No, because y does not change by the same amount from row to row.",
@@ -626,40 +630,40 @@ U = dict(
                              why="Substitute the input; the result is the output:  $(-3)^2 + 4 = 9 + 4 = 13$,  $(-1)^2 + 4 = 5$,  $0^2 + 4 = 4$,  $2^2 + 4 = 8$.",
                              check=rule_of("X**2 + 4", R17_X, R17_Y), space=0.2),
                         dict(label="b", stem="Is the function linear? Explain.",
-                             answer="No. The rate of change is not constant: −4, then −1, then 2.",
-                             why="$\\frac{5 - 13}{-1 - (-3)} = -4$,  $\\frac{4 - 5}{0 - (-1)} = -1$,  $\\frac{8 - 4}{2 - 0} = 2$.  Or: x is squared, so the equation cannot be written as y = mx + b; or its graph is not a straight line. The change in y alone (−8, −1, 4) is not the reason: the steps in x are not equal.",
+                             answer="No. Any one of these earns the point: the rate of change is not constant (−4, then −1, then 2); x is squared, so the equation cannot be written as y = mx + b; its graph is not a straight line. A reason that uses only the change in y (−8, −1, 4) does not earn it: the steps in x are not equal.",
+                             why="The rate of change between each pair of rows:  $\\frac{5 - 13}{-1 - (-3)} = -4$,  $\\frac{4 - 5}{0 - (-1)} = -1$,  $\\frac{8 - 4}{2 - 0} = 2$.",
                              check=("many", ("eq", "F(5 - 13, -1 - (-3))", "-4"), ("eq", "F(4 - 5, 0 - (-1))", "-1"), ("eq", "F(8 - 4, 2 - 0)", "2")),
                              space=0.6)]),
-            dict(stem="A function is defined by  $y = 5x - 5$.  Which statement is true?",
-                 choices=["The function is linear but not proportional, because y is −5 when x is 0.",
+            dict(stem="A function is defined by  $y = 2x - 6$.  Which statement is true?",
+                 choices=["The function is linear but not proportional, because y is −6 when x is 0.",
                           "The function is linear and proportional, because its rate of change is constant.",
                           "The function is not linear, because its graph does not pass through the origin.",
-                          "The function is proportional, because its graph passes through (1, 0)."],
+                          "The function is proportional, because its graph passes through (3, 0)."],
                  correct=0, answer="A", space=0.3,
                  errors={"B": "linear taken to mean proportional [Notes III, 12.08–12.09: it is also proportional only when y is 0 when x is 0]",
-                         "C": "proportional's test used for linear: y = 5x − 5 is y = mx + b [Notes I, 12.08–12.09: an equation that can be written as y = mx + b is linear]",
-                         "D": "the x-intercept taken for the origin: (1, 0) is on the graph, but (0, 0) is not [Notes III, 12.08–12.09: y is 0 when x is 0]"},
-                 why="A. It is y = mx + b with m = 5 and b = −5, so it is linear. It is also proportional when y is 0 when x is 0, and  $5(0) - 5 = -5$.",
-                 check=("many", ("eq", "5*0 - 5", "-5"), ("true", "5*0 - 5 != 0"), ("eq", "5*1 - 5", "0"))),
+                         "C": "proportional's test used for linear: y = 2x − 6 is y = mx + b [Notes I, 12.08–12.09: an equation that can be written as y = mx + b is linear]",
+                         "D": "the x-intercept taken for the origin: (3, 0) is on the graph, but (0, 0) is not [Notes III, 12.08–12.09: y is 0 when x is 0]"},
+                 why="A. It is y = mx + b with m = 2 and b = −6, so it is linear. It is also proportional when y is 0 when x is 0, and  $2(0) - 6 = -6$.",
+                 check=("many", ("eq", "2*0 - 6", "-6"), ("true", "2*0 - 6 != 0"), ("eq", "2*3 - 6", "0"))),
             # the SSDD block (§16 rule 3): ONE table asked four ways — its domain, is it a function, could it be linear, is
             # it also proportional. The name prints on the key only.
             dict(stem="A table is shown. Answer each part.",
                  key_stem="**SSDD.**   A table is shown. One table asked four ways: (a) its domain (12.01–12.02), (b) is it a function (12.03), (c) could it be linear (12.08–12.09), (d) is it also proportional (12.08–12.09). The student decides which kind each part is.",
                  fig=R_SSDD_FIG,
-                 parts=[dict(label="a", stem="Write the domain.", answer="{−4, 4, 8, 12}",
+                 parts=[dict(label="a", stem="Write the domain.", answer="{−4, 0, 4, 12}",
                              why="The domain is the set of all the inputs, the x-values, listed from least to greatest.",
-                             check=as_set(R_SSDD_X, [-4, 4, 8, 12]), space=0.4),
+                             check=as_set(R_SSDD_X, [-4, 0, 4, 12]), space=0.4),
                         dict(label="b", stem="Is the relation a function? Explain.", answer="Yes. Each input is paired with exactly one output.",
                              why="No input repeats, so no input has two outputs.",
                              check=is_function(list(zip(R_SSDD_X, R_SSDD_Y))), space=0.4),
                         dict(label="c", stem="Could the table represent a linear function? Explain.",
                              answer="Yes. The rate of change is 3/4 between every pair of rows.",
-                             why="$\\frac{3 - (-3)}{4 - (-4)} = \\frac{6}{8}$,  $\\frac{6 - 3}{8 - 4} = \\frac{3}{4}$,  $\\frac{9 - 6}{12 - 8} = \\frac{3}{4}$:  the rate of change is constant.",
+                             why="$\\frac{0 - (-3)}{0 - (-4)} = \\frac{3}{4}$,  $\\frac{3 - 0}{4 - 0} = \\frac{3}{4}$,  $\\frac{9 - 3}{12 - 4} = \\frac{6}{8}$:  the rate of change is constant.",
                              check=rates(R_SSDD_X, R_SSDD_Y, Fr(3, 4)), space=0.5),
                         dict(label="d", stem="If the function is linear, is it also proportional? Explain.",
                              answer="Yes. y is 0 when x is 0.",
-                             why="Go back 4 units from (4, 3) at 3/4 for every 1 unit:  $3 - 4\\left(\\frac{3}{4}\\right) = 0$.  It is also proportional when y is 0 when x is 0. Or: y ÷ x is 3/4 for every pair.",
-                             check=("many", ("eq", "3 - 4*F(3,4)", "0"), rule_of("F(3,4)*X", R_SSDD_X, R_SSDD_Y)), space=0.5)]),
+                             why="The table has the pair (0, 0). It is also proportional when y is 0 when x is 0.",
+                             check=("many", ("true", "(0, 0) in %r" % list(zip(R_SSDD_X, R_SSDD_Y))), rule_of("F(3,4)*X", R_SSDD_X, R_SSDD_Y)), space=0.5)]),
         ]),
     ],
 

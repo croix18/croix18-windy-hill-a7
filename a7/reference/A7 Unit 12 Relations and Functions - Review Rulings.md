@@ -35,7 +35,7 @@ found, file by file, in exact words; each fixer applies its own section and "Hol
 4. The unit's wording (the plan's standing decisions and the card's rule 19) holds in everything you write: "Each
    input is paired with exactly one output."; a "no" names the input and its two outputs ("No: 2 is paired with −1
    and 7."); an interval is named by its x-values with their unit; "could" of every table; never f(x); the vertical
-   line test is named in no question and no key. A bank `heading` names a group and never numbers its questions.
+   line test is named in no question and no key. A bank `heading` names its group.
 5. Stay off what other pages hold: the plan's "Reserved for the paper"; the Review's stories (a hot-air balloon, an
    elevator, a delivery van, a water bottle) and rules (y = 3x − 7, y = −2x + 9, y = x² + 4, y = 6x − 1, y = 2x − 6,
    y = (3/4)x, y = 8/x). After your last change run `python3 unit_repeats.py u12`: it must say 0.

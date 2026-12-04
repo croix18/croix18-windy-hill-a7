@@ -115,9 +115,13 @@ def mc_dec(c, key, ys_named, lowlevel, joined, unit):
             notover(c, lowlevel[0], lowlevel[1], "dec"), notover(c, joined[0], joined[1], "dec"))
 
 
-def mc_con(c, key, rise, rise_in, fall_in):
+def mc_con(c, key, rise, rise_in, level_y):
+    """The constant vote's checks: the key is the whole level interval; the rise and the rise with the level piece are
+    not constant; the y-value named is the level piece's own height."""
+    i, j = _ix(c, key[0], key[1])
     return ("many", over(c, key[0], key[1], "con"), notover(c, rise[0], rise[1], "con"),
-            notover(c, rise_in[0], rise_in[1], "con"), notover(c, fall_in[0], fall_in[1], "con"))
+            notover(c, rise_in[0], rise_in[1], "con"),
+            ("true", "(" + _n(c[i][1]) + ", " + _n(c[j][1]) + ") == (" + _n(level_y) + ", " + _n(level_y) + ")"))
 
 
 # ---- figures. A board's graph: B() on the question slide, BA() on the reveal, BM() beside four options.
@@ -163,8 +167,9 @@ NOTES3 = S(figs.plane((0, 5), (0, 10), aspect=0.4, xname="seconds", yname="heigh
                       curves=[figs.curve("U", -2, 2, 9, x=(0, 4), marks=[(2, 9, None)])], inches=4.4, pt=17),
            inches=4.4, pt=17, reserve=2.0)
 
-EX1 = S(P(CYC, (0, 5), (0, 25), "hours", "miles", ys=5, names=["", ("(2, 20)", "ul"), ("(3, 20)", "ur"), ""]), inches=4.2, pt=18, reserve=1.35)
-EX1W = S(P(CYC, (0, 5), (0, 25), "hours", "miles", ys=5, inches=4.4, pt=17), inches=4.4, pt=17, reserve=1.5)
+EX1 = S(P(CYC, (0, 5), (0, 25), "hours", "miles", ys=5, aspect=0.7,
+          names=[("(0, 0)", "dl"), ("(2, 20)", "ul"), ("(3, 20)", "ur"), ("(5, 0)", "ur")]), inches=4.2, pt=18, reserve=1.35)
+EX1W = S(P(CYC, (0, 5), (0, 25), "hours", "miles", ys=5, inches=4.4, pt=17), inches=4.4, pt=17, reserve=1.6)
 YT1 = S(P(SNOW, (0, 12), (0, 10), "hours", "inches", ystep=2), inches=4.2, pt=18, reserve=0.75)
 YT1A = S(P(SNOW, (0, 12), (0, 10), "hours", "inches", ystep=2), inches=4.2, pt=18, reserve=0.95)
 TABN = ["", ("(5, 40)", "r"), ("(7, 100)", "dr"), ""]
@@ -180,7 +185,9 @@ G_BALL = figs.plane((0, 6), (0, 22), ys=2, aspect=0.5, xname="seconds", yname="h
                     inches=4.2, pt=18)
 G_RIVER = P(RIVER, (0, 9), (0, 12), "days", "feet", ystep=2, pt=18, label=False, aspect=0.55)
 G_BUCKET = P(BUCKET, (0, 8), (0, 8), "minutes", "liters", ystep=2, pt=18, label=False, aspect=0.7)
-G_DEV = P(DEV, (0, 35), (0, 900), "minutes", "meters", xs=5, ys=100, ystep=2, aspect=0.45)
+G_DEV = P(DEV, (0, 35), (0, 900), "minutes", "distance from home (meters)", xs=5, ys=100, ystep=2, aspect=0.45)
+G_DEV_A = P(DEV, (0, 35), (0, 900), "minutes", "distance from home (meters)", xs=5, ys=100, ystep=2, aspect=0.4, label=False,
+            inches=3.4, pt=16)   # beside the steps on the answer slide
 
 # ---- the Independent Set (paper)
 RES = [(0, 30), (4, 50), (10, 20), (14, 20)]
@@ -196,10 +203,30 @@ def _iv(a, b, unit):
     return "From %s to %s %s" % (a, b, unit)
 
 
+def _hr(v):
+    return "%s hour%s" % (v, "" if v == 1 else "s")
+
+
+def _abcd(order, opts, errs):
+    """The four options in the bank's order (roles), the keyed index, and each wrong letter's error, which follows its option."""
+    L = "ABCD"
+    return [opts[r] for r in order], order.index("key"), {L[i]: errs[r] for i, r in enumerate(order) if r != "key"}
+
+
 def BANK(d):
     r1, r2, h3, a4, s5, h6, f7, r8, l9, s10, r11, l12 = (d[k] for k in ("r1", "l2", "h3", "a4", "s5", "h6", "f7", "r8", "l9", "s10", "r11", "l12"))
     m_f, m_k = MATCH(s10["c"], s10["xr"], (0, 60), "minutes", "meters", s10["rows"], s10["marks"], ys=10, ystep=2, aspect=1.3)
     a, h, k, lo, hi = a4
+    c8, k8, e8 = _abcd(r8["order"], dict(key=_iv(*r8["key"], "days"), ys="From %s to %s feet" % r8["ys"], low=_iv(*r8["low"], "days"),
+                                         joined=_iv(*r8["joined"], "days")),
+                       dict(ys="the y-values named [B1G-M, F.1.3: domain and range inverted]",
+                            low="the low, level part read as decreasing [Notes III: constant is slope 0]",
+                            joined="the rise included with the fall [Notes I: read the graph from left to right]"))
+    c9, k9, e9 = _abcd(l9["order"], dict(key=_iv(*l9["key"], "hours"), rise=_iv(*l9["rise"], "hours"), rise_in=_iv(*l9["rise_in"], "hours"),
+                                         level_y="At %s percent" % l9["level_y"]),
+                       dict(rise="the steady rise read as constant [Notes III: constant is slope 0]",
+                            rise_in="the rise included with the level part [Notes I: read the graph from left to right]",
+                            level_y="the y-value named [Notes II: an interval is named by its x-values]"))
     out = [
         dict(heading="For questions 1 to 4, use the graph. Name each interval by its x-values, with their unit."),
         dict(stem="The graph shows a reservoir's water level, in feet, versus time, in days. Over which interval is the water level constant?",
@@ -217,21 +244,21 @@ def BANK(d):
              answer=_iv(*h3["keys"][0], "hours") + " and f" + _iv(*h3["keys"][1], "hours")[1:] + ".",
              why="The graph rises on two pieces, from %s to %s hours and from %s to %s hours; it falls before the first and is level between them." % (h3["keys"][0] + h3["keys"][1]),
              check=("many", over(h3["c"], *h3["keys"][0], "inc"), over(h3["c"], *h3["keys"][1], "inc")), space=0.4),
-        dict(stem="The graph shows a submarine's depth, in meters, versus time, in minutes. Over which interval is the depth decreasing?",
-             fig=ARC(a, h, k, lo, hi, (0, hi), (0, (k // 10 + 1) * 10), "minutes", "meters", ys=10, ystep=2, aspect=0.45),
+        dict(stem="The graph shows a hawk's height above a field, in meters, versus time, in minutes. Over which interval is the height decreasing?",
+             fig=ARC(a, h, k, lo, hi, (0, hi), (0, (k // 10 + 1) * 10), "minutes", "height (meters)", ys=10, ystep=2, aspect=0.45),
              answer=_iv(h, hi, "minutes") + ".",
-             why="The depth is greatest at %s minutes, %s meters. After that the curve falls: the submarine rises toward the surface." % (h, k),
+             why="The height is greatest at %s minutes, %s meters. After that the curve falls: the hawk comes down toward the field." % (h, k),
              check=("many", arc(a, h, k, lo, hi), at(a, h, k, lo, a * (lo - h) ** 2 + k), at(a, h, k, hi, a * (hi - h) ** 2 + k)), space=0.4),
         dict(heading="Identify where the function is increasing, decreasing and constant."),
         dict(stem="The graph shows the temperature of a bowl of soup, in degrees Celsius, versus time, in minutes.",
-             fig=PP(s5["c"], s5["xr"], (0, 100), "minutes", "degrees Celsius", ys=10, ystep=2),
+             fig=PP(s5["c"], s5["xr"], (0, 100), "minutes", "degrees Celsius", ys=10, ystep=2, inches=s5.get("inches", 3.6)),
              answer="Constant from 0 to %s minutes; increasing from %s to %s minutes; decreasing from %s to %s minutes." % (s5["c"][1][0], s5["c"][1][0], s5["c"][2][0], s5["c"][2][0], s5["c"][3][0]),
              why="Level at %s degrees, then rising to %s degrees, then falling to %s degrees." % (s5["c"][0][1], s5["c"][2][1], s5["c"][3][1]),
              check=("many", over(s5["c"], 0, s5["c"][1][0], "con"), over(s5["c"], s5["c"][1][0], s5["c"][2][0], "inc"),
                     over(s5["c"], s5["c"][2][0], s5["c"][3][0], "dec")), space=0.6),
         dict(heading="Use the description."),
-        dict(stem="A hiker climbs for %s hours, walks on level ground for %s hours, and then walks down for %s hours. For how many hours is her elevation decreasing?" % h6,
-             answer="%s hours." % h6[2], why="Walking down is the decreasing part: it lasts %s hours. The climb is increasing and the level ground is constant." % h6[2],
+        dict(stem="A hiker climbs for %s, walks on level ground for %s, and then walks down for %s. For how many hours is her elevation decreasing?" % tuple(_hr(v) for v in h6),
+             answer="%s." % _hr(h6[2]), why="Walking down is the decreasing part: it lasts %s. The climb is increasing and the level ground is constant." % _hr(h6[2]),
              check=("eq", "(%s + %s + %s) - (%s + %s)" % (h6 + h6[:2]), str(h6[2])), space=0.5),
         dict(heading="Find the missing value."),
         dict(stem="A function is constant from x = 0 to x = %s and decreasing from x = %s to x = %s. Its graph passes through (0, %s) and (%s, %s). What is y when x is %s?" % (f7[0], f7[0], f7[1], f7[2], f7[1], f7[3], f7[4]),
@@ -240,18 +267,16 @@ def BANK(d):
         dict(heading="Choose one."),
         dict(stem="The graph shows a reservoir's water level, in feet, versus time, in days. Over which interval is the water level decreasing?",
              fig=PP(r8["c"], r8["xr"], (0, 50), "days", "feet", ys=5, ystep=2),
-             choices=[_iv(*r8["key"], "days"), "From %s to %s" % r8["ys"], _iv(*r8["low"], "days"), _iv(*r8["joined"], "days")],
-             correct=0, answer="A",
+             choices=c8, correct=k8, answer="ABCD"[k8],
              why="The graph falls from %s to %s days. The other options name y-values, a level piece, or a rise and a fall together." % r8["key"],
-             errors={"B": "the y-values named [B1G-M, F.1.3: domain and range inverted]", "C": "the low, level part read as decreasing [Notes III: constant is slope 0]", "D": "the rise included with the fall [Notes I: read the graph from left to right]"},
+             errors=e8,
              check=mc_dec(r8["c"], r8["key"], r8["ys"], r8["low"], r8["joined"], "days")),
         dict(stem="The graph shows a laptop's battery charge, in percent, versus time, in hours. Over which interval is the charge constant?",
              fig=PP(l9["c"], l9["xr"], (0, 100), "hours", "percent", ys=10, ystep=2),
-             choices=[_iv(*l9["rise"], "hours"), _iv(*l9["rise_in"], "hours"), _iv(*l9["key"], "hours"), _iv(*l9["fall_in"], "hours")],
-             correct=2, answer="C",
+             choices=c9, correct=k9, answer="ABCD"[k9],
              why="The graph is level from %s to %s hours: the slope is 0." % l9["key"],
-             errors={"A": "the steady rise read as constant [Notes III: constant is slope 0]", "B": "the rise included with the level part [Notes I: read the graph from left to right]", "D": "the fall included with the level part [Notes I: read the graph from left to right]"},
-             check=mc_con(l9["c"], l9["key"], l9["rise"], l9["rise_in"], l9["fall_in"])),
+             errors=e9,
+             check=mc_con(l9["c"], l9["key"], l9["rise"], l9["rise_in"], l9["level_y"])),
         dict(heading="Mark one box in each row."),
         dict(stem="The graph shows a submarine's depth, in meters, versus time, in minutes. Identify whether the depth is increasing, decreasing or constant over each interval.",
              fig=m_f, fig_key=m_k,
@@ -291,8 +316,10 @@ BANK_A = dict(
     s5=dict(c=[(0, 20), (3, 20), (6, 80), (10, 40)], xr=(0, 10)),
     h6=(3, 2, 4),
     f7=(5, 9, 6, 2, 3),
-    r8=dict(c=[(0, 10), (4, 10), (6, 30), (9, 15)], xr=(0, 9), key=(6, 9), ys=(30, 15), low=(0, 4), joined=(4, 9)),
-    l9=dict(c=[(0, 20), (3, 80), (8, 80), (10, 50)], xr=(0, 10), key=(3, 8), rise=(0, 3), rise_in=(0, 8), fall_in=(3, 10)),
+    r8=dict(c=[(0, 10), (4, 10), (6, 30), (9, 15)], xr=(0, 9), key=(6, 9), ys=(30, 15), low=(0, 4), joined=(4, 9),
+            order=["key", "ys", "low", "joined"]),
+    l9=dict(c=[(0, 20), (3, 80), (8, 80), (10, 50)], xr=(0, 10), key=(3, 8), rise=(0, 3), rise_in=(0, 8), level_y=80,
+            order=["rise", "rise_in", "key", "level_y"]),
     s10=dict(c=[(0, 30), (3, 30), (5, 10), (8, 50)], xr=(0, 8), rows=["0 to 3 minutes", "3 to 5 minutes", "5 to 8 minutes"],
              marks=["constant", "decreasing", "increasing"]),
     r11=dict(c=[(0, 30), (2, 20), (4, 40), (5, 40), (8, 55), (10, 45)], xr=(0, 10)),
@@ -303,11 +330,15 @@ BANK_B = dict(
     l2=dict(c=[(0, 30), (3, 90), (5, 90), (9, 50)], xr=(0, 9), key=(5, 9)),
     h3=dict(c=[(0, 700), (1, 400), (3, 600), (5, 600), (7, 800)], xr=(0, 7), keys=((1, 3), (5, 7))),
     a4=(-2, 5, 50, 0, 10),
-    s5=dict(c=[(0, 30), (2, 30), (6, 90), (9, 60)], xr=(0, 9)),
+    s5=dict(c=[(0, 30), (2, 30), (6, 90), (9, 60)], xr=(0, 9), inches=3.3),     # nine columns: lettered at the page's size
     h6=(4, 1, 3),
     f7=(6, 10, 9, 1, 4),
-    r8=dict(c=[(0, 15), (3, 15), (5, 40), (9, 20)], xr=(0, 9), key=(5, 9), ys=(40, 20), low=(0, 3), joined=(3, 9)),
-    l9=dict(c=[(0, 30), (2, 70), (7, 70), (10, 40)], xr=(0, 10), key=(2, 7), rise=(0, 2), rise_in=(0, 7), fall_in=(2, 10)),
+    r8=dict(c=[(0, 15), (3, 15), (5, 40), (9, 20)], xr=(0, 9), key=(5, 9), ys=(40, 20), low=(0, 3), joined=(3, 9),
+            order=["ys", "low", "key", "joined"]),     # keyed C, not the Question Bank's A
+
+    l9=dict(c=[(0, 30), (2, 70), (7, 70), (10, 40)], xr=(0, 10), key=(2, 7), rise=(0, 2), rise_in=(0, 7), level_y=70,
+            order=["rise", "key", "rise_in", "level_y"]),     # keyed B, not the Question Bank's C
+
     s10=dict(c=[(0, 40), (4, 40), (6, 20), (9, 50)], xr=(0, 9), rows=["0 to 4 minutes", "4 to 6 minutes", "6 to 9 minutes"],
              marks=["constant", "decreasing", "increasing"]),
     r11=dict(c=[(0, 40), (3, 25), (4, 35), (6, 35), (7, 50), (10, 30)], xr=(0, 10), names=[None, None, ("(4, 35)", "ul"), None, None, None]),
@@ -366,7 +397,8 @@ L = dict(
              fig=NOTES1,
              text=["The water is constant from 3 to 7 minutes, not \"at 6\":",
                    "6 is the amount of water, a y-value.",
-                   "The graph runs from 0 to 10 minutes: no interval goes past them."],
+                   "The graph runs from 0 to 10 minutes: no interval goes past them.",
+                   "A graph is not a picture of the path: it shows how a quantity changes."],
              letters=False),
         dict(numeral="III", head="The slope's sign", min=3,
              fig=NOTES3,
@@ -384,12 +416,12 @@ L = dict(
                           rows=["0 to 2 hours:   $\\frac{20 - 0}{2 - 0} = 10$,   increasing",
                                 "2 to 3 hours:   $\\frac{20 - 20}{3 - 2} = 0$,   constant",
                                 "3 to 5 hours:   $\\frac{0 - 20}{5 - 3} = -10$,   decreasing"],
-                          fig=EX1W, answer="Increasing, constant, decreasing.")],
+                          fig=EX1W, answer="From 0 to 2, 2 to 3 and 3 to 5 hours")],
              check=("many", over(CYC, 0, 2, "inc"), over(CYC, 2, 3, "con"), over(CYC, 3, 5, "dec"), ends(CYC, 0, 5)),
              your_turn=dict(min=3,
                             prompt=["Where is the depth of snow increasing, constant and decreasing?"], fig=YT1, fig_a=YT1A, ask="",
                             steps=["0 to 4 hours:   increasing", "4 to 9 hours:   constant", "9 to 12 hours:   decreasing"],
-                            answer="Increasing, constant, decreasing."),
+                            answer="From 0 to 4, 4 to 9 and 9 to 12 hours"),
              yt_check=("many", over(SNOW, 0, 4, "inc"), over(SNOW, 4, 9, "con"), over(SNOW, 9, 12, "dec"), ends(SNOW, 0, 12))),
         dict(title="Example 2", min_q=1,
              prompt=["The graph shows a tablet's charge versus time."], fig=EX2,
@@ -447,7 +479,7 @@ L = dict(
              qtext="The graph shows a river's water level, in feet, versus time, in days: (0, 8), (3, 2), (6, 2), (9, 11). Over which interval is the water level decreasing?",
              fig=BM(G_RIVER), fig_a=BA(G_RIVER),
              steps=["0 to 3 days:   $\\frac{2 - 8}{3 - 0} = -2$", "3 to 6 days:   level, slope 0"],
-             choices=["From 8 to 2", "From 0 to 3 days", "From 3 to 6 days", "From 0 to 6 days"], correct=1,
+             choices=["From 8 to 2 feet", "From 0 to 3 days", "From 3 to 6 days", "From 0 to 6 days"], correct=1,
              answer="B — From 0 to 3 days",
              errors={"A": "the y-values named: the level falls from 8 feet to 2 feet [B1G-M, F.1.3: domain and range inverted]", "C": "the low, level part read as decreasing [Notes III: constant is slope 0]", "D": "the level part included with the fall [Notes I: read the graph from left to right]"},
              check=("many", over(RIVER, 0, 3, "dec"), notover(RIVER, 3, 6, "dec"), notover(RIVER, 0, 6, "dec"),
@@ -458,17 +490,17 @@ L = dict(
              qtext="The graph shows the water in a bucket, in liters, versus time, in minutes: (0, 0), (2, 6), (7, 6), (8, 0). Over which interval is the amount of water constant?",
              fig=BM(G_BUCKET), fig_a=BA(G_BUCKET),
              steps=["2 to 7 minutes:   $\\frac{6 - 6}{7 - 2} = 0$", "0 to 2:   rises;   7 to 8:   falls"],
-             choices=["From 2 to 8 minutes", "From 0 to 2 minutes", "From 0 to 7 minutes", "From 2 to 7 minutes"], correct=3,
+             choices=["At 6 liters", "From 0 to 2 minutes", "From 0 to 7 minutes", "From 2 to 7 minutes"], correct=3,
              answer="D — From 2 to 7 minutes",
-             errors={"A": "the pouring out included with the level part [Notes I: read the graph from left to right]", "B": "the steady rise read as constant [Notes III: constant is slope 0]", "C": "the rise included with the level part [Notes I: read the graph from left to right]"},
+             errors={"A": "the y-value named [Notes II: an interval is named by its x-values]", "B": "the steady rise read as constant [Notes III: constant is slope 0]", "C": "the rise included with the level part [Notes I: read the graph from left to right]"},
              check=("many", over(BUCKET, 2, 7, "con"), notover(BUCKET, 0, 2, "con"), notover(BUCKET, 0, 7, "con"),
-                    notover(BUCKET, 2, 8, "con"))),
+                    ("true", "(" + _n(BUCKET[1][1]) + ", " + _n(BUCKET[2][1]) + ") == (6, 6)"))),
         dict(text=["A plane climbs for 20 minutes to 30,000 feet, flies at that height",
                    "for 90 minutes, and comes down for 25 minutes.",
                    "**For how many minutes is its height decreasing?"],
              unneeded="30,000",
              steps=["climbs:   increasing for 20 minutes", "flies at 30,000 feet:   constant for 90 minutes",
-                    "comes down:   decreasing for $135 - 110 = 25$ minutes"],
+                    "comes down:   decreasing for 25 minutes"],
              answer="For 25 minutes",
              check=("eq", "(20 + 90 + 25) - (20 + 90)", "25"),
              wrong="135 — all three times added [Notes I: read the graph from left to right]; 30,000 — the plane's height [an extra number, included on purpose]"),
@@ -480,13 +512,15 @@ L = dict(
              check=("many", ("eq", "11 + 0*(7 - 4)", "11"), ("true", "4 <= 7 and 7 <= 10")),
              wrong="17 — y kept rising 2 for every 1 past x = 4 [Notes III: constant is slope 0]; 3 — the y-value at x = 0 [Notes II: an interval is named by its x-values]"),
         dict(kind="written",
-             text=["Dev says the graph shows him walking up a hill, across and down.",
+             text=["The graph shows Dev's distance from home versus time. Dev says it shows him walking up a hill, across and down.",
                    "**Is Dev correct? Explain what the graph shows."],
-             qtext="The graph shows Dev's distance from home, in meters, versus time, in minutes: (0, 0), (10, 800), (25, 800), (35, 0). Dev says the graph shows him walking up a hill, across the top and down the other side. Is Dev correct? Explain what the graph shows.",
-             fig=S(G_DEV, inches=5.6, pt=18, reserve=0.75), fig_a=S(G_DEV, inches=5.0, pt=16, reserve=0.95),
-             steps=["0 to 10 minutes:   walks away", "10 to 25 minutes:   stays put", "25 to 35 minutes:   walks home"],
-             answer="No. The graph is not a hill.",
-             check=("many", over(DEV, 0, 10, "inc"), over(DEV, 10, 25, "con"), over(DEV, 25, 35, "dec"), ("eq", _n(DEV[-1][1]), "0")),
+             qtext="The graph shows Dev's distance from home, in meters, versus time, in minutes: (0, 0), (10, 800), (25, 800), (35, 0). Dev says it shows him walking up a hill, across and down. Is Dev correct? Explain what the graph shows.",
+             fig=S(G_DEV, inches=5.6, pt=18, reserve=0.75), fig_a=S(G_DEV_A, inches=3.4, pt=16, reserve=0.85),
+             steps=["0 to 10 minutes: walks 800 meters away", "10 to 25 minutes: stays 800 meters away",
+                    "25 to 35 minutes: walks back home"],
+             answer="No. It shows his distance from home.",
+             check=("many", over(DEV, 0, 10, "inc"), over(DEV, 10, 25, "con"), over(DEV, 25, 35, "dec"), ("eq", _n(DEV[0][1]), "0"),
+                    ("eq", _n(DEV[1][1]), "800"), ("eq", _n(DEV[2][1]), "800"), ("eq", _n(DEV[-1][1]), "0")),
              wrong="'yes' — the graph read as a picture of the path he walked, not his distance versus time [Notes I: read the graph from left to right]"),
     ],
 
