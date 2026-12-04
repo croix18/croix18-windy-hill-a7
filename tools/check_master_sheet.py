@@ -596,7 +596,8 @@ for s in wbf:
             vals = [x.value] if isinstance(x.value, str) and not x.value.startswith("=") else []
             if x.comment: vals.append(x.comment.text)
             for t in vals:
-                if re.search(r"\$(?![\d,.]*\d)|\\[a-z]+|\{|\}", t): bad("LaTeX left in", s.title, x.coordinate, t[:60])   # "$24" is money (A7 11.08), not a math delimiter
+                t0 = re.sub(r"\{[−\-\d(][^{}]*\}", "", t)   # a set written out — {−1, 0, 3}, {(4, 1), (7, 3)} — is mathematics, not markup (A7 Unit 12)
+                if re.search(r"\$(?![\d,.]*\d)|\\[a-z]+|\{|\}", t0): bad("LaTeX left in", s.title, x.coordinate, t[:60])   # "$24" is money (A7 11.08), not a math delimiter
             if x.value is not None and x.font.name != "Arial": bad("font", s.title, x.coordinate, x.font.name)
 for s in wb:
     for row in s.iter_rows():

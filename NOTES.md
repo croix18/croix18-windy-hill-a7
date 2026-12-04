@@ -1,5 +1,61 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 4 December — Unit 12 (Relations and Functions) is built, reviewed and fixed; on the branch `claude/a7-u12`; NOT merged, NOT published (session_01W9n2X2FtAoRYwCeWzaZDA5)
+
+Croix, 4 Dec, 7:49 am: *"Build a7 unit 12 from the plan"*. Steps 3 to 10 of Windmill's `briefs/LEAN WORKFLOW.md`, in a
+fresh chat, from the plan of the entry below. Six decks, Mon 1 Feb – Mon 8 Feb 2027 (Wed 3 Feb is 43 minutes); the test
+Tue 9 Feb, one period. Kit `396c4bf93dc7` (Windmill `5fbd8c1`; nothing in the kit changed).
+
+- **What is on the branch:** `a7/build/u12/` (`figs12.py` and its note `FIGS12.md`, `l01`, `l03`, `l04`, `l06`, `l07`,
+  `l08`, `unit.py`, `manifest.py`), `course.py UNITS[12]`, the package `a7/packages/A7 Unit 12 - Relations and Functions/`
+  (112 files: six lessons with Slides, Lesson Plan, Independent Set, Question Bank and Additional Question Bank and
+  their keys; the Review, the Practice Test — the test's blueprint, 16 questions, 20 points — their keys, the
+  Reference Sheet, the unit deck, `00 - START HERE.md`), the unit's Question Bank file, the master sheet (131 class-day
+  rows), and `a7/reference/A7 Unit 12 Relations and Functions - Review Rulings.md` (every ruling, what was not taken
+  and why, and "As built").
+- **The run:** a figure builder (`figs12`: mapping diagrams, relation graphs, paths with closed endpoints, curves, a
+  vertical line, story sketches with no numbers, rows of four graphs and of four tables, empty grids with their keys,
+  matching grids); six lesson builders and a papers builder, each in its own copy; integration; five blind solvers and
+  three readers (critic, Barton, FAST); the lead's rulings; seven fixers; a fresh solver of everything that changed.
+  24 agents, all Claude Opus 5.5, about 4.5 million tokens.
+- **No key was wrong.** 319 questions answered without the key, then the 47 the fix pass changed (and the test's
+  question 7, whose picture the first solver could not be given): every answer agrees with its key. One solver's
+  slip (12.06 whiteboard question 1), no key's.
+- **What the review changed** (the rulings file has all of it): 12.04's whiteboard question 9 — its graph never said
+  what it measured, so "up a hill, across and down" could be defended; it now reads "distance from home (meters)" and
+  Notes II says "A graph is not a picture of the path". 12.03 teaches how to choose the independent variable when a
+  story does not say "depends" (it was asked five times and taught on the Reference Sheet alone). 12.07 teaches
+  finding the input for an output before its set asks it, and its banks keep to x² ± c. The Review now rehearses the
+  test's 1(c) (a repeated input, "No: 5 is paired with −2 and 3."), its table in Same Surface, Different Deep has a
+  row for x = 0, and its last question is no longer the test's 16 with one digit changed. The keys of the test's
+  14(b) and its Review twin print the three reasons that earn the point and the one that does not. 12.06's hot plate,
+  kettle and plant pictures were too small to read and are redrawn (the hot plate's grid runs to 120, so its level
+  piece is off the grid's edge); a 45-mile-an-hour ferry and an 8-cups-in-7-seconds pitcher were made real.
+- **As built, where it differs from the plan:** the rulings file's last section. Slides shorten several of the plan's
+  sentences to keep a graph readable: 12.01 Notes II gives each set after its sentence; 12.04's Example and Your Turn
+  answer lines are "From 0 to 2, 2 to 3 and 3 to 5 hours" and "It falls, rises, then stays full." (the rows beside
+  them carry each piece with its times and values); 12.06 words the kettle, the phone's four stories, the plant and
+  the hot plate more shortly; 12.08's answers say "The rate of change is always 3."; 12.07's whiteboard questions 4
+  and 8 show only the question over the graph.
+- **Proof.** Gates 0 (331 items re-derived), `unit_repeats.py u12` 0, a clean `build_all.py u12 --install` at
+  `checks: 0 findings`, `tools/check.sh` passes. Every slide picture measured on the built decks (`look/slidefigs.py`):
+  two marks left, both known — 12.01 Notes I's three pictures in a row at 16 pt, and the small graph on the ANSWER
+  slide of 12.04's whiteboard question 9 (2.2 by 1.1 in; its question slide passes). Every changed slide and the
+  changed paper pages looked at. **The web decks were read on a scratch copy of the site** (`publish_web.py --site
+  <copy> u12`, the six pages opened in a headless browser, 209 slides, no page error); two things found there are
+  fixed (12.03 Notes III ran its two sentences together; 12.01 Example 2's label sat on the axis). Nothing was
+  written to the real site.
+- **Known and left:** `figure_sheets.py` cannot draw the test's question 7 (the graph stacked over its matching grid:
+  "a line of this figure runs through its label"); the built paper and key draw it. The slide grid for 12.06's Your
+  Turn 2 is small (2.5 by 1.3 in) — the class draws that one on the handout. `tools/check_master_sheet.py` now takes a
+  written-out set, {−1, 0, 3}, as mathematics and not as leftover markup (this unit's closures have them).
+- **Not done:** the practice page (the test's pool) — the lean workflow leaves it for a pass of its own; it needs a
+  part where the student draws a path (10), a matching grid (7), a sentence with two blanks (6, 8b), a table to
+  complete (14a) and written reasons (1c, 14b). The merge into `main` and the publication: both wait for Croix's word.
+- **For Croix** (each is one line to change): the plan's five calls on the blueprint (the entry below), and one more
+  from the review — the options of the test's 8(a) print the x-values that 8(b) asks for, so 8(b) now tests only
+  which piece falls.
+
 ## 4 December — Unit 12 (Relations and Functions) is started: the plan is written and reviewed; nothing is built (session_01W9n2WzccJi6YU2R4Yad9au)
 
 Croix, 4 Dec, 2:57 am: *"Publish, then start unit 12"* (the first half was M7 Unit 8: M7's NOTES). Unit 12 is the next
