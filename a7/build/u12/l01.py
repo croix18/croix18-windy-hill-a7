@@ -88,9 +88,9 @@ YT1A = figs.fit(figs.mapping(YT1P, span=4.0), pt=16, reserve=0.95)
 # ---- Example 2: a path down and up; Your Turn 2 the same with new numbers
 EX2C = [(-2, 5), (3, 0), (6, 2)]
 YT2C = [(-4, 3), (1, -2), (5, 1)]
-EX2N = [("(−2, 5)", "r"), None, None]   # (−2, 5) to the right of its dot: clear of the y-axis numbers and of the path
-EX2 = B(PL((-3, 7), (-1, 6), paths=[figs.path(EX2C, label=True, names=EX2N)]))
-EX2W = S(PL((-3, 7), (-1, 6), paths=[figs.path(EX2C, label=True, names=EX2N)], inches=4.2), inches=4.2, pt=18, reserve=0.9)   # 4.2 in: the label clears the y-axis
+EX2N = [("(−2, 5)", "u"), None, None]   # (−2, 5) above its dot, on a plane that starts at −4: clear of the axis numbers and of the path
+EX2 = B(PL((-4, 7), (-1, 6), paths=[figs.path(EX2C, label=True, names=EX2N)]))
+EX2W = S(PL((-4, 7), (-1, 6), paths=[figs.path(EX2C, label=True, names=EX2N)], inches=4.2), inches=4.2, pt=18, reserve=0.9)   # 4.2 in: the label clears the y-axis
 YT2 = B(PL((-5, 6), (-4, 4), paths=[figs.path(YT2C, label=True)]))
 YT2A = S(PL((-5, 6), (-4, 4), paths=[figs.path(YT2C, label=True)], inches=4.0), inches=4.0, pt=18, reserve=0.95)
 

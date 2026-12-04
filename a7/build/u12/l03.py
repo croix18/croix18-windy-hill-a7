@@ -218,7 +218,8 @@ L = dict(
              letters=False),
         dict(numeral="III", head="On a graph", min=4,
              fig=NOTES3,
-             items2=["Two points with the same x-value are one input with two outputs.   A\u00a0vertical line marks one input (some call this the vertical line test)."],
+             items2=["Two points with the same x-value are one input with two outputs.",
+                     "A vertical line marks one input (some call this the vertical line test)."],
              letters=False),
     ],
 
