@@ -1,5 +1,31 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 4 December — Unit 12 (Relations and Functions) is started: the plan is written and reviewed; nothing is built (session_01W9n2WzccJi6YU2R4Yad9au)
+
+Croix, 4 Dec, 2:57 am: *"Publish, then start unit 12"* (the first half was M7 Unit 8: M7's NOTES). Unit 12 is the next
+unit in the calendar's order: six decks, Mon 1 Feb – Mon 8 Feb 2027 (Wed 3 Feb is 43 minutes), the test Tue 9 Feb.
+Run to Windmill `briefs/LEAN WORKFLOW.md`, steps 0 to 2:
+
+- **Step 0, scope:** one Opus reader read Math Nation's "Unit 12 - Functions" in Drive for scope and its test's item
+  shapes (six questions, thirteen parts; its key has three slips). The note stayed outside every repository.
+- **Step 1, the plan:** `a7/reference/A7 Unit 12 Relations and Functions - Lesson Outlines.md` — sixteen standing
+  decisions, **the test question by question (sixteen questions, twenty points: F.1.1 = 8, F.1.3 = 5, F.1.2 with
+  AR.3.1 = 7)**, the unit sheet (what is reserved for the paper, each lesson's own numbers, the method sentences),
+  six lessons down to each board, the Review and the Reference Sheet, the hand-offs. Two of the test's shapes are the
+  state's own released function items (2025 Grade 8 FAST, items 12 and 14).
+- **Step 2, the plan review:** a Barton reader and a FAST reader (Opus), each recomputing every number: no wrong
+  number. 2 blockers, 9 majors and 18 minors between them, ruled on and written into the plan; what changed and the
+  two things not taken are the plan's last section.
+- **Not done:** steps 3 to 10 — the figure module (`u12/figs12.py`: mapping diagrams, relation graphs, paths with
+  closed endpoints, curves, a row of four tables are new), `course.py UNITS` (12: "Relations and Functions"), the six
+  lesson specs and the papers, the review wave, the practice page. **One chat, one unit:** the build starts in a fresh
+  chat from the plan (rule 1 of the lean workflow); this chat had already carried M7 Unit 8.
+- **For Croix, cheapest to change now** (the plan's "Calls made on the blueprint"): one graph is drawn on the test
+  (question 10); the vertical line test is taught as reasoning and named once, in parentheses (Florida cautions
+  against it; IXL uses the name); x = 3 is taught as "a line that is not a function" and is not on the test; two of
+  the twenty points (14a, 15) are 12.07's table and graph reading, which the benchmark does not name; IXL HWC is on
+  two days.
+
 ## 1 December — Unit 11's lesson tests: its lesson bank from Cadence, the page rebuilt on the kit of 1 Dec, published (session_01W9n2X3HyCwWrZkoY5E9xZJ)
 
 Croix, 1 Dec, 11:39 am: *"Id like to be able to run tests on the unit 11 lessons for a7 but they are not showing up in the
