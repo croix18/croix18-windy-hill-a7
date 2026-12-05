@@ -3740,3 +3740,26 @@ them; its test is Fri 11 Dec), he chose **"Spiral days, nothing moves."**
 3. The site still shows both days as FAST days: M7's `tools/mkscope.py` carries them as the day's event (`PM2_DAYS`), the
    spine puts it on the day for both courses, and the site marks the day `testing`.
 4. M7's half (Unit 10 tested Tue–Wed 1–2 Dec, Unit 13 tested Tue–Wed 15–16 Dec in Q3) is ruling 57 in M7's rulebook.
+
+## 13b(xxix). Ruling 61 — 5 December: a day lost before the winter break comes out of the buffer week, never out of January [A7; said of A7's plan]
+
+(Rulings 58–60 are wording rulings of the kit: Windmill's HANDOFF, 21–22 November, and the Builder Card.)
+
+**Ruling 61 — Croix, 5 December 2026, 2:40 pm: "Wait sorry. Don't take away time after break. I had a whole week of
+buffer before break. Use that time first."** The class had begun 11.03 a day behind the plan (4 Dec), and the plan
+laid that night carried semester review 3 over the break to Wed 6 Jan, which pushed Unit 7 back a day and took the
+spiral day before its test. Offered review 3 on Thu 17 Dec in place of one catch-up day instead, he said *"Yes do
+that"* (2:00 pm); told that another lost day before 17 Dec would carry review 3 to January again, he said the words above.
+
+1. **The week before the winter break is the buffer** (ruling 47: the semester review days and the catch-up days,
+   Mon–Fri 14–18 Dec). A day lost in December comes out of that week — **a catch-up day first** — and nothing after
+   the break moves for it: Unit 7 is Wed 6 – Tue 12 Jan, its spiral day Wed 13 Jan, its test Thu 14 Jan.
+2. **This goes before the 4 October rule** ("flex and spiral days absorb the loss first") wherever the day that would
+   absorb is after the break. The engine cannot give up a day the as-run log pins, so `tools/scope_calendar.py`
+   refuses a plan in which a semester review day is laid after the break begins, and names the catch-up line to take
+   out of the log (the earliest one: the reviews run into it, and the catch-up day that is left stays last).
+3. **When no catch-up day is left**, the tool stops: a review day has to go, and which one is Croix's decision.
+4. **As it stands on 5 Dec:** the Unit 11 test Mon 14 Dec, semester review Tue–Thu 15–17 Dec, one catch-up day Fri
+   18 Dec (the next to give way). From January on the plan is the one before 4 Dec.
+5. M7 has the same week (ruling 47 in its rulebook; its Unit 13 test is inside it). The words were said of A7's plan
+   and M7's tool is unchanged: if an M7 day is lost before the break, show him this choice before anything in January moves.

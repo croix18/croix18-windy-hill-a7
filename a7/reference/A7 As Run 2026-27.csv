@@ -50,6 +50,10 @@ date,what,note
 # on Thu Dec 17 instead, in place of one catch-up day, and Unit 7 stays as built. Want that?" Thu 17 Dec's line is taken
 # out: it is a class day again, semester review 3 is laid there (nothing graded), and Fri 18 Dec is the one catch-up day.
 # Unit 7 is Wed 6 – Tue 12 Jan again, with its spiral day Wed 13 Jan and its exam Thu 14 Jan.
+# Croix 5 Dec 2026, 2:40 pm: "Wait sorry. Don't take away time after break. I had a whole week of buffer before break. Use
+# that time first." (ruling 61) — a day lost before the break comes out of this week, 14-18 Dec, and nothing in January
+# moves for it. The line below is the next to give way: tools/scope_calendar.py refuses a plan that carries a review
+# day over the break and names this line. Once it is gone, a review day has to go, and which one is his decision.
 2026-12-18,review,Catch-up day — make-up tests and missing work; nothing new and nothing graded
 # Croix 22 Oct 2026, evening, asked whether 14 Jan is still a no-class day: "I don't know what Jan 14 is because that
 # shouldn't be in there. That's a normal day as far as I know." Its line (from the 4 Oct note above) is taken out.

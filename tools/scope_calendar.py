@@ -249,6 +249,26 @@ if _bad:
     raise SystemExit("A7 plan: ruling 48 — never test after a long break — is broken: "+"; ".join(
         f"{c} begins {a:%a %d %b} and its exam is {t:%a %d %b}, after the break of {b:%d %b}" for c,a,t,b in _bad)
         +". Something has to give (a merge, a thread moved): Croix's decision.")
+# Ruling 61 (Croix, 5 December 2026): "Don't take away time after break. I had a whole week of buffer before break. Use
+# that time first." The week before the winter break (ruling 47: the semester review and the catch-up days) is where a
+# day lost in December comes out of — a catch-up day first — and nothing after the break moves for it. The engine cannot
+# give up a day the as-run log pins, so left alone it carries the last review day over the break (review 3 on Wed 6 Jan
+# pushes Unit 7 back a day and takes the spiral day before its test: the plan of 4 Dec). This refuses that plan and says
+# which line of the log gives way.
+WINTER_BREAK=LONG_BREAKS[1]
+def over_the_break():
+    """Ruling 61: the semester review days laid after the winter break begins — [(code, its date)]."""
+    return [(r["entry"]["code"],d.date.fromisoformat(r["date"])) for r in LAID["rows"]
+            if r["src"]=="item" and r["entry"]["code"].startswith("PM2-R") and d.date.fromisoformat(r["date"])>=WINTER_BREAK]
+_late=over_the_break()
+if _late:
+    _pins=[e["date"] for e in LOG if e["what"]=="review" and e["note"].startswith("Catch-up day")
+           and 0<(WINTER_BREAK-d.date.fromisoformat(e["date"])).days<=7]
+    raise SystemExit("A7 plan: ruling 61 — a day lost before the winter break comes out of the buffer week, not out of January — is broken: "
+        +"; ".join(f"{c} is laid on {t:%a %d %b}" for c,t in _late)
+        +(". A catch-up day gives way first: take the line of "+min(_pins)+" out of the as-run log (with a # line saying why) and run this again."
+          if _pins else
+          ". No catch-up day is left in the week before the break, so a review day has to go: Croix's decision which."))
 BLOCKED_KIND={flow.EXTRA:"E",flow.OFF:"O"}      # an extra review / catch-up day; no class at all
 rows=[]; n=0
 for r in LAID["rows"]:

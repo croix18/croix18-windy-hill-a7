@@ -1,5 +1,24 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 5 December, 2:40 pm — ruling 61: a day lost before the winter break comes out of the buffer week, never out of January (session_01W9n2X2BSmZxhWECQkTD61u)
+
+Croix, on being told that another lost day before 17 Dec would carry review 3 to Wed 6 Jan again: *"Wait sorry. Don't
+take away time after break. I had a whole week of buffer before break. Use that time first."*
+
+- **Nothing in the plan moved.** The plan of this afternoon (the entry below) already stands that way: the day lost on
+  4 Dec came out of Thu 17 Dec's catch-up day, and from January on the plan is the one before 4 Dec.
+- **The rule is in the rulebook** (`a7/reference/HOUSE STYLE.md` §13b(xxix)) **and in the tool:**
+  `tools/scope_calendar.py` refuses a plan in which a semester review day (`PM2-R…`) is laid after the break begins,
+  and names the catch-up line of the as-run log to take out. The next is Fri 18 Dec's (his words are above it in the
+  log). When no catch-up day is left it stops: which review day goes is his decision.
+- **Tried, each put back:** the plan as it stands passes and writes the same two documents; the plan of 4 Dec (both
+  catch-up days pinned) is refused and names 17 Dec; a made-up lost Wed 9 Dec is refused and names 18 Dec, and with
+  that line out the test is Tue 15 Dec, review Wed–Fri 16–18 Dec and January is untouched; two made-up lost days with
+  no catch-up day left are refused as his decision.
+- **So the paragraph "If another day is lost before 17 Dec" in the entry below is superseded:** take out the line the
+  tool names, carry the plan through, and tell him what moved.
+- `tools/check.sh`: all checks passed. The kit's `RULINGS LEDGER.md` (Windmill) has no row 61 yet.
+
 ## 5 December — semester review 3 is Thu 17 Dec; Unit 7 is on the days it was built for again (session_01W9n2X2BSmZxhWECQkTD61u)
 
 Croix, 5 Dec, 2:00 pm: *"Yes do that"* — to the offer in the entry below (review 3 on Thu 17 Dec in place of one catch-up
