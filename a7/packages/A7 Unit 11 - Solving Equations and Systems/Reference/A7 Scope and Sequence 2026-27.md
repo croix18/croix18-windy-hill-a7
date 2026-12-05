@@ -54,14 +54,14 @@
 | Dec 14 | Mon | 11 | 11.X | **exam** Unit 11 exam |  |  |  |
 | Dec 15 | Tue |  | PM2-R1 | **review** Semester review 1: number system, exponents, scientific notation (whiteboards) | 8.NSO.1.1–1.7 |  |  |
 | Dec 16 | Wed (43 min) |  | PM2-R2 | **review** Semester review 2: equations, inequalities, Pythagorean, angles (whiteboards) | 8.AR.2 · 8.GR.1 |  |  |
-| Dec 17 | Thu |  | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
-| Dec 18 | Fri |  | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
-| Jan 06 | Wed (43 min) |  | PM2-R3 | **review** Semester review 3: proportional → linear preview; mixed FAST-shaped round | 8.AR.3 · 8.AR.1.1 |  |  |
-| Jan 07 | Thu | 7 | 7.01 | Graphing proportional relationships | 7.AR.4.3 | Graph a proportional relationship: word problems — FJW | Jan 14 |
-| Jan 08 | Fri | 7 | 7.02+03 | Constant of proportionality (table, graph, description) | 7.AR.4.2 | Interpret graphs of proportional relationships — RMH; Find the constant of proportionality from a table — LKZ; Find the constant of proportionality from a graph — ZUT | Jan 14 |
-| Jan 11 | Mon | 7 | 7.04 | Is it proportional? | 7.AR.4.1 · 8.AR.3.1 | Identify proportional relationships by graphing — AAN; Identify proportional relationships in tables and graphs — VZK | Jan 14 |
-| Jan 12 | Tue | 7 | 7.05+06 | Equations of proportional relationships; translating representations | 7.AR.4.4 | Write equations for proportional relationships from tables — 6GU; Write equations for proportional relationships from graphs — JKH; Write and solve equations for proportional relationships — VKK | Jan 14 |
-| Jan 13 | Wed (43 min) | 7 | 7.07 | Comparing proportional relationships | 7.AR.4.5 | Compare proportional relationships represented in different ways — 5A9 | Jan 14 |
+| Dec 17 | Thu |  | PM2-R3 | **review** Semester review 3: proportional → linear preview; mixed FAST-shaped round | 8.AR.3 · 8.AR.1.1 |  |  |
+| Dec 18 | Fri | 7 | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
+| Jan 06 | Wed (43 min) | 7 | 7.01 | Graphing proportional relationships | 7.AR.4.3 | Graph a proportional relationship: word problems — FJW | Jan 14 |
+| Jan 07 | Thu | 7 | 7.02+03 | Constant of proportionality (table, graph, description) | 7.AR.4.2 | Interpret graphs of proportional relationships — RMH; Find the constant of proportionality from a table — LKZ; Find the constant of proportionality from a graph — ZUT | Jan 14 |
+| Jan 08 | Fri | 7 | 7.04 | Is it proportional? | 7.AR.4.1 · 8.AR.3.1 | Identify proportional relationships by graphing — AAN; Identify proportional relationships in tables and graphs — VZK | Jan 14 |
+| Jan 11 | Mon | 7 | 7.05+06 | Equations of proportional relationships; translating representations | 7.AR.4.4 | Write equations for proportional relationships from tables — 6GU; Write equations for proportional relationships from graphs — JKH; Write and solve equations for proportional relationships — VKK | Jan 14 |
+| Jan 12 | Tue | 7 | 7.07 | Comparing proportional relationships | 7.AR.4.5 | Compare proportional relationships represented in different ways — 5A9 | Jan 14 |
+| Jan 13 | Wed (43 min) | 7 | spiral | *spiral* Spiral day — mixed retrieval from the unit just finished and the two before it |  |  |  |
 | Jan 14 | Thu | 7 | 7.X | **exam** Unit 7 exam |  |  |  |
 | Jan 15 | Fri | 10 | 10.01 | Proportional relationships revisited (linear ⇒ proportional?) | 8.AR.3.1 | Find the constant of proportionality from a table — ZCK; Identify proportional relationships by graphing — RXD; Identify proportional relationships — Z64; Write equations for proportional relationships from tables and graphs — VXM; Interpret graphs of proportional relationships — Q96 | Jan 28 |
 | Jan 19 | Tue | 10 | 10.02+03 | Slope from two points, graphs, tables | 8.AR.3.2 | Find the slope from two points — ZAC; Find the slope from a table — GSB; Find the slope from a graph — Q94 | Jan 28 |
@@ -153,7 +153,6 @@ The dates above are laid out from the sequence of lessons, the school calendar a
 - Thu Dec 03 2026: FAST PM2 (ELA) — short periods; spiral review
 - Fri Dec 04 2026: the class began 11.03
 - Tue Dec 08 2026: FAST PM2 — short periods; spiral review
-- Thu Dec 17 2026: Catch-up day — make-up tests and missing work; nothing new and nothing graded
 - Fri Dec 18 2026: Catch-up day — make-up tests and missing work; nothing new and nothing graded
 
 **What moved:**

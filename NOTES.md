@@ -1,5 +1,28 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 5 December — semester review 3 is Thu 17 Dec; Unit 7 is on the days it was built for again (session_01W9n2X2BSmZxhWECQkTD61u)
+
+Croix, 5 Dec, 2:00 pm: *"Yes do that"* — to the offer in the entry below (review 3 on Thu 17 Dec in place of one catch-up
+day, so that Unit 7 stays as built). In the as-run log **Thu 17 Dec's catch-up line is taken out**, rather than a
+`PM2-R3` line written for a day that has not happened: with the line gone the plan lays review 3 there by itself.
+Fri 18 Dec stays the one catch-up day.
+
+- **What moved** (`tools/scope_calendar.py`, `2b549e81`): Thu 17 Dec is semester review 3 (nothing graded either way);
+  7.01 Wed 6 Jan (43 minutes) · 7.02+03 Thu 7 · 7.04 Fri 8 · 7.05+06 Mon 11 · 7.07 Tue 12 · the spiral day Wed 13 ·
+  the Unit 7 test Thu 14 Jan. **From January on the plan is line for line the one before 4 Dec.** Unit 11 is where
+  4 Dec put it (the test Mon 14 Dec; review 1 and 2 Tue 15 and Wed 16 Dec).
+- **Unit 7 needs nothing:** `start_here()` run against its package changes the "as of" date and no day (tried, and put
+  back), so the Unit 7 item of the entry below is closed. Unit 7's and Unit 10's packages still carry the plan
+  documents of their install in `Reference/`; Unit 11's has today's.
+- **Regenerated:** Windmill's spine (`cd9adb0`: eight A7 days) and its copy here; the master sheet (recalculated:
+  1,886 formulas, 0 errors; `check_master_sheet.py`: 0 problems). `tools/check.sh`: all checks passed. Unit 11's
+  START HERE is last night's: its days did not move.
+- **If another day is lost before 17 Dec** (tried with a made-up lost Wed 9 Dec, then put back): the Unit 11 test goes
+  to Tue 15 Dec, review 3 goes to Wed 6 Jan again and Unit 7 moves with it. Croix has said what he wants — Unit 7 as
+  built — so show him what could give first: the catch-up day of Fri 18 Dec, or a review day.
+- **Still open from the entry below:** what Unit 11's next build owes; which quarter Unit 11's grade and IXL count
+  in; which day before 4 Dec was the one off the plan.
+
 ## 4 December, night — the class began 11.03 on Fri 4 Dec: Unit 11's test is Mon 14 Dec; the plan, the master sheet and Unit 11's START HERE follow (session_01W9n2X2BSmZxhWECQkTD61u)
 
 Croix, 4 Dec, 9:38 pm: *"We did one, infinitely many, and no solutions today in a7. Can you adjust the calendar and website
