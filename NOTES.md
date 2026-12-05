@@ -1,5 +1,43 @@
 # State of the work — 15 November 2026 (read this first)
 
+## 4 December, night — the class began 11.03 on Fri 4 Dec: Unit 11's test is Mon 14 Dec; the plan, the master sheet and Unit 11's START HERE follow (session_01W9n2X2BSmZxhWECQkTD61u)
+
+Croix, 4 Dec, 9:38 pm: *"We did one, infinitely many, and no solutions today in a7. Can you adjust the calendar and website
+and anything else needed accordingly"*. The plan had 11.03 on Wed 2 Dec. One line in the as-run log (`2026-12-04,11.03`);
+the rest is the tools' own output, in the order of Windmill's HANDOFF ("The plan follows the class").
+
+- **What moved** (`tools/scope_calendar.py`): Wed 2 Dec is "a day off the plan" the log does not name (Croix was told — if
+  he says which day it was, it is one line); 11.03 Fri 4 Dec · 11.04 Mon 7 Dec · PM2 spiral Tue 8 Dec · **11.05+06 Wed
+  9 Dec (43 minutes)** · 11.07 Thu 10 Dec · 11.08 Fri 11 Dec · **Unit 11 test Mon 14 Dec** (was Fri 11 Dec); IXL for
+  Unit 11 and Thread B due 14 Dec. Semester review 1 and 2 are Tue 15 and Wed 16 Dec; **review 3 is Wed 6 Jan** (17–18 Dec
+  stay catch-up days, pinned in the log); **Unit 7 is Thu 7 – Wed 13 Jan without its spiral day; its test stays Thu
+  14 Jan**, and nothing after it moves. Four flex days left; content still ends Thu 15 Apr.
+- **The test is inside the week Croix keeps free of grades (ruling 47).** Asked whether to test Mon 14 Dec or keep Fri
+  11 Dec by teaching 11.07 and 11.08 in one day, he chose **"Test Mon Dec 14"**. Whether its grade and IXL count in Q2
+  (Unit 11 is the district's Q2 essential) or in Q3 (as M7's Unit 13 does, ruling 57) is his call: asked, not answered.
+- **Regenerated:** the scope and sequence and the IXL due-date sheet (`902dea2a`); Windmill's spine (`a2018ff`: only A7's
+  days differ) and its copy here (`a7/build/assets/windmill/`; the build kit is the same 56 files); the master sheet
+  (recalculated: 1,878 formulas, 0 errors; `check_master_sheet.py`: 0 problems). `tools/check.sh`: all checks passed.
+- **Unit 11's package, without a rebuild:** `00 - START HERE.md` rewritten by `install_unit.start_here()` against the
+  installed package (as on 22–23 Oct): the days of 11.03–11.08 and of the test, and three sentences of `u11/manifest.py`
+  (the summary, the order note, 11.07's line). The two plan documents in its `Reference/` are today's. **No deck and no
+  document was rebuilt**, and no spec was changed. Left for the unit's next build, all of it for the teacher:
+  - the Lesson Plans of 11.04 and 11.08 give the test's day as "Friday 11 December" (`working_toward` in `l04.py` and
+    `l08.py`) — better with no date at all, since the plan follows the class;
+  - 11.05–06 is now on a 43-minute Wednesday and its Lesson Plan names no cut; 11.07's names one it no longer needs
+    (`materials`, `title_note` and `warmup_note` in `l07.py`);
+  - the dates in the specs' comments and in the Teacher Edition notes, which are no longer built (`sits=` in every
+    lesson, the dated day notes of `l03.py`, `l07.py` and `l08.py`, and the PM2 words 18 Nov left in `l04.py` and `l07.py`).
+- **Unit 7 is built for other days than the plan now gives it, and nothing of Unit 7 was changed:** its START HERE and
+  `u7/manifest.py` say five decks Wed 6 – Tue 12 Jan with 7.01 the 43-minute first day back, the review home Tue 12 Jan
+  and a spiral day Wed 13 Jan. By the plan 7.01 is Thu 7 Jan (a full period), 7.07 is the 43-minute Wed 13 Jan with the
+  review going home that day, and there is no spiral day. **Croix was offered the other lay:** semester review 3 on Thu
+  17 Dec in place of that catch-up day, which puts Unit 7 back on the days it was built for (tried: `2026-12-17,PM2-R3,`
+  in place of that day's `review` line in the log does exactly that). When he answers: either that line and this chain
+  again, or Unit 7's START HERE (`start_here()`, its manifest's summary and order note) and a cut for 7.07.
+- **The same night:** the site's A7 calendar, unit dates and "Coming up" (the site's commit names this one), the plan
+  page on his phone, and what Tally still needs — Windmill's HANDOFF has those.
+
 ## 4 December — Unit 12 (Relations and Functions) is started: the plan is written and reviewed; nothing is built (session_01W9n2WzccJi6YU2R4Yad9au)
 
 Croix, 4 Dec, 2:57 am: *"Publish, then start unit 12"* (the first half was M7 Unit 8: M7's NOTES). Unit 12 is the next
