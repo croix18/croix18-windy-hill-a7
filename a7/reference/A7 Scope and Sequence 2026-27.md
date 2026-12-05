@@ -38,30 +38,30 @@
 | Nov 13 | Fri | 6 | 6.06 | Real-world coordinate-plane problems; perimeter | 8.GR.1.2 | Pythagorean theorem: find the perimeter — VGE | Nov 17 |
 | Nov 16 | Mon | 6 | 6.07+08 | Similar triangles; indirect measurement | 8.GR.2.4 | Side lengths of similar triangles — QSK; Similar triangles and indirect measurement — 88W; Identify similar triangles — 6PD | Nov 17 |
 | Nov 17 | Tue | 6 | 6.X | **exam** Unit 6 exam |  |  |  |
-| Nov 18 | Wed (43 min) | 6 | T-B1 | **thread** Thread B: angle pairs — supplementary, complementary, vertical, adjacent (16.1) | 8.GR.1.4 | Identify complementary, supplementary, vertical, adjacent, and congruent angles — HGV; Find measures of complementary, supplementary, vertical, and adjacent angles — R2B; Write and solve equations using angle relationships — DBV | Dec 11 |
-| Nov 19 | Thu | 6 | T-B2 | **thread** Thread B: interior and exterior angles of a triangle (16.2) | 8.GR.1.5 | Find missing angles in triangles — JFJ; Exterior Angle Theorem — FMP; Triangle Angle-Sum Theorem — 6Q6 | Dec 11 |
+| Nov 18 | Wed (43 min) | 6 | T-B1 | **thread** Thread B: angle pairs — supplementary, complementary, vertical, adjacent (16.1) | 8.GR.1.4 | Identify complementary, supplementary, vertical, adjacent, and congruent angles — HGV; Find measures of complementary, supplementary, vertical, and adjacent angles — R2B; Write and solve equations using angle relationships — DBV | Dec 14 |
+| Nov 19 | Thu | 6 | T-B2 | **thread** Thread B: interior and exterior angles of a triangle (16.2) | 8.GR.1.5 | Find missing angles in triangles — JFJ; Exterior Angle Theorem — FMP; Triangle Angle-Sum Theorem — 6Q6 | Dec 14 |
 | Nov 20 | Fri | 11 | spiral | *spiral* Spiral day — mixed retrieval from the unit just finished and the two before it |  |  |  |
-| Nov 30 | Mon | 11 | 11.01 | Equations with like terms and the distributive property | 8.AR.2.1 | Solve equations involving like terms — Q2B; Solve equations using the distributive property — QWE; Solve two-step equations: word problems — 8CZ | Dec 11 |
-| Dec 01 | Tue | 11 | 11.02 | Variables on both sides | 8.AR.2.1 | Solve equations with variables on both sides — ZYL | Dec 11 |
-| Dec 02 | Wed (43 min) | 11 | 11.03 | One, none, infinitely many solutions | 8.AR.2.1 | Find the number of solutions — XDE; Create equations with no solutions or infinitely many solutions — 7TY | Dec 11 |
+| Nov 30 | Mon | 11 | 11.01 | Equations with like terms and the distributive property | 8.AR.2.1 | Solve equations involving like terms — Q2B; Solve equations using the distributive property — QWE; Solve two-step equations: word problems — 8CZ | Dec 14 |
+| Dec 01 | Tue | 11 | 11.02 | Variables on both sides | 8.AR.2.1 | Solve equations with variables on both sides — ZYL | Dec 14 |
+| Dec 02 | Wed (43 min) | 11 | extra | *extra* A day off the plan (the log does not say which day, or why) |  |  |  |
 | Dec 03 | Thu | 11 | extra | *extra* FAST PM2 (ELA) — short periods; spiral review |  |  |  |
-| Dec 04 | Fri | 11 | 11.04 | Multi-step equations | 8.AR.2.1 | Solve multi-step equations — 55K; Solve multi-step equations: complete the solution — PGH; Solve equations: mixed review — HZZ | Dec 11 |
-| Dec 07 | Mon | 11 | 11.05+06 | Systems: which points are solutions; how many solutions | 8.AR.4.1 · 8.AR.4.2 | Is (x, y) a solution to the system of equations? — N46; Find the number of solutions to a system of equations by graphing — AGZ; Solve a system of equations in slope-intercept form — 9Z8 | Dec 11 |
+| Dec 04 | Fri | 11 | 11.03 | One, none, infinitely many solutions | 8.AR.2.1 | Find the number of solutions — XDE; Create equations with no solutions or infinitely many solutions — 7TY | Dec 14 |
+| Dec 07 | Mon | 11 | 11.04 | Multi-step equations | 8.AR.2.1 | Solve multi-step equations — 55K; Solve multi-step equations: complete the solution — PGH; Solve equations: mixed review — HZZ | Dec 14 |
 | Dec 08 | Tue | 11 | extra | *extra* FAST PM2 — short periods; spiral review |  |  |  |
-| Dec 09 | Wed (43 min) | 11 | 11.07 | Solving systems by graphing | 8.AR.4.3 | Solve a system of equations by graphing — C8X; Write a system of equations given a graph — TS7 | Dec 11 |
-| Dec 10 | Thu | 11 | 11.08 | Systems in context (approximate solutions) | 8.AR.4.3 | Solve a system of equations by graphing: word problems — W9J | Dec 11 |
-| Dec 11 | Fri | 11 | 11.X | **exam** Unit 11 exam |  |  |  |
-| Dec 14 | Mon |  | PM2-R1 | **review** Semester review 1: number system, exponents, scientific notation (whiteboards) | 8.NSO.1.1–1.7 |  |  |
-| Dec 15 | Tue |  | PM2-R2 | **review** Semester review 2: equations, inequalities, Pythagorean, angles (whiteboards) | 8.AR.2 · 8.GR.1 |  |  |
-| Dec 16 | Wed (43 min) |  | PM2-R3 | **review** Semester review 3: proportional → linear preview; mixed FAST-shaped round | 8.AR.3 · 8.AR.1.1 |  |  |
-| Dec 17 | Thu | 7 | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
-| Dec 18 | Fri | 7 | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
-| Jan 06 | Wed (43 min) | 7 | 7.01 | Graphing proportional relationships | 7.AR.4.3 | Graph a proportional relationship: word problems — FJW | Jan 14 |
-| Jan 07 | Thu | 7 | 7.02+03 | Constant of proportionality (table, graph, description) | 7.AR.4.2 | Interpret graphs of proportional relationships — RMH; Find the constant of proportionality from a table — LKZ; Find the constant of proportionality from a graph — ZUT | Jan 14 |
-| Jan 08 | Fri | 7 | 7.04 | Is it proportional? | 7.AR.4.1 · 8.AR.3.1 | Identify proportional relationships by graphing — AAN; Identify proportional relationships in tables and graphs — VZK | Jan 14 |
-| Jan 11 | Mon | 7 | 7.05+06 | Equations of proportional relationships; translating representations | 7.AR.4.4 | Write equations for proportional relationships from tables — 6GU; Write equations for proportional relationships from graphs — JKH; Write and solve equations for proportional relationships — VKK | Jan 14 |
-| Jan 12 | Tue | 7 | 7.07 | Comparing proportional relationships | 7.AR.4.5 | Compare proportional relationships represented in different ways — 5A9 | Jan 14 |
-| Jan 13 | Wed (43 min) | 7 | spiral | *spiral* Spiral day — mixed retrieval from the unit just finished and the two before it |  |  |  |
+| Dec 09 | Wed (43 min) | 11 | 11.05+06 | Systems: which points are solutions; how many solutions | 8.AR.4.1 · 8.AR.4.2 | Is (x, y) a solution to the system of equations? — N46; Find the number of solutions to a system of equations by graphing — AGZ; Solve a system of equations in slope-intercept form — 9Z8 | Dec 14 |
+| Dec 10 | Thu | 11 | 11.07 | Solving systems by graphing | 8.AR.4.3 | Solve a system of equations by graphing — C8X; Write a system of equations given a graph — TS7 | Dec 14 |
+| Dec 11 | Fri | 11 | 11.08 | Systems in context (approximate solutions) | 8.AR.4.3 | Solve a system of equations by graphing: word problems — W9J | Dec 14 |
+| Dec 14 | Mon | 11 | 11.X | **exam** Unit 11 exam |  |  |  |
+| Dec 15 | Tue |  | PM2-R1 | **review** Semester review 1: number system, exponents, scientific notation (whiteboards) | 8.NSO.1.1–1.7 |  |  |
+| Dec 16 | Wed (43 min) |  | PM2-R2 | **review** Semester review 2: equations, inequalities, Pythagorean, angles (whiteboards) | 8.AR.2 · 8.GR.1 |  |  |
+| Dec 17 | Thu |  | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
+| Dec 18 | Fri |  | extra | *extra* Catch-up day — make-up tests and missing work; nothing new and nothing graded |  |  |  |
+| Jan 06 | Wed (43 min) |  | PM2-R3 | **review** Semester review 3: proportional → linear preview; mixed FAST-shaped round | 8.AR.3 · 8.AR.1.1 |  |  |
+| Jan 07 | Thu | 7 | 7.01 | Graphing proportional relationships | 7.AR.4.3 | Graph a proportional relationship: word problems — FJW | Jan 14 |
+| Jan 08 | Fri | 7 | 7.02+03 | Constant of proportionality (table, graph, description) | 7.AR.4.2 | Interpret graphs of proportional relationships — RMH; Find the constant of proportionality from a table — LKZ; Find the constant of proportionality from a graph — ZUT | Jan 14 |
+| Jan 11 | Mon | 7 | 7.04 | Is it proportional? | 7.AR.4.1 · 8.AR.3.1 | Identify proportional relationships by graphing — AAN; Identify proportional relationships in tables and graphs — VZK | Jan 14 |
+| Jan 12 | Tue | 7 | 7.05+06 | Equations of proportional relationships; translating representations | 7.AR.4.4 | Write equations for proportional relationships from tables — 6GU; Write equations for proportional relationships from graphs — JKH; Write and solve equations for proportional relationships — VKK | Jan 14 |
+| Jan 13 | Wed (43 min) | 7 | 7.07 | Comparing proportional relationships | 7.AR.4.5 | Compare proportional relationships represented in different ways — 5A9 | Jan 14 |
 | Jan 14 | Thu | 7 | 7.X | **exam** Unit 7 exam |  |  |  |
 | Jan 15 | Fri | 10 | 10.01 | Proportional relationships revisited (linear ⇒ proportional?) | 8.AR.3.1 | Find the constant of proportionality from a table — ZCK; Identify proportional relationships by graphing — RXD; Identify proportional relationships — Z64; Write equations for proportional relationships from tables and graphs — VXM; Interpret graphs of proportional relationships — Q96 | Jan 28 |
 | Jan 19 | Tue | 10 | 10.02+03 | Slope from two points, graphs, tables | 8.AR.3.2 | Find the slope from two points — ZAC; Find the slope from a table — GSB; Find the slope from a graph — Q94 | Jan 28 |
@@ -149,7 +149,9 @@ The dates above are laid out from the sequence of lessons, the school calendar a
 - Fri Oct 23 2026: Study guide (period 1); relationship-building day (period 3)
 - Mon Oct 26 2026: the class began 4.X
 - Tue Oct 27 2026: the class began 5.01
+- Wed Dec 02 2026: a day off the plan that the log does not name (the class was further behind than the log explains)
 - Thu Dec 03 2026: FAST PM2 (ELA) — short periods; spiral review
+- Fri Dec 04 2026: the class began 11.03
 - Tue Dec 08 2026: FAST PM2 — short periods; spiral review
 - Thu Dec 17 2026: Catch-up day — make-up tests and missing work; nothing new and nothing graded
 - Fri Dec 18 2026: Catch-up day — make-up tests and missing work; nothing new and nothing graded
@@ -160,7 +162,7 @@ The dates above are laid out from the sequence of lessons, the school calendar a
 - Unit 4 exam: Thu Oct 22 → **Mon Oct 26** (+2 school days)
 - Unit 5 exam: Tue Nov 03 → **Thu Nov 05** (+2 school days)
 - Unit 6 exam: Fri Nov 13 → **Tue Nov 17** (+2 school days)
-- Unit 11 exam: Thu Dec 10 → **Fri Dec 11** (+1 school days)
+- Unit 11 exam: Thu Dec 10 → **Mon Dec 14** (+2 school days)
 - covered on a day the log does not name: flex, 4.07+08
 - flex days absorbed: 2 of 6 (after Unit 4, 11); 4 left to absorb later losses
 - the last day of content and tests: Thu Apr 15 (content must end by Apr 30); PM3 review days before the window: 10
