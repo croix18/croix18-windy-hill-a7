@@ -3741,7 +3741,7 @@ them; its test is Fri 11 Dec), he chose **"Spiral days, nothing moves."**
    spine puts it on the day for both courses, and the site marks the day `testing`.
 4. M7's half (Unit 10 tested Tue–Wed 1–2 Dec, Unit 13 tested Tue–Wed 15–16 Dec in Q3) is ruling 57 in M7's rulebook.
 
-## 13b(xxix). Ruling 61 — 5 December: a day lost before the winter break comes out of the buffer week, never out of January [A7; said of A7's plan]
+## 13b(xxix). Ruling 61 — 5 December: a day lost before the winter break comes out of the buffer week, never out of January [both courses; M7's half in its rulebook]
 
 (Rulings 58–60 are wording rulings of the kit: Windmill's HANDOFF, 21–22 November, and the Builder Card.)
 
@@ -3761,5 +3761,6 @@ that"* (2:00 pm); told that another lost day before 17 Dec would carry review 3 
 3. **When no catch-up day is left**, the tool stops: a review day has to go, and which one is Croix's decision.
 4. **As it stands on 5 Dec:** the Unit 11 test Mon 14 Dec, semester review Tue–Thu 15–17 Dec, one catch-up day Fri
    18 Dec (the next to give way). From January on the plan is the one before 4 Dec.
-5. M7 has the same week (ruling 47 in its rulebook; its Unit 13 test is inside it). The words were said of A7's plan
-   and M7's tool is unchanged: if an M7 day is lost before the break, show him this choice before anything in January moves.
+5. **M7's half** (5 Dec, 2:55 pm, asked whether the same rule should hold there: *"Yeah for m7."*): its buffer day of
+   Fri 11 Dec gives way first, then its catch-up days, and Unit 13 is never laid after the break — ruling 61 in M7's
+   rulebook, held by its `tools/mkscope.py`.

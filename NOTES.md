@@ -18,6 +18,8 @@ take away time after break. I had a whole week of buffer before break. Use that 
 - **So the paragraph "If another day is lost before 17 Dec" in the entry below is superseded:** take out the line the
   tool names, carry the plan through, and tell him what moved.
 - `tools/check.sh`: all checks passed. The kit's `RULINGS LEDGER.md` (Windmill) has no row 61 yet.
+- **Later, 2:55 pm:** asked whether the same rule should hold for M7, *"Yeah for m7."* — M7's half is in its rulebook
+  and its `tools/mkscope.py` (M7 `b029e8a`); item 5 of the ruling here says so.
 
 ## 5 December — semester review 3 is Thu 17 Dec; Unit 7 is on the days it was built for again (session_01W9n2X2BSmZxhWECQkTD61u)
 
